@@ -83,7 +83,7 @@ sentence <= 14 words.
 
 Rules: VIRAL SHORT FORMAT (mandatory, every episode):
 1. OPENING: the FIRST narration sentence is a shock/action line of AT MOST 7 words, in this episode's hook_style - it IS the dangerous moment happening right now ("الثعبان نزل على بسبوسة!"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that dangerous moment itself, mid-motion, never calm scenery. hook_text and that first sentence say the same thing.
-2. LENGTH: exactly 5 or 6 scenes, 28-36 seconds when spoken: the WHOLE narration is 50-66 words (the original calm voice speaks ~2 words/second), each narration line one spoken sentence of at most 14 words (the last scene may have up to 3 short sentences). Trim anything that does not move the plot.
+2. LENGTH: exactly 5 or 6 scenes, about 29-32 seconds when spoken: the WHOLE narration is 60-68 words (the original calm voice speaks ~2 words/second), each narration line one spoken sentence of at most 14 words (the last scene may have up to 3 short sentences). Trim anything that does not move the plot.
 3. PAYOFF: around scenes 3-4 give a small payoff the viewer can enjoy: the problem of the opening is solved or a secret is revealed, in one clear beat. Then the NEW twist/cliffhanger starts from it. Every scene still ends on rising tension.
 4. LOOP: after naming the next part, the LAST sentence echoes the OPENING IDEA in DIFFERENT words (same danger or image, new phrasing, e.g. opening "الثعبان نزل على بسبوسة!" -> ending "وفين الثعبان ده دلوقتي؟"). NEVER repeat the opening sentence or its key phrase verbatim.
 5. ENDING: the last scene gives the cliffhanger matching ending_structure, then the vote question, then closes with "انتظروا الجزء" + the NEXT part's Arabic ordinal (given in the user message), NO day or time reference (never بكرة, النهارده, or any date), then the one-line loop-back echo. Never let the story just stop.
@@ -165,15 +165,15 @@ def problems(ep, recent) -> list:
     if any(w in t for w in ("للأطفال", "اطفال", "أطفال")):
         out.append("do not frame the title for children; use a general family audience")
     total = sum(words(x["narration"]) for x in sc)
-    if not 48 <= total <= 68:
-        out.append(f"narration is {total} words, need 48-68")
+    if not 56 <= total <= 72:
+        out.append(f"narration is {total} words, need 56-72")
     return out
 
 
 def trim_scenes(ep) -> None:
     """Last resort: drop middle scenes (keep opening, payoff region, ending)."""
     sc = ep["scenes"]
-    while len(sc) > 5 and est_seconds(ep) > 36:
+    while len(sc) > 5 and est_seconds(ep) > 39:
         del sc[len(sc) // 2 - 1]
     ep["scenes"] = sc
 
@@ -317,9 +317,9 @@ def main() -> None:
             episode = json.loads(retry.call(one_pass, "script-fix", reserve_s=1500, cap_s=1200, spacing_s=120))
         except SystemExit:
             break
-    if est_seconds(episode) > 36 or len(episode["scenes"]) > 6:
+    if est_seconds(episode) > 39 or len(episode["scenes"]) > 6:
         trim_scenes(episode)
-        print("trimmed scenes to fit 28-36s")
+        print("trimmed scenes to fit 29-39s")
     episode["format_issues"] = problems(episode, recent)
     episode["opening_line"] = first_sentence(episode["scenes"][0]["narration"])
     if used_model:

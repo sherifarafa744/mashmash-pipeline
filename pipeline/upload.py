@@ -52,9 +52,8 @@ def main() -> None:
         desc = "بسبوسة بتحتفل معاكم وتشكركم على حبكم! 🎉\n"
     else:
         part = int(ep.get("part", 1) or 1)
-        # Standard format for every part: "<title> - الجزء N" (no rotation).
-        fmt = "{t} - الجزء " + str(part)
-        title = fmt.format(t=ep["title"])
+        # Title format per user decision 2026-11-28 (A/B comparison): "<title> | الجزء N | بسبوسة".
+        title = f"{ep['title']} | الجزء {part} | بسبوسة"
         desc = (ep.get("cliffhanger", "") + "\n"
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
     meta = json.dumps({"snippet": {
