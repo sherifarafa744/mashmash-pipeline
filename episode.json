@@ -1,113 +1,122 @@
 {
-  "title": "العقرب الذهبي يهاجم بسبوسة والصندوق يتفتح! 🦂🗝️",
-  "hook_text": "العقرب الذهبي يهاجم بسبوسة!",
-  "hook_style": "danger_warning",
-  "opening_line": "العقرب الذهبي يهاجم بسبوسة بقوة في النفق",
-  "beat_scene": 4,
+  "title": "تمثال القط الحجري ولعنة البركان.. مين يهرب؟! 🌋",
+  "hook_text": "ليه تمثال القط بيتحرك لوحده دلوقتي؟",
+  "hook_style": "shocking_question",
   "scenes": [
     {
-      "narration": "العقرب الذهبي يهاجم بسبوسة بقوة في النفق!",
-      "image_prompt": "A wide shot of an old dusty underground tunnel with stone walls. A massive golden scorpion with glowing claws lunges forward at Basbusa, a small orange cat wearing a blue scarf. In the same frame stands a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf."
+      "narration": "ليه تمثال القط بيتحرك لوحده دلوقتي؟",
+      "image_prompt": "Inside the golden coffin crypt, a small orange female cat cartoon character wearing a blue scarf named Basbusa stands terrified as a massive stone cat statue begins to move, accompanied by a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf named بندق, dramatic lighting, vertical composition"
     },
     {
-      "narration": "بسبوسة فتحت الصندوق القديم بسرعة وطلبت المساعدة من زيكو.",
-      "image_prompt": "Inside the same dusty underground tunnel, Basbusa the small orange cat with the blue scarf holds an open glowing wooden box. Next to her, a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf, raises a paw to block the massive golden scorpion."
+      "narration": "الأرض بتتهز جامد تحت رجلينا جوه السرداب!",
+      "image_prompt": "Basbusa the small orange cat with the blue scarf and بندق the lean dark-brown cat with a black eye patch and silver bell try to keep their balance as the stone floor of the golden coffin crypt cracks open, vertical composition"
     },
     {
-      "narration": "الشرار طلع من عيون زيكو ووقف قدام العقرب المرعب.",
-      "image_prompt": "A medium shot in the underground tunnel where a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf, shoots bright green sparks from his single eye toward the massive golden scorpion, while Basbusa the small orange cat with the blue scarf watches closely."
+      "narration": "وفجأة ظهرت فوهة بركانية زرقة تحت الأرض! شعاع ناري بيطلع منها!",
+      "image_prompt": "A glowing blue volcanic crater erupts from beneath the crypt floor, casting eerie blue light on Basbusa the small orange cat with the blue scarf and بندق the lean dark-brown cat with an eye patch, vertical composition"
     },
     {
-      "narration": "فجأة الصندوق طلع نور أزرق قوي عمى عيون العقرب!",
-      "image_prompt": "A dramatic close shot inside the underground tunnel as a blinding blue light blasts out of the open box held by Basbusa the small orange cat with the blue scarf, illuminating the massive golden scorpion which stumbles back in confusion next to the very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf."
+      "narration": "الحرارة بتزيد والبخار الأزرق بيملى المكان كله بسرعة!",
+      "image_prompt": "Thick blue steam fills the golden coffin crypt as Basbusa the small orange cat with the blue scarf backs away from the glowing volcanic fissure, with بندق the lean dark-brown cat with an eye patch watching closely, vertical composition"
     },
     {
-      "narration": "العقرب هرب بس صوت غريب بدا يطلع من جوه الصندوق، يا ترى جواه إيه تاني؟ انتظروا الجزء الخامس!",
-      "image_prompt": "A wide shot of the old dusty underground tunnel, identical in framing and lighting to the first scene. Basbusa the small orange cat with the blue scarf stands frozen, looking at the open box. In the same frame stands a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf, while a mysterious dark shadow looms on the tunnel wall behind them."
+      "narration": "طريق الهروب اتقفل والنار بتقرب مننا أكتر!",
+      "image_prompt": "A wall of blue fire blocks the exit of the golden coffin crypt, trapping Basbusa the small orange cat with the blue scarf and بندق the lean dark-brown cat with an eye patch, vertical composition"
+    },
+    {
+      "narration": "يا ترى البركان الأزرق ده هيخبي إيه ورا النيران؟ انتظروا الجزء التامن! وفين تمثال القط الحجري دلوقتي؟",
+      "image_prompt": "Inside the golden coffin crypt, the small orange female cat cartoon character wearing a blue scarf named Basbusa stands terrified as a massive stone cat statue begins to move, accompanied by a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf named بندق, dramatic lighting, vertical composition, faint blue volcanic glow in the background"
     }
   ],
-  "cliffhanger": "صوت غريب بدا يطلع من جوه الصندوق وظهر ظل مرعب على الحيطة!",
-  "story_type": "superpower",
+  "cliffhanger": "ظهور فوهة بركانية زرقاء مسدودة بالنار داخل السرداب",
+  "story_type": "mystery",
   "state": {
-    "location": "نفق قديم تحت الأرض",
-    "goal": "الهروب من العقرب وفتح الصندوق الذهبي",
-    "danger": "العقرب الذهبي الضخم",
-    "story": "مصباح بسبوسة السحري",
-    "setting": "underground tunnel",
-    "conflict_type": "rival",
-    "ending_structure": "danger_revealed",
+    "location": "سرداب التابوت الذهبي داخل المعبد",
+    "goal": "الهروب من الفوهة البركانية السحرية",
+    "danger": "الحمم الزرقاء المشتعلة وحركة التماثيل",
+    "story": "كنز جزيرة التونة الذهبية",
+    "setting": "سرداب التابوت الذهبي",
+    "conflict_type": "mystery",
+    "ending_structure": "danger revealed",
     "companion": {
-      "name": "القط زيكو",
+      "name": "بندق",
       "role": "rival",
-      "description": "a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf"
+      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
     },
     "used": {
       "settings": [
-        "old Cairo attic",
-        "old Cairo alley",
-        "underground tunnel"
+        "سوق السمك القديم",
+        "النيل",
+        "معبد فرعوني قديم",
+        "سطح بيت قديم",
+        "سرداب التابوت الذهبي"
       ],
       "conflicts": [
-        "mystery",
-        "bargain",
         "chase",
-        "rival"
+        "bargain",
+        "secret",
+        "rival",
+        "mystery"
       ],
       "endings": [
-        "choice_forced",
-        "twist_reveal",
-        "danger_revealed"
+        "danger revealed",
+        "choice forced",
+        "question cliffhanger",
+        "twist reveal"
       ],
       "types": [
-        "superpower",
+        "adventure",
+        "action-chase",
+        "mystery",
         "rival-conflict",
-        "action-chase"
+        "superpower"
       ],
       "hook_styles": [
-        "surprising_fact",
         "danger_warning",
-        "cry_for_help"
+        "surprising_fact",
+        "surprise",
+        "shocking_question"
       ]
-    },
-    "playlist_id": "PLM9buLI-Epxo",
-    "last_duration_s": 29.2,
-    "last_story_type": "action-chase",
-    "last_hook_style": "cry_for_help",
-    "last_video_id": "g5LH-Zz_Lu4"
+    }
   },
+  "opening_line": "ليه تمثال القط بيتحرك لوحده دلوقتي",
+  "beat_scene": 3,
   "format_issues": [
-    "title shape (dots/question/exclamation pattern) repeats 2+ of the last 4 titles; use a different title shape"
+    "hook experiment: the first sentence must be a shocking question naming a known character"
   ],
-  "build_tag": "full_rebuild_2026-11-27",
+  "build_tag": "full_flags_part7_2026-11-28",
   "danger_first": true,
   "loop_end": true,
-  "hook_mode": "default",
-  "part": 4,
+  "hook_mode": "known_char_question",
+  "part": 7,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 26.8,
+  "voice_s": 24.3,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    4.66,
-    10.14,
-    14.79,
-    19.55,
-    25.1
+    2.72,
+    5.85,
+    6.68,
+    10.98,
+    14.26,
+    17.09,
+    20.18,
+    21.88
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 14.79,
+  "sfx_at_s": 5.85,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_reuse_first": true,
-  "duration_s": 27.2,
-  "loop_ssim": 0.943,
-  "loop_luma_diff": 1.4,
+  "duration_s": 24.7,
+  "loop_ssim": 0.442,
+  "loop_luma_diff": 0.5,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -14.4,
+  "loop_audio_start_db": -14.6,
   "loop_ok": false
 }
