@@ -1,86 +1,80 @@
 {
-  "title": "تمثال القط الحجري ولعنة البركان.. مين يهرب؟! 🌋",
-  "hook_text": "ليه تمثال القط بيتحرك لوحده دلوقتي؟",
+  "title": "مين فتح صندوق بسبوسة المسحور؟! 📦",
+  "hook_text": "ليه بسبوسة بتجري من الظل ده؟",
   "hook_style": "shocking_question",
+  "opening_line": "ليه بسبوسة بتجري من الظل المرعب ده",
+  "beat_scene": 4,
   "scenes": [
     {
-      "narration": "ليه تمثال القط بيتحرك لوحده دلوقتي؟",
-      "image_prompt": "Inside the golden coffin crypt, a small orange female cat cartoon character wearing a blue scarf named Basbusa stands terrified as a massive stone cat statue begins to move, accompanied by a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf named بندق, dramatic lighting, vertical composition"
+      "narration": "ليه بسبوسة بتجري من الظل المرعب ده؟",
+      "image_prompt": "A small cute orange cat with a bright blue scarf named Basbusa, running in a dimly lit underground tunnel with rough stone walls, while a giant golden scorpion with sharp claws blocks her path ahead under flickering torchlight."
     },
     {
-      "narration": "الأرض بتتهز جامد تحت رجلينا جوه السرداب!",
-      "image_prompt": "Basbusa the small orange cat with the blue scarf and بندق the lean dark-brown cat with a black eye patch and silver bell try to keep their balance as the stone floor of the golden coffin crypt cracks open, vertical composition"
+      "narration": "الصندوق الذهبي اتفتح لوحده وطلع منه ضباب أزرق كثيف!",
+      "image_prompt": "Basbusa stopping in the underground tunnel, looking back in fear as an ancient golden box on the stone floor pops open and thick blue magical mist pours out into the air."
     },
     {
-      "narration": "وفجأة ظهرت فوهة بركانية زرقة تحت الأرض! شعاع ناري بيطلع منها!",
-      "image_prompt": "A glowing blue volcanic crater erupts from beneath the crypt floor, casting eerie blue light on Basbusa the small orange cat with the blue scarf and بندق the lean dark-brown cat with an eye patch, vertical composition"
+      "narration": "القط زيكو ظهر وفجأة عينه الخضراء بقت تنور بغضب.",
+      "image_prompt": "In the underground tunnel, a very tall slim charcoal-black one-eyed cat spirit named Ziko with one glowing green eye, twice the height of Basbusa, appears from the blue mist wearing a long white Egyptian galabiya, glaring down at the golden box."
     },
     {
-      "narration": "الحرارة بتزيد والبخار الأزرق بيملى المكان كله بسرعة!",
-      "image_prompt": "Thick blue steam fills the golden coffin crypt as Basbusa the small orange cat with the blue scarf backs away from the glowing volcanic fissure, with بندق the lean dark-brown cat with an eye patch watching closely, vertical composition"
+      "narration": "زيكو مد إيده الطويلة عشان يخطف الصندوق من قدامها!",
+      "image_prompt": "The very tall slim charcoal-black one-eyed cat spirit Ziko with one glowing green eye, wearing a long white Egyptian galabiya, reaches his long arm out toward the golden box while Basbusa jumps back in shock."
     },
     {
-      "narration": "طريق الهروب اتقفل والنار بتقرب مننا أكتر!",
-      "image_prompt": "A wall of blue fire blocks the exit of the golden coffin crypt, trapping Basbusa the small orange cat with the blue scarf and بندق the lean dark-brown cat with an eye patch, vertical composition"
+      "narration": "فجأة الحيطة اتقفلت وبسبوسة وبندق بقوا محبوسين جوه!",
+      "image_prompt": "Basbusa trapped inside the underground tunnel as the heavy stone wall slides shut, leaving only a tiny crack of light, and the giant golden scorpion looms in the dark corner."
     },
     {
-      "narration": "يا ترى البركان الأزرق ده هيخبي إيه ورا النيران؟ انتظروا الجزء التامن! وفين تمثال القط الحجري دلوقتي؟",
-      "image_prompt": "Inside the golden coffin crypt, the small orange female cat cartoon character wearing a blue scarf named Basbusa stands terrified as a massive stone cat statue begins to move, accompanied by a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf named بندق, dramatic lighting, vertical composition, faint blue volcanic glow in the background"
+      "narration": "يا ترى مين هيقدر يفتح الباب المقفول ده؟ انتظروا الجزء السادس! وفين الظل الغريب اللي ظهر على الحيطة دلوقتي؟",
+      "image_prompt": "A small cute orange cat with a bright blue scarf named Basbusa standing in the dark underground tunnel facing a closed stone wall, with a giant golden scorpion visible in the background and a strange new shadow stretching across the wall."
     }
   ],
-  "cliffhanger": "ظهور فوهة بركانية زرقاء مسدودة بالنار داخل السرداب",
+  "cliffhanger": "يا ترى مين هيقدر يفتح الباب المقفول ده؟ انتظروا الجزء السادس! وفين الظل الغريب اللي ظهر على الحيطة دلوقتي؟",
   "story_type": "mystery",
   "state": {
-    "location": "سرداب التابوت الذهبي داخل المعبد",
-    "goal": "الهروب من الفوهة البركانية السحرية",
-    "danger": "الحمم الزرقاء المشتعلة وحركة التماثيل",
-    "story": "كنز جزيرة التونة الذهبية",
-    "setting": "سرداب التابوت الذهبي",
-    "conflict_type": "mystery",
-    "ending_structure": "danger revealed",
+    "location": "نفق قديم تحت الأرض",
+    "goal": "الهروب من العقرب وفتح الصندوق الذهبي",
+    "danger": "العقرب الذهبي والظل المرعب",
+    "story": "مصباح بسبوسة السحري",
+    "setting": "underground tunnel",
+    "conflict_type": "rival",
+    "ending_structure": "choice_forced",
     "companion": {
-      "name": "بندق",
+      "name": "القط زيكو",
       "role": "rival",
-      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
+      "description": "a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf"
     },
     "used": {
       "settings": [
-        "سوق السمك القديم",
-        "النيل",
-        "معبد فرعوني قديم",
-        "سطح بيت قديم",
-        "سرداب التابوت الذهبي"
+        "old Cairo attic",
+        "old Cairo alley",
+        "underground tunnel"
       ],
       "conflicts": [
-        "chase",
+        "mystery",
         "bargain",
-        "secret",
-        "rival",
-        "mystery"
+        "chase",
+        "rival"
       ],
       "endings": [
-        "danger revealed",
-        "choice forced",
-        "question cliffhanger",
-        "twist reveal"
+        "choice_forced",
+        "twist_reveal",
+        "danger_revealed"
       ],
       "types": [
-        "adventure",
-        "action-chase",
-        "mystery",
+        "superpower",
         "rival-conflict",
-        "superpower"
+        "action-chase"
       ],
       "hook_styles": [
-        "danger_warning",
         "surprising_fact",
-        "surprise",
+        "danger_warning",
+        "cry_for_help",
         "shocking_question"
       ]
     }
   },
-  "opening_line": "ليه تمثال القط بيتحرك لوحده دلوقتي",
-  "beat_scene": 3,
   "format_issues": [
     "hook experiment: the first sentence must be a shocking question naming a known character"
   ],
@@ -88,35 +82,34 @@
   "danger_first": true,
   "loop_end": true,
   "hook_mode": "known_char_question",
-  "part": 7,
+  "part": 5,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 24.3,
+  "voice_s": 25.1,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    2.72,
-    5.85,
-    6.68,
-    10.98,
-    14.26,
-    17.09,
-    20.18,
-    21.88
+    2.68,
+    7.1,
+    11.06,
+    14.4,
+    18.19,
+    20.67,
+    22.47
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 5.85,
+  "sfx_at_s": 11.06,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_reuse_first": true,
-  "duration_s": 24.7,
-  "loop_ssim": 0.442,
-  "loop_luma_diff": 0.5,
+  "duration_s": 25.4,
+  "loop_ssim": 0.482,
+  "loop_luma_diff": 1.7,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -14.6,
+  "loop_audio_start_db": -14.0,
   "loop_ok": false
 }

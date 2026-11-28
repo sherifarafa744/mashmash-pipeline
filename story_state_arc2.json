@@ -1,13 +1,13 @@
 {
-  "episode": 4,
-  "next": "صوت غريب بدا يطلع من جوه الصندوق وظهر ظل مرعب على الحيطة!",
+  "episode": 5,
+  "next": "يا ترى مين هيقدر يفتح الباب المقفول ده؟ انتظروا الجزء السادس! وفين الظل الغريب اللي ظهر على الحيطة دلوقتي؟",
   "location": "نفق قديم تحت الأرض",
   "goal": "الهروب من العقرب وفتح الصندوق الذهبي",
-  "danger": "العقرب الذهبي الضخم",
+  "danger": "العقرب الذهبي والظل المرعب",
   "story": "مصباح بسبوسة السحري",
   "setting": "underground tunnel",
   "conflict_type": "rival",
-  "ending_structure": "danger_revealed",
+  "ending_structure": "choice_forced",
   "companion": {
     "name": "القط زيكو",
     "role": "rival",
@@ -38,12 +38,13 @@
     "hook_styles": [
       "surprising_fact",
       "danger_warning",
-      "cry_for_help"
+      "cry_for_help",
+      "shocking_question"
     ]
   },
   "playlist_id": "PLM9buLI-Epxo",
-  "last_duration_s": 27.2,
-  "last_story_type": "superpower",
-  "last_hook_style": "danger_warning",
-  "last_video_id": "N_asSQ7OLhQ"
+  "last_duration_s": 25.4,
+  "last_story_type": "mystery",
+  "last_hook_style": "shocking_question",
+  "last_video_id": "VUEtlNLPYpc"
 }
