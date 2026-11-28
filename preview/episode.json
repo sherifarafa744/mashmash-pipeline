@@ -1,0 +1,121 @@
+{
+  "title": "بسبوسة والحمم البركانية.. مين يلحق السرداب؟! 🌋😱",
+  "hook_text": "ليه بسبوسة بتجري من الحمم الزرقاء؟",
+  "hook_style": "shocking_question",
+  "opening_line": "ليه بسبوسة بتجري من الحمم الزرقاء المشتعلة",
+  "beat_scene": 4,
+  "scenes": [
+    {
+      "narration": "ليه بسبوسة بتجري من الحمم الزرقاء المشتعلة؟",
+      "image_prompt": "A small orange cartoon cat with a bright blue scarf named Basbusa running in panic inside an ancient Egyptian stone crypt, with glowing blue lava blocking her path, vivid colors, dynamic vertical 9:16 angle."
+    },
+    {
+      "narration": "الحمم الزرقاء قفلت السرداب وبندق بيدور على مخرج تاني.",
+      "image_prompt": "Basbusa cornered inside the stone crypt while a lean dark-brown street cat taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, searches frantically for a way out near glowing blue fire."
+    },
+    {
+      "narration": "بسبوسة حاولت تتسلق الجدار بس الحجر تحتيها اتكسر.",
+      "image_prompt": "Basbusa desperately clawing at a crumbling stone wall in the Egyptian crypt, blue fire glowing below, dramatic lighting, vertical composition."
+    },
+    {
+      "narration": "وفجأة الحجر القديم اتقلب وكشف عن باب سري غريب.",
+      "image_prompt": "Basbusa standing back in surprise as a heavy stone block in the crypt flips open, revealing a dark hidden passage behind it, glowing blue light casting long shadows."
+    },
+    {
+      "narration": "ورا الباب ظهرت عين غريبة بتراقب بسبوسة وبندق ببطء.",
+      "image_prompt": "Basbusa and the lean dark-brown cat with a black eye patch staring into the dark hidden passage, where a mysterious glowing eye appears in the shadows, tense atmosphere."
+    },
+    {
+      "narration": "يا ترى إيه اللي مستني بسبوسة جوه الظلام؟ انتظروا الجزء التاسع! ومين هيواجه العين دي؟",
+      "image_prompt": "A small orange cartoon cat with a bright blue scarf named Basbusa standing timidly at the entrance of the dark hidden passage in the stone crypt, with glowing blue lava in the background, exact same framing and lighting as scene 1."
+    }
+  ],
+  "cliffhanger": "يا ترى إيه اللي مستني بسبوسة جوه الظلام؟",
+  "story_type": "mystery",
+  "state": {
+    "location": "سرداب التابوت الذهبي داخل المعبد",
+    "goal": "الهروب من الفوهة البركانية السحرية",
+    "danger": "الحمم الزرقاء المشتعلة وحركة التماثيل",
+    "story": "كنز جزيرة التونة الذهبية",
+    "setting": "سرداب التابوت الذهبي",
+    "conflict_type": "mystery",
+    "ending_structure": "danger revealed",
+    "companion": {
+      "name": "بندق",
+      "role": "rival",
+      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
+    },
+    "used": {
+      "settings": [
+        "سوق السمك القديم",
+        "النيل",
+        "معبد فرعوني قديم",
+        "سطح بيت قديم",
+        "سرداب التابوت الذهبي"
+      ],
+      "conflicts": [
+        "chase",
+        "bargain",
+        "secret",
+        "rival",
+        "mystery"
+      ],
+      "endings": [
+        "danger revealed",
+        "choice forced",
+        "question cliffhanger",
+        "twist reveal"
+      ],
+      "types": [
+        "adventure",
+        "action-chase",
+        "mystery",
+        "rival-conflict",
+        "superpower"
+      ],
+      "hook_styles": [
+        "danger_warning",
+        "surprising_fact",
+        "surprise",
+        "shocking_question"
+      ]
+    }
+  },
+  "format_issues": [
+    "hook experiment: the first sentence must be a shocking question naming a known character"
+  ],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "known_char_question",
+  "part": 8,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 24.8,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    2.96,
+    7.2,
+    11.0,
+    15.16,
+    19.02,
+    21.68,
+    23.39
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 11.0,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 25.2,
+  "loop_ssim": 0.507,
+  "loop_luma_diff": 0.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.8,
+  "loop_ok": false
+}
