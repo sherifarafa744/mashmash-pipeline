@@ -330,7 +330,7 @@ def main() -> None:
     episode["hook_mode"] = "known_char_question" if HOOK_Q else "default"
     episode["part"] = part  # story_type comes straight from the model output
     (ROOT / "episode.json").write_text(json.dumps(episode, ensure_ascii=False, indent=2))
-    new_state = {"episode": part, "next": episode["cliffhanger"], **episode.get("state", {})}
+    new_state = {"episode": part, "next": episode.get("cliffhanger") or "", **episode.get("state", {})}
     # The result of the PREVIOUS vote is consumed by this episode; drop it.
     # This episode's own vote question is carried forward for vote.py to count.
     new_state.pop("vote_result", None)

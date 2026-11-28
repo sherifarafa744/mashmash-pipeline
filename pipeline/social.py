@@ -32,7 +32,7 @@ def build(ep: dict) -> str:
     else:
         lines.append(f"الجزء {ep.get('part', 1)} من حكايات بسبوسة")
         if ep.get("cliffhanger"):
-            lines.append(ep["cliffhanger"].strip())
+            lines.append(ep.get("cliffhanger", "").strip())
         if vote.get("question"):
             lines.append(f"{vote['question']} {vote.get('option_a', '')} ولا {vote.get('option_b', '')}؟ اكتبوا في الكومنتات 👇")
     lines.append("تابعونا عشان حكاية جديدة كل يوم 🐱 اليوتيوب: @HekayatBasbusa")
