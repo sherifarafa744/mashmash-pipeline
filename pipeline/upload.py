@@ -52,10 +52,8 @@ def main() -> None:
         desc = "بسبوسة بتحتفل معاكم وتشكركم على حبكم! 🎉\n"
     else:
         part = int(ep.get("part", 1) or 1)
-        # Rotate the title suffix so titles do not all share one template.
-        key = part + (3 if os.environ.get("ARC_DIR") == "arc2" else 0)
-        fmt = [f"{{t}} | الجزء {part} | بسبوسة", f"{{t}} | بسبوسة - ج{part}", f"{{t}} - الجزء {part}",
-               f"بسبوسة | {{t}} | ج{part}", f"{{t}} | حكايات بسبوسة {part}"][key % 5]
+        # Standard format for every part: "<title> - الجزء N" (no rotation).
+        fmt = "{t} - الجزء " + str(part)
         title = fmt.format(t=ep["title"])
         desc = (ep.get("cliffhanger", "") + "\n"
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
