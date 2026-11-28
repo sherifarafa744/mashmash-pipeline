@@ -1,6 +1,6 @@
 {
-  "episode": 5,
-  "next": "يا ترى مين هيقدر يفتح الباب المقفول ده؟ انتظروا الجزء السادس! وفين الظل الغريب اللي ظهر على الحيطة دلوقتي؟",
+  "episode": 6,
+  "next": "شكراً لكل متابعتكم الجميلة وخلصت حكاية المصباح السحري.",
   "location": "نفق قديم تحت الأرض",
   "goal": "الهروب من العقرب وفتح الصندوق الذهبي",
   "danger": "العقرب الذهبي والظل المرعب",
@@ -43,8 +43,8 @@
     ]
   },
   "playlist_id": "PLM9buLI-Epxo",
-  "last_duration_s": 25.4,
-  "last_story_type": "mystery",
+  "last_duration_s": 29.1,
+  "last_story_type": "superpower",
   "last_hook_style": "shocking_question",
-  "last_video_id": "VUEtlNLPYpc"
+  "last_video_id": "uqMbFTrHwV8"
 }

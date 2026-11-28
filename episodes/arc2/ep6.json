@@ -1,0 +1,113 @@
+{
+  "title": "بسبوسة والسر الأخير في المصباح.. الخاتمة 🧞✨",
+  "hook_text": "ليه زيكو بيصرخ قدام المصباح دلوقتي؟",
+  "hook_style": "shocking_question",
+  "opening_line": "ليه زيكو بيصرخ قدام المصباح دلوقتي",
+  "beat_scene": 4,
+  "scenes": [
+    {
+      "narration": "ليه زيكو بيصرخ قدام المصباح دلوقتي؟",
+      "image_prompt": "A vertical cartoon shot of Basbusa, a small orange cat wearing a blue scarf, standing in an underground tunnel beside the glowing magical lamp. Right next to her, a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, is shouting in panic with arms up."
+    },
+    {
+      "narration": "الظل المرعب اختفى أول ما بسبوسة مسكت الصندوق الذهبي.",
+      "image_prompt": "A vertical cartoon shot of Basbusa, a small orange cat with a blue scarf, holding a shining golden box in her paws inside the dark underground tunnel, while the strange shadow on the wall fades away completely."
+    },
+    {
+      "narration": "القط زيكو حاول ياخد الصندوق بس النور السحري منعه.",
+      "image_prompt": "A vertical cartoon shot in the underground tunnel where a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye and a white galabiya reaches out for the golden box, but a bright magical wall of light pushes him back."
+    },
+    {
+      "narration": "المصباح السحري اتفتح وطلع منه مفتاح النجاة لكل الحارة.",
+      "image_prompt": "A vertical cartoon shot of the ancient magic lamp opening wide with swirling golden sparks, revealing a shiny silver key floating in the air above Basbusa, the small orange cat with a blue scarf."
+    },
+    {
+      "narration": "بسبوسة أنقذت الموقف ورجعت لبيتها ومعاها الكنز الحقيقي.",
+      "image_prompt": "A vertical cartoon shot of Basbusa, a small orange cat with a blue scarf, walking happily out of the tunnel into the warm sunlight of Cairo, carrying the golden box safely in her paws."
+    },
+    {
+      "narration": "شكراً لكل متابعتكم الجميلة وخلصت حكاية المصباح السحري.",
+      "image_prompt": "A vertical cartoon shot of Basbusa, a small orange cat with a blue scarf, sitting smiling cheerfully and waving goodbye to the viewer under the bright Cairo sky, with the magic lamp resting beside her."
+    }
+  ],
+  "cliffhanger": "شكراً لكل متابعتكم الجميلة وخلصت حكاية المصباح السحري.",
+  "story_type": "superpower",
+  "state": {
+    "location": "نفق قديم تحت الأرض",
+    "goal": "الهروب من العقرب وفتح الصندوق الذهبي",
+    "danger": "العقرب الذهبي والظل المرعب",
+    "story": "مصباح بسبوسة السحري",
+    "setting": "underground tunnel",
+    "conflict_type": "rival",
+    "ending_structure": "choice_forced",
+    "companion": {
+      "name": "القط زيكو",
+      "role": "rival",
+      "description": "a very tall slim charcoal-black one-eyed cat spirit with one glowing green eye, twice the height of Basbusa, wearing a long white Egyptian galabiya, no scarf"
+    },
+    "used": {
+      "settings": [
+        "old Cairo attic",
+        "old Cairo alley",
+        "underground tunnel"
+      ],
+      "conflicts": [
+        "mystery",
+        "bargain",
+        "chase",
+        "rival"
+      ],
+      "endings": [
+        "choice_forced",
+        "twist_reveal",
+        "danger_revealed"
+      ],
+      "types": [
+        "superpower",
+        "rival-conflict",
+        "action-chase"
+      ],
+      "hook_styles": [
+        "surprising_fact",
+        "danger_warning",
+        "cry_for_help",
+        "shocking_question"
+      ]
+    }
+  },
+  "format_issues": [
+    "hook experiment: the first sentence must be a shocking question naming a known character"
+  ],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "known_char_question",
+  "part": 6,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 28.8,
+  "finale": true,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.33,
+    8.25,
+    13.08,
+    18.6,
+    23.93
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 13.08,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "duration_s": 29.1,
+  "loop_ssim": 0.416,
+  "loop_luma_diff": 54.0,
+  "loop_audio_end_db": -47.0,
+  "loop_audio_start_db": -16.3,
+  "loop_ok": false
+}
