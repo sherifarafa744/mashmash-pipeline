@@ -1,0 +1,125 @@
+{
+  "title": "نار البركان الأزرق تحاصر بسبوسة وبندق! 🌋🔥",
+  "hook_text": "ليه النار الزرقاء حاصرت بندق فجأة؟",
+  "hook_style": "shocking_question",
+  "opening_line": "ليه النار الزرقاء حاصرت بندق فجأة",
+  "beat_scene": 5,
+  "scenes": [
+    {
+      "narration": "ليه النار الزرقاء حاصرت بندق فجأة؟",
+      "image_prompt": "High-action dramatic shot inside an ancient Egyptian stone tomb corridor, bright magical blue flames erupting around Bondok, a lean dark-brown street cat with a black patch over his left eye and a silver bell on his collar. Small orange female cat Basbusa with a bright blue scarf stands nearby in shock, visible in frame."
+    },
+    {
+      "narration": "بسبوسة سحبت بندق من ديله بسرعة قبل ما النار تلمسه.",
+      "image_prompt": "Basbusa, a small cute orange female cartoon cat wearing a bright blue scarf, grabbing Bondok (a lean dark-brown street cat with a black patch over his left eye and a silver bell on his collar) by his tail to pull him away from the erupting magical blue flames."
+    },
+    {
+      "narration": "القطين جريوا في نفق مظلم عشان يهربوا من البركان.",
+      "image_prompt": "Basbusa with her blue scarf and Bondok running side by side down a dark ancient stone escape tunnel lit by flickering torches on wall carved reliefs."
+    },
+    {
+      "narration": "وفجأة اتفتحت فوهة سرية خرج منها مفتاح التونة الذهبي!",
+      "image_prompt": "A secret carved stone niche opens on the wall, revealing a glowing golden key shaped like a tuna fish inside. Basbusa and Bondok looking at the shiny key in amazement."
+    },
+    {
+      "narration": "بس تمثال حارس المعبد صحي وشال المفتاح في إيده!",
+      "image_prompt": "A giant ancient Egyptian stone cat statue comes to life with glowing red eyes, snatching the golden tuna key with its huge stone paw. Basbusa and Bondok look up in utter terror."
+    },
+    {
+      "narration": "حارس المعبد الحجري هيهجم على بسبوسة وبندق دلوقتي! انتظروا الجزء التاسع! ومين هيطفي النار الزرقاء دي؟",
+      "image_prompt": "High-action dramatic shot inside an ancient Egyptian stone tomb corridor, bright magical blue flames erupting in background, same framing as scene 1. Small orange female cat Basbusa with a bright blue scarf and Bondok looking up in fear as a giant shadow of the stone guardian statue looms over them."
+    }
+  ],
+  "cliffhanger": "حارس المعبد الحجري صحي وبيهدد بسبوسة وبندق",
+  "story_type": "kind-moral",
+  "state": {
+    "location": "نفق الهروب المظلم داخل المعبد",
+    "goal": "الهروب ومواجهة حارس المعبد الحجري",
+    "danger": "حارس المعبد الحجري المنهض والنار الزرقاء",
+    "story": "كنز جزيرة التونة الذهبية",
+    "setting": "نفق الهروب المظلم",
+    "conflict_type": "rescue",
+    "ending_structure": "new character appears",
+    "companion": {
+      "name": "بندق",
+      "role": "rival",
+      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
+    },
+    "used": {
+      "settings": [
+        "سوق السمك القديم",
+        "النيل",
+        "معبد فرعوني قديم",
+        "سطح بيت قديم",
+        "سرداب التابوت الذهبي",
+        "نفق الهروب المظلم"
+      ],
+      "conflicts": [
+        "chase",
+        "bargain",
+        "secret",
+        "rival",
+        "mystery",
+        "rescue"
+      ],
+      "endings": [
+        "danger revealed",
+        "choice forced",
+        "question cliffhanger",
+        "twist reveal",
+        "new character appears"
+      ],
+      "types": [
+        "adventure",
+        "action-chase",
+        "mystery",
+        "rival-conflict",
+        "superpower",
+        "kind-moral"
+      ],
+      "hook_styles": [
+        "danger_warning",
+        "surprising_fact",
+        "surprise",
+        "shocking_question"
+      ]
+    }
+  },
+  "format_issues": [
+    "hook experiment: the first sentence must be a shocking question naming a known character"
+  ],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "known_char_question",
+  "part": 8,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 23.3,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    2.56,
+    6.17,
+    9.37,
+    13.4,
+    15.37,
+    17.06,
+    20.22
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 13.4,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 23.6,
+  "loop_ssim": 0.309,
+  "loop_luma_diff": 2.3,
+  "loop_audio_end_db": -56.6,
+  "loop_audio_start_db": -14.7,
+  "loop_ok": false
+}

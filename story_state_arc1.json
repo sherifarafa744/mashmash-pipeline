@@ -1,13 +1,13 @@
 {
-  "episode": 7,
-  "next": "ظهور فوهة بركانية زرقاء مسدودة بالنار داخل السرداب",
-  "location": "سرداب التابوت الذهبي داخل المعبد",
-  "goal": "الهروب من الفوهة البركانية السحرية",
-  "danger": "الحمم الزرقاء المشتعلة وحركة التماثيل",
+  "episode": 8,
+  "next": "حارس المعبد الحجري صحي وبيهدد بسبوسة وبندق",
+  "location": "نفق الهروب المظلم داخل المعبد",
+  "goal": "الهروب ومواجهة حارس المعبد الحجري",
+  "danger": "حارس المعبد الحجري المنهض والنار الزرقاء",
   "story": "كنز جزيرة التونة الذهبية",
-  "setting": "سرداب التابوت الذهبي",
-  "conflict_type": "mystery",
-  "ending_structure": "danger revealed",
+  "setting": "نفق الهروب المظلم",
+  "conflict_type": "rescue",
+  "ending_structure": "new character appears",
   "companion": {
     "name": "بندق",
     "role": "rival",
@@ -19,27 +19,31 @@
       "النيل",
       "معبد فرعوني قديم",
       "سطح بيت قديم",
-      "سرداب التابوت الذهبي"
+      "سرداب التابوت الذهبي",
+      "نفق الهروب المظلم"
     ],
     "conflicts": [
       "chase",
       "bargain",
       "secret",
       "rival",
-      "mystery"
+      "mystery",
+      "rescue"
     ],
     "endings": [
       "danger revealed",
       "choice forced",
       "question cliffhanger",
-      "twist reveal"
+      "twist reveal",
+      "new character appears"
     ],
     "types": [
       "adventure",
       "action-chase",
       "mystery",
       "rival-conflict",
-      "superpower"
+      "superpower",
+      "kind-moral"
     ],
     "hook_styles": [
       "danger_warning",
@@ -49,8 +53,8 @@
     ]
   },
   "playlist_id": "PLFeKx89Tl-dg",
-  "last_duration_s": 24.7,
-  "last_story_type": "mystery",
+  "last_duration_s": 23.6,
+  "last_story_type": "kind-moral",
   "last_hook_style": "shocking_question",
-  "last_video_id": "TurbiYiPm8U"
+  "last_video_id": "_cghvcwBhdc"
 }
