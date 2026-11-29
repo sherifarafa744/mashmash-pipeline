@@ -1,13 +1,13 @@
 {
-  "episode": 8,
-  "next": "حارس المعبد الحجري صحي وبيهدد بسبوسة وبندق",
-  "location": "نفق الهروب المظلم داخل المعبد",
-  "goal": "الهروب ومواجهة حارس المعبد الحجري",
-  "danger": "حارس المعبد الحجري المنهض والنار الزرقاء",
+  "episode": 9,
+  "next": "سمعوا صوت همس غريب من الضلمة بيخطط لسرقة الكنز",
+  "location": "مخرج نفق المعبد الصخري",
+  "goal": "الهروب وكشف سر الهمس الغامض",
+  "danger": "شخصية غامضة تهمس في الظلام",
   "story": "كنز جزيرة التونة الذهبية",
-  "setting": "نفق الهروب المظلم",
-  "conflict_type": "rescue",
-  "ending_structure": "new character appears",
+  "setting": "مخرج نفق المعبد الصخري",
+  "conflict_type": "theft",
+  "ending_structure": "secret overheard",
   "companion": {
     "name": "بندق",
     "role": "rival",
@@ -20,7 +20,8 @@
       "معبد فرعوني قديم",
       "سطح بيت قديم",
       "سرداب التابوت الذهبي",
-      "نفق الهروب المظلم"
+      "نفق الهروب المظلم",
+      "مخرج نفق المعبد الصخري"
     ],
     "conflicts": [
       "chase",
@@ -28,14 +29,16 @@
       "secret",
       "rival",
       "mystery",
-      "rescue"
+      "rescue",
+      "theft"
     ],
     "endings": [
       "danger revealed",
       "choice forced",
       "question cliffhanger",
       "twist reveal",
-      "new character appears"
+      "new character appears",
+      "secret overheard"
     ],
     "types": [
       "adventure",
@@ -43,7 +46,8 @@
       "mystery",
       "rival-conflict",
       "superpower",
-      "kind-moral"
+      "kind-moral",
+      "comedy"
     ],
     "hook_styles": [
       "danger_warning",
@@ -53,8 +57,8 @@
     ]
   },
   "playlist_id": "PLFeKx89Tl-dg",
-  "last_duration_s": 23.6,
-  "last_story_type": "kind-moral",
+  "last_duration_s": 25.4,
+  "last_story_type": "comedy",
   "last_hook_style": "shocking_question",
-  "last_video_id": "_cghvcwBhdc"
+  "last_video_id": "IJkcroDO0mw"
 }

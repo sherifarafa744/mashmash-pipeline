@@ -1,45 +1,41 @@
 {
-  "title": "نار البركان الأزرق تحاصر بسبوسة وبندق! 🌋🔥",
-  "hook_text": "ليه النار الزرقاء حاصرت بندق فجأة؟",
+  "title": "ليه حارس المعبد الصخري بيهجم على بسبوسة وبندق؟! 🗿😱",
+  "hook_text": "ليه حارس المعبد بيهجم على بسبوسة؟",
   "hook_style": "shocking_question",
-  "opening_line": "ليه النار الزرقاء حاصرت بندق فجأة",
-  "beat_scene": 5,
+  "opening_line": "ليه حارس المعبد بيهجم على بسبوسة",
+  "beat_scene": 4,
   "scenes": [
     {
-      "narration": "ليه النار الزرقاء حاصرت بندق فجأة؟",
-      "image_prompt": "High-action dramatic shot inside an ancient Egyptian stone tomb corridor, bright magical blue flames erupting around Bondok, a lean dark-brown street cat with a black patch over his left eye and a silver bell on his collar. Small orange female cat Basbusa with a bright blue scarf stands nearby in shock, visible in frame."
+      "narration": "ليه حارس المعبد بيهجم على بسبوسة؟",
+      "image_prompt": "High-stakes action shot inside a dark ancient stone temple tunnel. A massive, towering ancient Egyptian Stone Guardian with glowing blue eyes slams a huge stone club downward. In the middle ground, Basbusa, a small cute orange cartoon cat with a bright blue scarf, dodges frantically to the side with wide terrified eyes. Next to her, Bondok, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, looks shocked. Cinematic dramatic lighting, blue fiery sparks flying."
     },
     {
-      "narration": "بسبوسة سحبت بندق من ديله بسرعة قبل ما النار تلمسه.",
-      "image_prompt": "Basbusa, a small cute orange female cartoon cat wearing a bright blue scarf, grabbing Bondok (a lean dark-brown street cat with a black patch over his left eye and a silver bell on his collar) by his tail to pull him away from the erupting magical blue flames."
+      "narration": "العملاق الصخري صحي وواقف بين بسبوسة وبندق وبين مخرج نفق المعبد المظلم!",
+      "image_prompt": "Inside the dark stone temple tunnel, the giant ancient Egyptian stone guardian blocks the narrow exit archway, glowing blue magic surrounding its body. Basbusa, a small orange cat with a blue scarf, and Bondok, a lean dark-brown street cat with a black eye patch, stand side by side looking up bravely at the giant obstacle."
     },
     {
-      "narration": "القطين جريوا في نفق مظلم عشان يهربوا من البركان.",
-      "image_prompt": "Basbusa with her blue scarf and Bondok running side by side down a dark ancient stone escape tunnel lit by flickering torches on wall carved reliefs."
+      "narration": "بندق رمى شعلة نار على عين الحارس عشان يعطله ثانية واحدة.",
+      "image_prompt": "Action scene inside the ancient tunnel. Bondok, a lean dark-brown street cat taller than Basbusa with a black eye patch over his left eye and a silver bell on his collar, throws a bright burning flame torch right toward the giant stone guardian's glowing blue eye. Sparks illuminate the ancient hieroglyphics on the walls."
     },
     {
-      "narration": "وفجأة اتفتحت فوهة سرية خرج منها مفتاح التونة الذهبي!",
-      "image_prompt": "A secret carved stone niche opens on the wall, revealing a glowing golden key shaped like a tuna fish inside. Basbusa and Bondok looking at the shiny key in amazement."
+      "narration": "بسبوسة ضغطت زرار صخري سحري وفتحت بوابات المخرج بسرعة!",
+      "image_prompt": "Wide dynamic angle inside the temple tunnel. Basbusa, a small cute orange cat with a bright blue scarf, jumps up and presses her paw on a glowing ancient stone mechanism on the tunnel wall. The giant stone guardian trips over falling stones and crumbles into harmless rocks as the exit door slides wide open."
     },
     {
-      "narration": "بس تمثال حارس المعبد صحي وشال المفتاح في إيده!",
-      "image_prompt": "A giant ancient Egyptian stone cat statue comes to life with glowing red eyes, snatching the golden tuna key with its huge stone paw. Basbusa and Bondok look up in utter terror."
-    },
-    {
-      "narration": "حارس المعبد الحجري هيهجم على بسبوسة وبندق دلوقتي! انتظروا الجزء التاسع! ومين هيطفي النار الزرقاء دي؟",
-      "image_prompt": "High-action dramatic shot inside an ancient Egyptian stone tomb corridor, bright magical blue flames erupting in background, same framing as scene 1. Small orange female cat Basbusa with a bright blue scarf and Bondok looking up in fear as a giant shadow of the stone guardian statue looms over them."
+      "narration": "لكن سمعوا صوت همس غريب بيخطط لسرقة الكنز! انتظروا الجزء العاشر! وايه اللي بيهدد بسبوسة في الضلمة دلوقتي؟",
+      "image_prompt": "High-stakes action shot inside a dark ancient stone temple tunnel. Basbusa, a small cute orange cartoon cat with a bright blue scarf, dodges frantically to the side with wide terrified eyes in the middle ground, while Bondok, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, stands beside her. Cinematic dramatic lighting, blue fiery sparks in the air. In the deep background, a mysterious shadowy figure with glowing red eyes creeps out from behind the stone wall."
     }
   ],
-  "cliffhanger": "حارس المعبد الحجري صحي وبيهدد بسبوسة وبندق",
-  "story_type": "kind-moral",
+  "cliffhanger": "سمعوا صوت همس غريب من الضلمة بيخطط لسرقة الكنز",
+  "story_type": "comedy",
   "state": {
-    "location": "نفق الهروب المظلم داخل المعبد",
-    "goal": "الهروب ومواجهة حارس المعبد الحجري",
-    "danger": "حارس المعبد الحجري المنهض والنار الزرقاء",
+    "location": "مخرج نفق المعبد الصخري",
+    "goal": "الهروب وكشف سر الهمس الغامض",
+    "danger": "شخصية غامضة تهمس في الظلام",
     "story": "كنز جزيرة التونة الذهبية",
-    "setting": "نفق الهروب المظلم",
-    "conflict_type": "rescue",
-    "ending_structure": "new character appears",
+    "setting": "مخرج نفق المعبد الصخري",
+    "conflict_type": "theft",
+    "ending_structure": "secret overheard",
     "companion": {
       "name": "بندق",
       "role": "rival",
@@ -52,7 +48,8 @@
         "معبد فرعوني قديم",
         "سطح بيت قديم",
         "سرداب التابوت الذهبي",
-        "نفق الهروب المظلم"
+        "نفق الهروب المظلم",
+        "مخرج نفق المعبد الصخري"
       ],
       "conflicts": [
         "chase",
@@ -60,14 +57,16 @@
         "secret",
         "rival",
         "mystery",
-        "rescue"
+        "rescue",
+        "theft"
       ],
       "endings": [
         "danger revealed",
         "choice forced",
         "question cliffhanger",
         "twist reveal",
-        "new character appears"
+        "new character appears",
+        "secret overheard"
       ],
       "types": [
         "adventure",
@@ -75,7 +74,8 @@
         "mystery",
         "rival-conflict",
         "superpower",
-        "kind-moral"
+        "kind-moral",
+        "comedy"
       ],
       "hook_styles": [
         "danger_warning",
@@ -92,34 +92,33 @@
   "danger_first": true,
   "loop_end": true,
   "hook_mode": "known_char_question",
-  "part": 8,
+  "part": 9,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 23.3,
+  "voice_s": 25.0,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    2.56,
-    6.17,
-    9.37,
-    13.4,
-    15.37,
-    17.06,
-    20.22
+    2.68,
+    8.22,
+    12.33,
+    14.51,
+    16.81,
+    20.7
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 13.4,
+  "sfx_at_s": 12.33,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_reuse_first": true,
-  "duration_s": 23.6,
-  "loop_ssim": 0.309,
-  "loop_luma_diff": 2.3,
-  "loop_audio_end_db": -56.6,
-  "loop_audio_start_db": -14.7,
+  "duration_s": 25.4,
+  "loop_ssim": 0.931,
+  "loop_luma_diff": 0.2,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -12.6,
   "loop_ok": false
 }
