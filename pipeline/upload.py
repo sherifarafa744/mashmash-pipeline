@@ -6,7 +6,7 @@ videos.insert has its own bucket: 100 uploads/day/project (post-Jun-2026).
 OAuth consent screen must be 'In production' or refresh tokens die in 7 days.
 With PUBLISH_AT the video is uploaded private and scheduled (publishAt).
 """
-import json, os, pathlib, sys, urllib.parse, urllib.request
+import json, os, pathlib, re, sys, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -53,7 +53,11 @@ def main() -> None:
     else:
         part = int(ep.get("part", 1) or 1)
         # Title format per user decision 2026-11-28 (A/B comparison): "<title> | الجزء N | بسبوسة".
-        title = f"{ep['title']} | الجزء {part} | بسبوسة"
+        # Drop a part reference the script already wrote (finales say ".. الجزء 11 الخاتمة"), so the
+        # number is not repeated after the suffix is added.
+        base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
+        base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
+        title = f"{base} | الجزء {part} | بسبوسة"
         desc = (ep.get("cliffhanger", "") + "\n"
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
     meta = json.dumps({"snippet": {

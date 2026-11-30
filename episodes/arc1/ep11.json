@@ -1,0 +1,122 @@
+{
+  "title": "بسبوسة وكنز جزيرة التونة الذهبية.. الجزء 11 الخاتمة 🏆✨",
+  "hook_text": "زعيم العصابة قفل مخرج النفق",
+  "hook_style": "action",
+  "scenes": [
+    {
+      "narration": "زعيم العصابة قفل مخرج النفق بالكامل!",
+      "image_prompt": "A dynamic action scene at the dark exit of a rocky cave cave. A huge scarred grey Persian cat villain wearing a red collar aggressively blocks the exit sunlight with his cat henchmen. Basbusa, a small vibrant orange cartoon cat wearing a bright blue scarf, stands bravely in front of them next to Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf."
+    },
+    {
+      "narration": "بندق وبسبوسة اتزنقوا في النفق المظلم قدام عصابة القطط الشرسة.",
+      "image_prompt": "Inside the dark stone cave, Basbusa the orange cat with a blue scarf looks around urgently, noticing a glowing fish-shaped stone relief on the ancient wall. Beside her, Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, guards her against shadowy villain cats."
+    },
+    {
+      "narration": "بسبوسة اكتشفت السر القديم وضغطت على الرمز الصخري المضيء بسرعة.",
+      "image_prompt": "Basbusa, a small vibrant orange cartoon cat wearing a bright blue scarf, presses her paw onto a bright glowing stone fish button on the cave wall. The stone ground beneath the villain cats begins to crack open."
+    },
+    {
+      "narration": "فخ المياه السري اتفتح وهزم زعيم العصابة وفريقه في لحظة!",
+      "image_prompt": "A powerful burst of rushing clear water erupts from the cave floor beneath the giant grey Persian cat boss and his crew, sweeping them away safely into a underground stream. Basbusa the orange cat with a blue scarf and Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, jump across to the open exit."
+    },
+    {
+      "narration": "بسبوسة وبندق هربوا بنجاح وطلعوا كنز التونة الذهبية لنور الشمس.",
+      "image_prompt": "Outside at the sunny base of the temple mountain, Basbusa the small orange cartoon cat with her bright blue scarf and Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, stand proudly beside a sparkling wooden treasure chest filled with golden tuna fish statues."
+    },
+    {
+      "narration": "وزعوا كنز التونة الذهبية على كل قطط الحارة بفرحة. شكرًا لمتابعتكم الجميلة وكدة قصتنا انتهت السعيدة!",
+      "image_prompt": "A warm celebratory finale scene in an old Cairo alley. Basbusa the small orange cartoon cat with her bright blue scarf and Bunduq share golden tuna treats with many happy neighborhood street cats under colorful festive banners in bright daylight."
+    }
+  ],
+  "cliffhanger": "قصة كنز جزيرة التونة الذهبية انتهت بنجاح سعيد.",
+  "story_type": "action-chase",
+  "opening_line": "زعيم العصابة قفل مخرج النفق بالكامل",
+  "beat_scene": 4,
+  "state": {
+    "location": "سفح جبل المعبد",
+    "goal": "احتفال الفوز وانتهاء قصة كنز جزيرة التونة الذهبية",
+    "danger": "لا يوجد",
+    "story": "كنز جزيرة التونة الذهبية",
+    "setting": "سفح جبل المعبد",
+    "conflict_type": "bet",
+    "ending_structure": "danger revealed",
+    "companion": {
+      "name": "بندق",
+      "role": "rival",
+      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
+    },
+    "used": {
+      "settings": [
+        "معبد فرعوني قديم",
+        "سطح بيت قديم",
+        "سرداب التابوت الذهبي",
+        "نفق الهروب المظلم",
+        "مخرج نفق المعبد الصخري",
+        "سفح جبل المعبد"
+      ],
+      "conflicts": [
+        "secret",
+        "rival",
+        "mystery",
+        "rescue",
+        "theft",
+        "bet"
+      ],
+      "endings": [
+        "question cliffhanger",
+        "twist reveal",
+        "new character appears",
+        "secret overheard",
+        "danger revealed"
+      ],
+      "types": [
+        "mystery",
+        "rival-conflict",
+        "superpower",
+        "kind-moral",
+        "comedy",
+        "action-chase"
+      ],
+      "hook_styles": [
+        "surprising_fact",
+        "surprise",
+        "shocking_question",
+        "action"
+      ]
+    }
+  },
+  "format_issues": [],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 11,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 33.1,
+  "finale": true,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.86,
+    9.54,
+    14.72,
+    19.44,
+    24.73,
+    28.86
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 14.72,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "duration_s": 33.4,
+  "loop_ssim": 0.337,
+  "loop_luma_diff": 18.9,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -16.3,
+  "loop_ok": false
+}

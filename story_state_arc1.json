@@ -1,9 +1,9 @@
 {
-  "episode": 10,
-  "next": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل!",
+  "episode": 11,
+  "next": "قصة كنز جزيرة التونة الذهبية انتهت بنجاح سعيد.",
   "location": "سفح جبل المعبد",
-  "goal": "الهروب وكشف سر زعيم العصابة",
-  "danger": "زعيم العصابة المحاصر للمخرج",
+  "goal": "احتفال الفوز وانتهاء قصة كنز جزيرة التونة الذهبية",
+  "danger": "لا يوجد",
   "story": "كنز جزيرة التونة الذهبية",
   "setting": "سفح جبل المعبد",
   "conflict_type": "bet",
@@ -15,7 +15,6 @@
   },
   "used": {
     "settings": [
-      "النيل",
       "معبد فرعوني قديم",
       "سطح بيت قديم",
       "سرداب التابوت الذهبي",
@@ -24,7 +23,6 @@
       "سفح جبل المعبد"
     ],
     "conflicts": [
-      "bargain",
       "secret",
       "rival",
       "mystery",
@@ -33,7 +31,6 @@
       "bet"
     ],
     "endings": [
-      "choice forced",
       "question cliffhanger",
       "twist reveal",
       "new character appears",
@@ -41,23 +38,23 @@
       "danger revealed"
     ],
     "types": [
-      "action-chase",
       "mystery",
       "rival-conflict",
       "superpower",
       "kind-moral",
       "comedy",
-      "mystery"
+      "action-chase"
     ],
     "hook_styles": [
       "surprising_fact",
       "surprise",
-      "shocking_question"
+      "shocking_question",
+      "action"
     ]
   },
   "playlist_id": "PLFeKx89Tl-dg",
-  "last_duration_s": 31.1,
-  "last_story_type": "mystery",
-  "last_hook_style": "shocking_question",
-  "last_video_id": "hp6qbe1d8_c"
+  "last_duration_s": 33.4,
+  "last_story_type": "action-chase",
+  "last_hook_style": "action",
+  "last_video_id": "O4x3Sf_h4tU"
 }
