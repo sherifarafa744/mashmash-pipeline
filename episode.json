@@ -1,41 +1,41 @@
 {
-  "title": "بسبوسة تكشف السر المرعب عند بوابة المعبد! 📜😱",
-  "hook_text": "ليه بندق اتمسك من ظله",
-  "hook_style": "shocking_question",
-  "opening_line": "ليه بندق اتمسك من ظله فجأة",
-  "beat_scene": 4,
+  "title": "بسبوسة وكنز جزيرة التونة الذهبية.. الجزء 11 الخاتمة 🏆✨",
+  "hook_text": "زعيم العصابة قفل مخرج النفق",
+  "hook_style": "action",
   "scenes": [
     {
-      "narration": "ليه بندق اتمسك من ظله فجأة؟",
-      "image_prompt": "A dynamic full visual frame at a dark rocky cave tunnel exit. A mysterious shadowy feline silhouette is grabbing the shadow of Bondok, a lean dark-brown street cat taller than Basbusa with a black patch over his left eye and a silver bell on his collar. Basbusa, a small cute orange cartoon female cat wearing a bright blue scarf, looks shocked and alarmed beside him. Vibrant cartoon art style, cinematic lighting."
+      "narration": "زعيم العصابة قفل مخرج النفق بالكامل!",
+      "image_prompt": "A dynamic action scene at the dark exit of a rocky cave cave. A huge scarred grey Persian cat villain wearing a red collar aggressively blocks the exit sunlight with his cat henchmen. Basbusa, a small vibrant orange cartoon cat wearing a bright blue scarf, stands bravely in front of them next to Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf."
     },
     {
-      "narration": "بسبوسة وبندق كانوا بيهربوا بكنز التونة الذهبية من نفق المعبد المظلم.",
-      "image_prompt": "Basbusa, a small orange cartoon cat with a bright blue scarf, and Bondok, a lean dark-brown cat with an eye patch, running fast through a dark stone tunnel holding an ancient glowing golden map."
+      "narration": "بندق وبسبوسة اتزنقوا في النفق المظلم قدام عصابة القطط الشرسة.",
+      "image_prompt": "Inside the dark stone cave, Basbusa the orange cat with a blue scarf looks around urgently, noticing a glowing fish-shaped stone relief on the ancient wall. Beside her, Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, guards her against shadowy villain cats."
     },
     {
-      "narration": "فجأة طلع قط أسود غامض وسحب الخريطة الذهبية من بندق.",
-      "image_prompt": "A sleek black villain cat leaping out from dark cave shadows, snatching the golden map right out of Bondok's hands."
+      "narration": "بسبوسة اكتشفت السر القديم وضغطت على الرمز الصخري المضيء بسرعة.",
+      "image_prompt": "Basbusa, a small vibrant orange cartoon cat wearing a bright blue scarf, presses her paw onto a bright glowing stone fish button on the cave wall. The stone ground beneath the villain cats begins to crack open."
     },
     {
-      "narration": "بسبوسة نورت كشافها وشافت وشه وعرفت إنه الخصم القديم للمعبد.",
-      "image_prompt": "Basbusa shining a bright glowing electric torch beam onto the sleek black cat's face, exposing his sharp yellow eyes and sneaky villainous expression."
+      "narration": "فخ المياه السري اتفتح وهزم زعيم العصابة وفريقه في لحظة!",
+      "image_prompt": "A powerful burst of rushing clear water erupts from the cave floor beneath the giant grey Persian cat boss and his crew, sweeping them away safely into a underground stream. Basbusa the orange cat with a blue scarf and Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, jump across to the open exit."
     },
     {
-      "narration": "بندق قدر يسترد الخريطة لكن القط الأسود وقعهم في فخ جديد.",
-      "image_prompt": "Bondok fiercely snatching the golden map back from the black cat, while heavy iron bars suddenly drop down from the cave ceiling behind them."
+      "narration": "بسبوسة وبندق هربوا بنجاح وطلعوا كنز التونة الذهبية لنور الشمس.",
+      "image_prompt": "Outside at the sunny base of the temple mountain, Basbusa the small orange cartoon cat with her bright blue scarf and Bunduq, a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf, stand proudly beside a sparkling wooden treasure chest filled with golden tuna fish statues."
     },
     {
-      "narration": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل! انتظروا الجزء الحادي عشر! مين اللي شد بندق من الضلمة كده؟",
-      "image_prompt": "EXACT SAME composition and framing as scene 1: Wide shot at the dark rocky tunnel exit. Basbusa and Bondok in the exact same shocked poses as scene 1, but now huge glowing red eyes of a giant boss character appear in the deep dark background behind them."
+      "narration": "وزعوا كنز التونة الذهبية على كل قطط الحارة بفرحة. شكرًا لمتابعتكم الجميلة وكدة قصتنا انتهت السعيدة!",
+      "image_prompt": "A warm celebratory finale scene in an old Cairo alley. Basbusa the small orange cartoon cat with her bright blue scarf and Bunduq share golden tuna treats with many happy neighborhood street cats under colorful festive banners in bright daylight."
     }
   ],
-  "cliffhanger": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل!",
-  "story_type": "mystery",
+  "cliffhanger": "قصة كنز جزيرة التونة الذهبية انتهت بنجاح سعيد.",
+  "story_type": "action-chase",
+  "opening_line": "زعيم العصابة قفل مخرج النفق بالكامل",
+  "beat_scene": 4,
   "state": {
     "location": "سفح جبل المعبد",
-    "goal": "الهروب وكشف سر زعيم العصابة",
-    "danger": "زعيم العصابة المحاصر للمخرج",
+    "goal": "احتفال الفوز وانتهاء قصة كنز جزيرة التونة الذهبية",
+    "danger": "لا يوجد",
     "story": "كنز جزيرة التونة الذهبية",
     "setting": "سفح جبل المعبد",
     "conflict_type": "bet",
@@ -47,7 +47,6 @@
     },
     "used": {
       "settings": [
-        "النيل",
         "معبد فرعوني قديم",
         "سطح بيت قديم",
         "سرداب التابوت الذهبي",
@@ -56,7 +55,6 @@
         "سفح جبل المعبد"
       ],
       "conflicts": [
-        "bargain",
         "secret",
         "rival",
         "mystery",
@@ -65,7 +63,6 @@
         "bet"
       ],
       "endings": [
-        "choice forced",
         "question cliffhanger",
         "twist reveal",
         "new character appears",
@@ -73,56 +70,53 @@
         "danger revealed"
       ],
       "types": [
-        "action-chase",
         "mystery",
         "rival-conflict",
         "superpower",
         "kind-moral",
         "comedy",
-        "mystery"
+        "action-chase"
       ],
       "hook_styles": [
         "surprising_fact",
         "surprise",
-        "shocking_question"
+        "shocking_question",
+        "action"
       ]
     }
   },
-  "format_issues": [
-    "hook experiment: the first sentence must be a shocking question naming a known character"
-  ],
+  "format_issues": [],
   "build_tag": "full_flags_part7_2026-11-28",
   "danger_first": true,
   "loop_end": true,
-  "hook_mode": "known_char_question",
-  "part": 10,
+  "hook_mode": "default",
+  "part": 11,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 30.7,
+  "voice_s": 33.1,
+  "finale": true,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    2.6,
-    7.83,
-    12.25,
-    17.39,
-    22.34,
-    26.69,
-    28.72
+    3.86,
+    9.54,
+    14.72,
+    19.44,
+    24.73,
+    28.86
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 12.25,
+  "sfx_at_s": 14.72,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
-  "loop_reuse_first": true,
-  "duration_s": 31.1,
-  "loop_ssim": 0.463,
-  "loop_luma_diff": 7.7,
+  "duration_s": 33.4,
+  "loop_ssim": 0.337,
+  "loop_luma_diff": 18.9,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -13.9,
+  "loop_audio_start_db": -16.3,
   "loop_ok": false
 }
