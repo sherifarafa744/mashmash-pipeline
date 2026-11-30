@@ -95,9 +95,11 @@ short sentences (cliffhanger + vote + part naming); all other lines stay one
 sentence <= 14 words.
 
 Rules: VIRAL SHORT FORMAT (mandatory, every episode):
-1. OPENING: the FIRST narration sentence is a shock/action line of AT MOST 7 words, in this episode's hook_style - it IS the dangerous moment happening right now ("الثعبان نزل على بسبوسة!"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that dangerous moment itself, mid-motion, never calm scenery. hook_text and that first sentence say the same thing. Never a question: state the action as it happens, like "الخريطة اتسرقت في ثانية" or "التمساح فتح بقه وهيبلع الخريطة!". Do not start with ليه / إزاي / هل / مين / فين / إمتى, do not end the first sentence with a question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings).
+1. OPENING: the FIRST narration sentence is a danger or a loss already in progress: 4-7 words, no question mark, never starting with ليه. Rotate three shapes and never use the same shape twice in a row: LOSS ("الخريطة اتسرقت في ثانية"), WARNING to Basbusa ("حاسبي يا بسبوسة! القط وراكي!"), BOLD ACTION ("بسبوسة رفضت العرض ودخلت لوحدها"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that danger itself happening in the frame (the paw on the map, the shadow closing in), never a calm cat face and never a setting-only shot. hook_text says the same thing as that first sentence. The opener is NEVER a question: no ليه / إزاي / هل / مين / فين / إمتى, no question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings).
+1b. RECALL (parts 2 and up): the SECOND narration sentence, inside the first 3 seconds, recalls the previous part's last event in 4-6 words before escalating (e.g. "بعد ما الصندوق اتفتح قدامها..."). One clause only; it never replaces the danger opener.
 2. LENGTH: exactly 5 or 6 scenes, about 29-32 seconds when spoken: the WHOLE narration is 60-68 words (the original calm voice speaks ~2 words/second), each narration line one spoken sentence of at most 14 words (the last scene may have up to 3 short sentences). Trim anything that does not move the plot.
 3. PAYOFF: around scenes 3-4 give a small payoff the viewer can enjoy: the problem of the opening is solved or a secret is revealed, in one clear beat. Then the NEW twist/cliffhanger starts from it. Every scene still ends on rising tension.
+3b. ONE GOAL, ONE OBSTACLE, ONE SURPRISE, ONE FORCED CHOICE: the episode has a single goal, a single obstacle, and one surprise around second 12-15 that changes what the viewer thought. The ending is a forced choice between two concrete things with a concrete cost, never a generic tease: e.g. "تسيب الخريطة وتنجي، ولا تدخل النفق لوحدها وتخسر بندق؟". Never end on "يا ترى إيه اللي هيحصل". Write ending_structure as "choice forced" for every episode (this overrides the ending-structure rotation).
 4. LOOP: after naming the next part, the LAST sentence echoes the OPENING IDEA in DIFFERENT words (same danger or image, new phrasing, e.g. opening "الثعبان نزل على بسبوسة!" -> ending "وفين الثعبان ده دلوقتي؟"). NEVER repeat the opening sentence or its key phrase verbatim.
 5. ENDING: the last scene gives the cliffhanger matching ending_structure, then the vote question, then closes with "انتظروا الجزء" + the NEXT part's Arabic ordinal (given in the user message), NO day or time reference (never بكرة, النهارده, or any date), then the one-line loop-back echo. Never let the story just stop.
 6d. TITLE SEARCH WORDS: the title always names the character (بسبوسة) and the story keyword (for example the lamp, the map, the temple) in natural words people search for, plus the hook, in the style of "بسبوسة لقت خريطة كنز في سوق السمك؟! 😱"; the part number is added after the title automatically. Never a generic or celebration-style title. Only state facts that actually happen in the episode.
@@ -167,6 +169,8 @@ def problems(ep, recent) -> list:
         fs0 = first_sentence(sc[0]["narration"])
         if "؟" in fs0 or "?" in fs0 or (fs0.split() and fs0.split()[0] in ("ليه", "إزاي", "ازاي", "هل", "مين", "فين", "إمتى")):
             out.append("the opening is a question; state the action happening now instead")
+        if fs0 and not 4 <= len(fs0.split()) <= 7:
+            out.append(f"the opening is {len(fs0.split())} words; make it 4-7 words of danger or loss in progress")
         try:
             prev = [(json.loads(l).get("opening_line") or "").replace("0,0,0,,", "") for l in (ROOT / "episode_log.jsonl").read_text().splitlines()[-3:]]
             head = " ".join(fs0.split()[:2])
@@ -274,7 +278,7 @@ def main() -> None:
         user += (f"\nSTORY FINALE: this is part {part}, the LAST episode of this storyline. Resolve the main goal and the main danger from state in a satisfying, warm, clear ending "
                  "(the reveal pays off what earlier parts set up; no new mystery, no cliffhanger, no vote, no question to viewers). "
                  "Do NOT say \"انتظروا الجزء\" and do NOT name a next part. The last narration thanks the viewers warmly in one short sentence and says the story is over (the end), "
-                 "in different words from the opening. Ignore every instruction above about the cliffhanger, the next-part naming, the vote and the loop-to-the-opening echo. "
+                 "in different words from the opening. Ignore every instruction above about the cliffhanger, the next-part naming, the vote, the forced-choice ending and the loop-to-the-opening echo. "
                  "Keep the title with the part number and the word 'الخاتمة'.")
     else:
         user += f"\nThis is part {part}. The closing line MUST name the next part: \"انتظروا الجزء {nxt}!\""
