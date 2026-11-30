@@ -1,38 +1,42 @@
 {
- "episode": 1,
- "next": "بسبوسة فتحت الصندوق المقفول وطلعت منه عيون غريبة بتلمع في الضلمة، والريس سلطان شافها وهي بتفتحه وجري وراها على الرصيف!",
- "location": "رصيف الميناء القديم في إسكندرية بالليل",
- "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
- "danger": "عصابة قطط الميناء والريس سلطان",
- "story": "عصابة قطط الميناء",
- "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
- "conflict_type": "chase",
- "ending_structure": "danger_revealed",
- "companion": {
-  "name": "الريس سلطان",
-  "role": "rival",
-  "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
- },
- "used": {
-  "settings": [
-   "رصيف الميناء القديم في إسكندرية بالليل"
-  ],
-  "conflicts": [
-   "chase"
-  ],
-  "endings": [
-   "danger_revealed"
-  ],
-  "types": [
-   "action-chase"
-  ],
-  "hook_styles": [
-   "shocking_question"
-  ]
- },
- "arc_note": "Basbusa (small orange cat, blue scarf) vs the Port Cat Gang. Secret for later parts: the gang is hiding a lost tiny kitten in the crate to protect it from the real villain (the port guard dog). Keep goal/obstacle/reveal clear each part.",
- "last_duration_s": 29.8,
- "last_story_type": "action-chase",
- "last_hook_style": "shocking_question",
- "last_video_id": "FH4IWTEk-74"
+  "episode": 2,
+  "next": "سر الصندوق اتكشف والريس سلطان عرف الحقيقة",
+  "location": "رصيف الميناء القديم في إسكندرية بالليل",
+  "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
+  "danger": "عصابة قطط الميناء والريس سلطان",
+  "story": "عصابة قطط الميناء",
+  "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
+  "conflict_type": "rival",
+  "ending_structure": "choice forced",
+  "companion": {
+    "name": "الريس سلطان",
+    "role": "rival",
+    "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+  },
+  "used": {
+    "settings": [
+      "رصيف الميناء القديم في إسكندرية بالليل"
+    ],
+    "conflicts": [
+      "chase",
+      "rival"
+    ],
+    "endings": [
+      "danger_revealed",
+      "choice forced"
+    ],
+    "types": [
+      "action-chase",
+      "rival-conflict"
+    ],
+    "hook_styles": [
+      "shocking_question",
+      "action"
+    ]
+  },
+  "last_duration_s": 27.5,
+  "last_story_type": "rival-conflict",
+  "last_hook_style": "action",
+  "playlist_id": "PLUqstFxfBPaM",
+  "last_video_id": "sgG8FQ0pBdc"
 }

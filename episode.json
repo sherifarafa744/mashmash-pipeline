@@ -1,128 +1,100 @@
 {
-  "title": "بسبوسة تكشف السر المرعب عند بوابة المعبد! 📜😱",
-  "hook_text": "ليه بندق اتمسك من ظله",
-  "hook_style": "shocking_question",
-  "opening_line": "ليه بندق اتمسك من ظله فجأة",
-  "beat_scene": 4,
+  "title": "بسبوسة والريس سلطان.. مين هيقدر يهرب؟! ⚓🙀",
+  "hook_text": "الريس سلطان قفل طريق الميناء",
+  "hook_style": "action",
   "scenes": [
     {
-      "narration": "ليه بندق اتمسك من ظله فجأة؟",
-      "image_prompt": "A dynamic full visual frame at a dark rocky cave tunnel exit. A mysterious shadowy feline silhouette is grabbing the shadow of Bondok, a lean dark-brown street cat taller than Basbusa with a black patch over his left eye and a silver bell on his collar. Basbusa, a small cute orange cartoon female cat wearing a bright blue scarf, looks shocked and alarmed beside him. Vibrant cartoon art style, cinematic lighting."
+      "narration": "الريس سلطان قفل طريق الميناء بسرعة.",
+      "image_prompt": "A wide vertical shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, and lanterns. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival, twice the size of Basbusa) is blocking the wooden dock, and Basbusa (a small orange cat with a blue scarf) is trapped right in front of him."
     },
     {
-      "narration": "بسبوسة وبندق كانوا بيهربوا بكنز التونة الذهبية من نفق المعبد المظلم.",
-      "image_prompt": "Basbusa, a small orange cartoon cat with a bright blue scarf, and Bondok, a lean dark-brown cat with an eye patch, running fast through a dark stone tunnel holding an ancient glowing golden map."
+      "narration": "بعد ما الصندوق اتفتح قدامها وطلعت العيون، لقت نفسها محاصرة بين المراكب والقطط.",
+      "image_prompt": "Basbusa (small orange cat with a blue scarf) holding a glowing wooden box tightly, surrounded by dark shadows and wooden cargo crates on the old Alexandria port dock at night."
     },
     {
-      "narration": "فجأة طلع قط أسود غامض وسحب الخريطة الذهبية من بندق.",
-      "image_prompt": "A sleek black villain cat leaping out from dark cave shadows, snatching the golden map right out of Bondok's hands."
+      "narration": "بس الريس سلطان نط وقطع عليها السكة بضربة مخلب سريعة على الخشب!",
+      "image_prompt": "A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival) slashing his paw against the wooden deck right in front of a frightened Basbusa (small orange cat with a blue scarf)."
     },
     {
-      "narration": "بسبوسة نورت كشافها وشافت وشه وعرفت إنه الخصم القديم للمعبد.",
-      "image_prompt": "Basbusa shining a bright glowing electric torch beam onto the sleek black cat's face, exposing his sharp yellow eyes and sneaky villainous expression."
+      "narration": "وفجأة الصندوق اتفتح أكتر وطلع منه صوت قطة صغيرة بتعيط من جوه!",
+      "image_prompt": "A mysterious bright golden light shining out of the open wooden box on the dark port dock, while Basbusa (small orange cat with a blue scarf) looks down into it in shock."
     },
     {
-      "narration": "بندق قدر يسترد الخريطة لكن القط الأسود وقعهم في فخ جديد.",
-      "image_prompt": "Bondok fiercely snatching the golden map back from the black cat, while heavy iron bars suddenly drop down from the cave ceiling behind them."
-    },
-    {
-      "narration": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل! انتظروا الجزء الحادي عشر! مين اللي شد بندق من الضلمة كده؟",
-      "image_prompt": "EXACT SAME composition and framing as scene 1: Wide shot at the dark rocky tunnel exit. Basbusa and Bondok in the exact same shocked poses as scene 1, but now huge glowing red eyes of a giant boss character appear in the deep dark background behind them."
+      "narration": "يا ترى السر ده هيخلي الريس سلطان يساعدها ولا يهجم عليها؟ انتظروا الجزء التالت! ومين يصدق إن الصندوق ده جواه مفاجأة تانية خالص على الرصيف المظلم ده؟",
+      "image_prompt": "A wide vertical shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, and lanterns. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival) stands blocking the dock, and Basbusa (small orange cat with a blue scarf) faces him with glowing eyes watching from a dark crate in the background."
     }
   ],
-  "cliffhanger": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل!",
-  "story_type": "mystery",
+  "cliffhanger": "سر الصندوق اتكشف والريس سلطان عرف الحقيقة",
+  "story_type": "rival-conflict",
   "state": {
-    "location": "سفح جبل المعبد",
-    "goal": "الهروب وكشف سر زعيم العصابة",
-    "danger": "زعيم العصابة المحاصر للمخرج",
-    "story": "كنز جزيرة التونة الذهبية",
-    "setting": "سفح جبل المعبد",
-    "conflict_type": "bet",
-    "ending_structure": "danger revealed",
+    "location": "رصيف الميناء القديم في إسكندرية بالليل",
+    "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
+    "danger": "عصابة قطط الميناء والريس سلطان",
+    "story": "عصابة قطط الميناء",
+    "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
+    "conflict_type": "rival",
+    "ending_structure": "choice forced",
     "companion": {
-      "name": "بندق",
+      "name": "الريس سلطان",
       "role": "rival",
-      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
+      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
     },
     "used": {
       "settings": [
-        "النيل",
-        "معبد فرعوني قديم",
-        "سطح بيت قديم",
-        "سرداب التابوت الذهبي",
-        "نفق الهروب المظلم",
-        "مخرج نفق المعبد الصخري",
-        "سفح جبل المعبد"
+        "رصيف الميناء القديم في إسكندرية بالليل"
       ],
       "conflicts": [
-        "bargain",
-        "secret",
-        "rival",
-        "mystery",
-        "rescue",
-        "theft",
-        "bet"
+        "chase",
+        "rival"
       ],
       "endings": [
-        "choice forced",
-        "question cliffhanger",
-        "twist reveal",
-        "new character appears",
-        "secret overheard",
-        "danger revealed"
+        "danger_revealed",
+        "choice forced"
       ],
       "types": [
         "action-chase",
-        "mystery",
-        "rival-conflict",
-        "superpower",
-        "kind-moral",
-        "comedy",
-        "mystery"
+        "rival-conflict"
       ],
       "hook_styles": [
-        "surprising_fact",
-        "surprise",
-        "shocking_question"
+        "shocking_question",
+        "action"
       ]
     }
   },
-  "format_issues": [
-    "hook experiment: the first sentence must be a shocking question naming a known character"
-  ],
+  "opening_line": "الريس سلطان قفل طريق الميناء بسرعة",
+  "beat_scene": 4,
+  "format_issues": [],
   "build_tag": "full_flags_part7_2026-11-28",
   "danger_first": true,
   "loop_end": true,
-  "hook_mode": "known_char_question",
-  "part": 10,
+  "hook_mode": "default",
+  "part": 2,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 30.7,
+  "voice_s": 27.1,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    2.6,
-    7.83,
-    12.25,
-    17.39,
-    22.34,
-    26.69,
-    28.72
+    3.03,
+    8.51,
+    13.14,
+    17.86,
+    21.38,
+    23.06
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 12.25,
+  "sfx_at_s": 13.14,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_reuse_first": true,
-  "duration_s": 31.1,
-  "loop_ssim": 0.463,
-  "loop_luma_diff": 7.7,
+  "duration_s": 27.5,
+  "loop_ssim": 0.923,
+  "loop_luma_diff": 0.2,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -13.9,
+  "loop_audio_start_db": -15.0,
   "loop_ok": false
 }
