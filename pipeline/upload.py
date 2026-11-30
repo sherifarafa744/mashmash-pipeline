@@ -6,7 +6,7 @@ videos.insert has its own bucket: 100 uploads/day/project (post-Jun-2026).
 OAuth consent screen must be 'In production' or refresh tokens die in 7 days.
 With PUBLISH_AT the video is uploaded private and scheduled (publishAt).
 """
-import json, os, pathlib, sys, urllib.parse, urllib.request
+import json, os, pathlib, re, sys, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
