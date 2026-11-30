@@ -150,7 +150,10 @@ jobs:
             git add "$STORY_STATE" episode.json episodes/ episode_log.jsonl
             git commit -m "episode state $ARC_DIR $(date -u +%F-%H%M)" || true
           fi
-          git pull --rebase --autostash
+          # merge instead of rebase: two slots can commit episode.json and episode_log.jsonl
+          # at the same moment; a rebase conflict there silently dropped arc3 state twice (2026-11-29).
+          # -X ours keeps this run's episode.json + state; .gitattributes makes episode_log a union merge.
+          git pull --no-rebase --no-edit -X ours origin main
           git push
       - if: steps.guard.outputs.skip != 'true' && (github.event.inputs.upload_mode || 'hold') == 'scheduled'
         continue-on-error: true
