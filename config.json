@@ -28,6 +28,6 @@
   "episodes_per_arc_note": "User rule 2026-11-30: every storyline runs at most 5 parts, with the finale on its last part. slot.py/gen_script.py use config.finale first, then this cap, so a new arc cannot run past 5 without an explicit finale.",
   "finale_note": "arc1 finale = part 11 (arc was already at 10 when the 5-part rule landed; part 11 closes it). arc2 finale = part 6 (done 2026-11-28). arc3 = part 5.",
   "successor_note": "After its finale an arc hands its slots to the successor: arc2 -> arc3 (port cat gang), arc1 -> arc4 (new story, gated by arc4_approved until the user approves the premise).",
-  "arc4_approved": false,
-  "arc4_approved_note": "New arc after the treasure finale. Stays off until the user approves the premise."
+  "arc4_approved": true,
+  "arc4_approved_note": "Approved by the user 2026-11-30 (relayed): the funfair arc starts after the arc1 finale on part 11. 5 parts, finale on part 5."
 }
