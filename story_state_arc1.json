@@ -1,13 +1,13 @@
 {
-  "episode": 9,
-  "next": "سمعوا صوت همس غريب من الضلمة بيخطط لسرقة الكنز",
-  "location": "مخرج نفق المعبد الصخري",
-  "goal": "الهروب وكشف سر الهمس الغامض",
-  "danger": "شخصية غامضة تهمس في الظلام",
+  "episode": 10,
+  "next": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل!",
+  "location": "سفح جبل المعبد",
+  "goal": "الهروب وكشف سر زعيم العصابة",
+  "danger": "زعيم العصابة المحاصر للمخرج",
   "story": "كنز جزيرة التونة الذهبية",
-  "setting": "مخرج نفق المعبد الصخري",
-  "conflict_type": "theft",
-  "ending_structure": "secret overheard",
+  "setting": "سفح جبل المعبد",
+  "conflict_type": "bet",
+  "ending_structure": "danger revealed",
   "companion": {
     "name": "بندق",
     "role": "rival",
@@ -15,50 +15,49 @@
   },
   "used": {
     "settings": [
-      "سوق السمك القديم",
       "النيل",
       "معبد فرعوني قديم",
       "سطح بيت قديم",
       "سرداب التابوت الذهبي",
       "نفق الهروب المظلم",
-      "مخرج نفق المعبد الصخري"
+      "مخرج نفق المعبد الصخري",
+      "سفح جبل المعبد"
     ],
     "conflicts": [
-      "chase",
       "bargain",
       "secret",
       "rival",
       "mystery",
       "rescue",
-      "theft"
+      "theft",
+      "bet"
     ],
     "endings": [
-      "danger revealed",
       "choice forced",
       "question cliffhanger",
       "twist reveal",
       "new character appears",
-      "secret overheard"
+      "secret overheard",
+      "danger revealed"
     ],
     "types": [
-      "adventure",
       "action-chase",
       "mystery",
       "rival-conflict",
       "superpower",
       "kind-moral",
-      "comedy"
+      "comedy",
+      "mystery"
     ],
     "hook_styles": [
-      "danger_warning",
       "surprising_fact",
       "surprise",
       "shocking_question"
     ]
   },
   "playlist_id": "PLFeKx89Tl-dg",
-  "last_duration_s": 25.4,
-  "last_story_type": "comedy",
+  "last_duration_s": 31.1,
+  "last_story_type": "mystery",
   "last_hook_style": "shocking_question",
-  "last_video_id": "IJkcroDO0mw"
+  "last_video_id": "hp6qbe1d8_c"
 }

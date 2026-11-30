@@ -1,0 +1,128 @@
+{
+  "title": "بسبوسة تكشف السر المرعب عند بوابة المعبد! 📜😱",
+  "hook_text": "ليه بندق اتمسك من ظله",
+  "hook_style": "shocking_question",
+  "opening_line": "ليه بندق اتمسك من ظله فجأة",
+  "beat_scene": 4,
+  "scenes": [
+    {
+      "narration": "ليه بندق اتمسك من ظله فجأة؟",
+      "image_prompt": "A dynamic full visual frame at a dark rocky cave tunnel exit. A mysterious shadowy feline silhouette is grabbing the shadow of Bondok, a lean dark-brown street cat taller than Basbusa with a black patch over his left eye and a silver bell on his collar. Basbusa, a small cute orange cartoon female cat wearing a bright blue scarf, looks shocked and alarmed beside him. Vibrant cartoon art style, cinematic lighting."
+    },
+    {
+      "narration": "بسبوسة وبندق كانوا بيهربوا بكنز التونة الذهبية من نفق المعبد المظلم.",
+      "image_prompt": "Basbusa, a small orange cartoon cat with a bright blue scarf, and Bondok, a lean dark-brown cat with an eye patch, running fast through a dark stone tunnel holding an ancient glowing golden map."
+    },
+    {
+      "narration": "فجأة طلع قط أسود غامض وسحب الخريطة الذهبية من بندق.",
+      "image_prompt": "A sleek black villain cat leaping out from dark cave shadows, snatching the golden map right out of Bondok's hands."
+    },
+    {
+      "narration": "بسبوسة نورت كشافها وشافت وشه وعرفت إنه الخصم القديم للمعبد.",
+      "image_prompt": "Basbusa shining a bright glowing electric torch beam onto the sleek black cat's face, exposing his sharp yellow eyes and sneaky villainous expression."
+    },
+    {
+      "narration": "بندق قدر يسترد الخريطة لكن القط الأسود وقعهم في فخ جديد.",
+      "image_prompt": "Bondok fiercely snatching the golden map back from the black cat, while heavy iron bars suddenly drop down from the cave ceiling behind them."
+    },
+    {
+      "narration": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل! انتظروا الجزء الحادي عشر! مين اللي شد بندق من الضلمة كده؟",
+      "image_prompt": "EXACT SAME composition and framing as scene 1: Wide shot at the dark rocky tunnel exit. Basbusa and Bondok in the exact same shocked poses as scene 1, but now huge glowing red eyes of a giant boss character appear in the deep dark background behind them."
+    }
+  ],
+  "cliffhanger": "القط الأسود كشف إن الزعيم الكبير حاصر مخرج النفق بالكامل!",
+  "story_type": "mystery",
+  "state": {
+    "location": "سفح جبل المعبد",
+    "goal": "الهروب وكشف سر زعيم العصابة",
+    "danger": "زعيم العصابة المحاصر للمخرج",
+    "story": "كنز جزيرة التونة الذهبية",
+    "setting": "سفح جبل المعبد",
+    "conflict_type": "bet",
+    "ending_structure": "danger revealed",
+    "companion": {
+      "name": "بندق",
+      "role": "rival",
+      "description": "a lean dark-brown street cat, taller than Basbusa, with a black patch over his left eye and a silver bell on his collar, no scarf"
+    },
+    "used": {
+      "settings": [
+        "النيل",
+        "معبد فرعوني قديم",
+        "سطح بيت قديم",
+        "سرداب التابوت الذهبي",
+        "نفق الهروب المظلم",
+        "مخرج نفق المعبد الصخري",
+        "سفح جبل المعبد"
+      ],
+      "conflicts": [
+        "bargain",
+        "secret",
+        "rival",
+        "mystery",
+        "rescue",
+        "theft",
+        "bet"
+      ],
+      "endings": [
+        "choice forced",
+        "question cliffhanger",
+        "twist reveal",
+        "new character appears",
+        "secret overheard",
+        "danger revealed"
+      ],
+      "types": [
+        "action-chase",
+        "mystery",
+        "rival-conflict",
+        "superpower",
+        "kind-moral",
+        "comedy",
+        "mystery"
+      ],
+      "hook_styles": [
+        "surprising_fact",
+        "surprise",
+        "shocking_question"
+      ]
+    }
+  },
+  "format_issues": [
+    "hook experiment: the first sentence must be a shocking question naming a known character"
+  ],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "known_char_question",
+  "part": 10,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 30.7,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    2.6,
+    7.83,
+    12.25,
+    17.39,
+    22.34,
+    26.69,
+    28.72
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 12.25,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 31.1,
+  "loop_ssim": 0.463,
+  "loop_luma_diff": 7.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.9,
+  "loop_ok": false
+}
