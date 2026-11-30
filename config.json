@@ -3,8 +3,8 @@
   "note": "Set vote to true to bring back the vote question in narration and the vote comment. Vote OFF as an A/B test from 2026-11-26.",
   "captions": "sentence_timed",
   "captions_note": "sentence_timed = one caption per spoken sentence timed from the voice pauses (default); sentence = per-scene sentences (v1); karaoke = word-by-word (off: word timing did not match the voice)",
-  "hook_mode": "known_char_question",
-  "hook_mode_note": "Experiment B from 2026-11-28: opening is a shocking question about a known character. Set to default to turn off.",
+  "hook_mode": "default",
+  "hook_mode_note": "Experiment B (known_char_question) turned OFF 2026-11-30: it forced a \"ليه\" question as every opener. Openers are now action statements; the validator rejects question openers.",
   "danger_first": true,
   "opening_sfx": true,
   "tight_cut": true,
@@ -15,10 +15,19 @@
   "music_force": "Curse of the Scarab",
   "build_tag": "full_flags_part7_2026-11-28",
   "finale": {
-    "arc2": 6
+    "arc1": 11,
+    "arc2": 6,
+    "arc3": 5
   },
   "successor": {
+    "arc1": "4",
     "arc2": "3"
   },
-  "arc3_approved": true
+  "arc3_approved": true,
+  "episodes_per_arc": 5,
+  "episodes_per_arc_note": "User rule 2026-11-30: every storyline runs at most 5 parts, with the finale on its last part. slot.py/gen_script.py use config.finale first, then this cap, so a new arc cannot run past 5 without an explicit finale.",
+  "finale_note": "arc1 finale = part 11 (arc was already at 10 when the 5-part rule landed; part 11 closes it). arc2 finale = part 6 (done 2026-11-28). arc3 = part 5.",
+  "successor_note": "After its finale an arc hands its slots to the successor: arc2 -> arc3 (port cat gang), arc1 -> arc4 (new story, gated by arc4_approved until the user approves the premise).",
+  "arc4_approved": false,
+  "arc4_approved_note": "New arc after the treasure finale. Stays off until the user approves the premise."
 }

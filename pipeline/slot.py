@@ -31,6 +31,18 @@ def iso(t: dt.datetime) -> str:
 def parse(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
+
+def finale_for(cfg, arc, ep):
+    """Last part of a storyline. Explicit config.finale wins; otherwise config.episodes_per_arc
+    caps every arc at N parts (an arc already past the cap gets its next part as the finale)."""
+    fin = (cfg.get("finale") or {}).get("arc" + arc)
+    if fin:
+        return fin
+    cap = cfg.get("episodes_per_arc")
+    if not cap:
+        return None
+    return cap if ep < cap else ep + 1
+
 def main() -> None:
     cmd = sys.argv[1]
     if cmd == "target":
@@ -40,8 +52,8 @@ def main() -> None:
         arc = sys.argv[2]
         try:
             cfg = json.load(open("config.json"))
-            fin = (cfg.get("finale") or {}).get("arc" + arc)
             ep = json.load(open(f"story_state_arc{arc}.json")).get("episode", 0)
+            fin = finale_for(cfg, arc, ep)
             nxt = cfg.get("successor", {}).get("arc" + arc)
             if fin and ep >= fin and nxt:
                 arc = nxt
@@ -53,15 +65,16 @@ def main() -> None:
             print("skip")  # scheduled builds paused until the Gemini/Cloudflare quotas reset (user decision)
             return
         arc = os.environ.get("ARC_NUM", "")
-        try:  # a new storyline stays off until the user approves it (config arc3_approved)
-            if arc == "3" and not json.load(open("config.json")).get("arc3_approved"):
+        try:  # a new storyline stays off until the user approves it (config arcN_approved)
+            if not json.load(open("config.json")).get(f"arc{arc}_approved", True):
                 print("skip")
                 return
         except Exception:
             pass
         try:  # a storyline whose finale already ran must not continue: its slots stay empty until a new story is set up
-            fin = (json.load(open("config.json")).get("finale") or {}).get("arc" + arc)
+            cfg = json.load(open("config.json"))
             ep = json.load(open(f"story_state_arc{arc}.json")).get("episode", 0)
+            fin = finale_for(cfg, arc, ep)
             if fin and ep >= fin:
                 print("skip")
                 return

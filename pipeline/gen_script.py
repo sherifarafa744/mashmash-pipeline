@@ -17,7 +17,18 @@ except Exception:
 VOTE_ON = _CFG.get("vote", True)
 DANGER_FIRST = bool(_CFG.get("danger_first"))
 LOOP_END = bool(_CFG.get("loop_end"))
-HOOK_Q = _CFG.get("hook_mode") == "known_char_question"  # experiment B (from 2026-11-28)
+HOOK_Q = _CFG.get("hook_mode") == "known_char_question"  # experiment B (from 2026-11-28), off since 2026-11-30
+
+
+def finale_part(arc_dir, part):
+    """Last part of this storyline: explicit config.finale, else config.episodes_per_arc."""
+    fin = (_CFG.get("finale") or {}).get(arc_dir)
+    if fin:
+        return fin
+    cap = _CFG.get("episodes_per_arc")
+    if not cap:
+        return None
+    return cap if (part - 1) < cap else part
 
 SYSTEM = """You write Egyptian-Arabic narration for a vertical YouTube Shorts
 series about Basbusa (بسبوسة), a female cartoon cat with a blue scarf, in serialized cliffhanger parts. The character is ALWAYS called بسبوسة in the narration and titles (feminine Egyptian Arabic grammar). Never call her مشمش or any other name.
@@ -36,10 +47,12 @@ seconds, stating the episode's conflict or question (e.g. "بسبوسة في و�
 No emojis, no punctuation overload - it must read in one glance.
 hook_style: viewers decide in the first 3 seconds, so we rotate opening-hook
 styles and track which one retains best. Pick a NEW style not in
-used.hook_styles: shocking_question (سؤال صادم), danger_warning (تحذير من خطر
-قريب), surprising_fact (معلومة مفاجئة), challenge (تحدي أو رهان), mystery (لغز
-غامض), cry_for_help (صرخة استغاثة). Write the chosen English snake_case name in
+used.hook_styles: danger_warning (تحذير من خطر قريب), surprising_fact (معلومة
+مفاجئة), challenge (تحدي أو رهان), mystery (لغز غامض), cry_for_help (صرخة
+استغاثة), action (حدث بيحصل دلوقتي). Write the chosen English snake_case name in
 hook_style, and make BOTH hook_text and the first narration sentence deliver it.
+The opener is NEVER a question: no ليه / إزاي / هل / مين / فين / إمتى, no
+question mark.
 
 VARIETY IS MANDATORY - YouTube penalizes mass-produced repetitive content, and
 the audience gets bored. Each episode MUST differ from the entries in
@@ -82,7 +95,7 @@ short sentences (cliffhanger + vote + part naming); all other lines stay one
 sentence <= 14 words.
 
 Rules: VIRAL SHORT FORMAT (mandatory, every episode):
-1. OPENING: the FIRST narration sentence is a shock/action line of AT MOST 7 words, in this episode's hook_style - it IS the dangerous moment happening right now ("الثعبان نزل على بسبوسة!"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that dangerous moment itself, mid-motion, never calm scenery. hook_text and that first sentence say the same thing.
+1. OPENING: the FIRST narration sentence is a shock/action line of AT MOST 7 words, in this episode's hook_style - it IS the dangerous moment happening right now ("الثعبان نزل على بسبوسة!"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that dangerous moment itself, mid-motion, never calm scenery. hook_text and that first sentence say the same thing. Never a question: state the action as it happens, like "الخريطة اتسرقت في ثانية" or "التمساح فتح بقه وهيبلع الخريطة!". Do not start with ليه / إزاي / هل / مين / فين / إمتى, do not end the first sentence with a question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings).
 2. LENGTH: exactly 5 or 6 scenes, about 29-32 seconds when spoken: the WHOLE narration is 60-68 words (the original calm voice speaks ~2 words/second), each narration line one spoken sentence of at most 14 words (the last scene may have up to 3 short sentences). Trim anything that does not move the plot.
 3. PAYOFF: around scenes 3-4 give a small payoff the viewer can enjoy: the problem of the opening is solved or a secret is revealed, in one clear beat. Then the NEW twist/cliffhanger starts from it. Every scene still ends on rising tension.
 4. LOOP: after naming the next part, the LAST sentence echoes the OPENING IDEA in DIFFERENT words (same danger or image, new phrasing, e.g. opening "الثعبان نزل على بسبوسة!" -> ending "وفين الثعبان ده دلوقتي؟"). NEVER repeat the opening sentence or its key phrase verbatim.
@@ -150,10 +163,17 @@ def problems(ep, recent) -> list:
             out.append("the ending repeats the opening sentence verbatim; echo it in different words")
         if not VOTE_ON and ("اكتبوا" in last or "التعليقات" in last or "الكومنتات" in last):
             out.append("voting is off: remove the vote question and any ask to comment")
-    if HOOK_Q and sc:
+    if sc:
         fs0 = first_sentence(sc[0]["narration"])
-        if "؟" not in fs0 and "?" not in fs0:
-            out.append("hook experiment: the first sentence must be a shocking question naming a known character")
+        if "؟" in fs0 or "?" in fs0 or (fs0.split() and fs0.split()[0] in ("ليه", "إزاي", "ازاي", "هل", "مين", "فين", "إمتى")):
+            out.append("the opening is a question; state the action happening now instead")
+        try:
+            prev = [(json.loads(l).get("opening_line") or "").replace("0,0,0,,", "") for l in (ROOT / "episode_log.jsonl").read_text().splitlines()[-3:]]
+            head = " ".join(fs0.split()[:2])
+            if head and any(" ".join(q.split()[:2]) == head for q in prev if q.strip()):
+                out.append("the opening repeats the first words of a recent opener; change the verb and the structure")
+        except Exception:
+            pass
     t = ep.get("title", "")
     def shape(x): return (".." in x, "؟" in x, "!" in x)
     try:
@@ -245,15 +265,11 @@ def main() -> None:
                  "MUST be clearly visible, large and central, in the scene 1 image_prompt from the very first frame, with Basbusa (the small orange cat with the blue scarf) in the same frame as the main character. "
                  "No calm shot, no close-up of another character alone, no setting-only shot in scene 1.")
     user += "\nSTORY CLARITY RULES (apply to every episode): (a) ONE goal, ONE obstacle, ONE reveal. The first 2 narration sentences must make the situation understandable to a viewer who skipped earlier parts: who wants what, and what stands in the way (name the object/place). (b) No plot drift: the main object or goal from state.next stays the same object (do not turn a lamp into a map or change the quest); a new object may only appear as a clearly named consequence. (c) Payoff: the episode resolves its own small question (Basbusa succeeds, fails or pays a price) before the cliffhanger, with rising tension in scenes 2-4 (a visible danger getting closer, a ticking cost) and one twist at the beat scene. (d) Characters stay visibly distinct: in every image_prompt describe each non-Basbusa character by fixed color, size and accessory (never orange, never a blue scarf, never an eye patch on Basbusa); each line names who acts, so the viewer never confuses two characters.\n"
-    if LOOP_END and not (_CFG.get("finale") or {}).get(os.environ.get("ARC_DIR", "")) == part:
+    if LOOP_END and not finale_part(os.environ.get("ARC_DIR", ""), part) == part:
         user += ("\nLOOP RULE: the LAST scene image_prompt must reuse the SAME location, camera framing, lighting and Basbusa pose/position as the scene 1 image_prompt, "
                  "so the final frame looks almost like the first frame; the only change is a new hint of the cliffhanger (a shadow, an eye, a glow) in the background. "
                  "The last narration still ends with the cliffhanger and \"انتظروا الجزء\" + the next ordinal.")
-    if HOOK_Q:
-        user += ("\nHOOK EXPERIMENT (overrides the hook-variety rules above for the hook only): the FIRST narration sentence MUST be a shocking QUESTION of at most 7 words, "
-                 "hook_style shocking_question, that names a KNOWN recurring character (بسبوسة or the companion in state.companion) and asks about something strange or dangerous happening to them right now, "
-                 "in the style of: \"ليه بندق طار في الهواء فجأة؟\". hook_text says the same question. Keep the title variety rule.")
-    FINALE = (_CFG.get("finale") or {}).get(os.environ.get("ARC_DIR", "")) == part
+    FINALE = finale_part(os.environ.get("ARC_DIR", ""), part) == part
     if FINALE:
         user += (f"\nSTORY FINALE: this is part {part}, the LAST episode of this storyline. Resolve the main goal and the main danger from state in a satisfying, warm, clear ending "
                  "(the reveal pays off what earlier parts set up; no new mystery, no cliffhanger, no vote, no question to viewers). "
