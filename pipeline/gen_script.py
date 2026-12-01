@@ -196,9 +196,6 @@ def problems(ep, recent) -> list:
     total = sum(words(x["narration"]) for x in sc)
     if not 56 <= total <= 72:
         out.append(f"narration is {total} words, need 56-72")
-    # Voice runs ~2.2 words/s, so 29-32 s needs about 64-70 words.
-    if total / 2.2 < 29:
-        out.append(f"narration is {total} words, about {total / 2.2:.1f}s of voice; need 29-32s (64-70 words)")
     if sc and CUR["part"] >= 2 and len(re.split(r"[.!؟?!…]+", sc[0]["narration"].strip())) < 3:
         out.append("parts 2 and up need a recall clause (4-6 words about the previous part's last event) as the second sentence of scene 1")
     if sc and not CUR["finale"]:
@@ -366,8 +363,8 @@ def main() -> None:
         trim_scenes(episode)
         print("trimmed scenes to fit 29-39s")
     episode["format_issues"] = problems(episode, recent)
-    if any(("the opening is" in i or "opening is a question" in i) for i in episode["format_issues"]):
-        raise SystemExit("opener still breaks the rule after retries; no episode is built (slot stays empty): " + "; ".join(episode["format_issues"]))
+    if any(("opening is a question" in i or "forced choice" in i or "must close with" in i) for i in episode["format_issues"]):
+        raise SystemExit("opener is a question / starts with ليه, or the forced-choice ending is missing, after retries; no episode is built (slot stays empty): " + "; ".join(episode["format_issues"]))
     episode["opening_line"] = first_sentence(episode["scenes"][0]["narration"])
     if used_model:
         episode["script_model"] = "cloudflare:" + used_model

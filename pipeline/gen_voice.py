@@ -85,27 +85,30 @@ def main() -> None:
         return float(r.stdout.strip())
     d0 = dur(ROOT / "voice_clean.wav")
     tempo = 1.0
-    # Final video is voice + ~0.4s; aim for 29-32s final (voice 28.6-31.6s).
-    # Pitch-preserving atempo, bounded to 0.95-1.10 so the voice stays natural.
+    # Final video is voice + ~0.4s; accepted band 26-35s final (voice 25.6-34.6s).
+    # Pitch-preserving atempo, bounded to 0.95-1.15 so the voice stays natural.
     # Out of bounds: leave the voice alone and let the format issue below flag it.
     if not ep.get("celebration"):
         want = None
-        if d0 > 31.6:
-            want = d0 / 31.4
-        elif d0 < 28.6:
-            want = d0 / 29.0
-        if want is not None and 0.95 <= want <= 1.10:
+        if d0 > 34.6:
+            want = d0 / 34.0
+        elif d0 < 25.6:
+            want = d0 / 26.5
+        if want is not None and 0.95 <= want <= 1.15:
             tempo = want
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "voice_clean.wav", "-af", f"atempo={tempo:.3f}", "voice_fast.wav"],
                            cwd=ROOT, check=True)
             (ROOT / "voice_fast.wav").replace(ROOT / "voice_clean.wav")
             print(f"voice {d0:.1f}s outside window: atempo {tempo:.3f} -> {dur(ROOT / 'voice_clean.wav'):.1f}s")
         elif want is not None:
-            print(f"voice {d0:.1f}s needs atempo {want:.3f}, outside 0.95-1.10: not corrected")
+            print(f"voice {d0:.1f}s needs atempo {want:.3f}, outside 0.95-1.15: not corrected")
     ep["voice_tempo"] = round(tempo, 3)
     ep["voice_s"] = round(dur(ROOT / "voice_clean.wav"), 1)
-    if not 28.6 <= ep["voice_s"] + 0.4 <= 32.4:
-        ep.setdefault("format_issues", []).append(f"voice is {ep['voice_s']}s, final video would be about {ep['voice_s'] + 0.4:.1f}s; target 29-32s")
+    if not 26 <= ep["voice_s"] + 0.4 <= 35:
+        ep.setdefault("format_issues", []).append(f"voice is {ep['voice_s']}s, final video would be about {ep['voice_s'] + 0.4:.1f}s; band 26-35s")
+        if not ep.get("celebration"):
+            (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
+            raise SystemExit(f"voice {ep['voice_s']}s is outside the 26-35s band after atempo; build aborted, slot stays empty")
     (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     print("voice ready:", ROOT / "voice_clean.wav")
 
