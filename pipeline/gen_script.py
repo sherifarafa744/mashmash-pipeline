@@ -349,7 +349,7 @@ def main() -> None:
             raise
     episode = json.loads(text)
     # Enforce the viral format: ask Gemini again with the exact problems (up to 3x).
-    for fix in range(3):
+    for fix in range(5):
         issues = problems(episode, recent)
         if not issues:
             break
@@ -366,6 +366,8 @@ def main() -> None:
         trim_scenes(episode)
         print("trimmed scenes to fit 29-39s")
     episode["format_issues"] = problems(episode, recent)
+    if any(("the opening is" in i or "opening is a question" in i) for i in episode["format_issues"]):
+        raise SystemExit("opener still breaks the rule after retries; no episode is built (slot stays empty): " + "; ".join(episode["format_issues"]))
     episode["opening_line"] = first_sentence(episode["scenes"][0]["narration"])
     if used_model:
         episode["script_model"] = "cloudflare:" + used_model
