@@ -1,0 +1,105 @@
+{
+  "title": "بسبوسة تفتح صندوق الميناء وتكتشف المفتاح الفضي! 🗝️😱",
+  "hook_text": "مخالب سلطان هجمت على بسبوسة فجأة",
+  "hook_style": "danger_warning",
+  "opening_line": "مخالب سلطان هجمت على بسبوسة فجأة",
+  "beat_scene": 4,
+  "scenes": [
+    {
+      "narration": "مخالب سلطان هجمت على بسبوسة فجأة!",
+      "image_prompt": "Dramatic wide shot on the dark wooden dock of old Alexandria port at night. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (twice the size of Basbusa, no scarf) swipes his sharp claws down at Basbusa, a small cute orange cartoon female cat with a bright blue scarf around her neck, who dodges near a mysterious glowing wooden crate. Lantern light, misty harbor background with fishing boats."
+    },
+    {
+      "narration": "بعد ما سمعت صوت البكاء جوه، بسبوسة سحبت الصندوق بسرعة بعيد عن سلطان.",
+      "image_prompt": "Medium shot on the wooden harbor dock. Basbusa, a small orange female cartoon cat with a bright blue scarf, quickly pulls a large wooden crate backwards away from the big grey-black tabby cat wearing a red cap. The dock planks reflect the dim yellow glow of a hanging lantern."
+    },
+    {
+      "narration": "بسبوسة كسرت القفل، ولقيت جوه قطة صغيرة شايلة مفتاح فضي غريب.",
+      "image_prompt": "Close-up shot of the wooden crate springing open. Basbusa, the small orange cat with a blue scarf, looks inside in surprise to see a tiny fluffy ginger kitten holding a glowing antique silver key in its mouth. Golden lantern glow accents the scene."
+    },
+    {
+      "narration": "الريس سلطان اتصدم أول ما شاف المفتاح وصرخ إن السر ده ملكه!",
+      "image_prompt": "Dynamic medium shot of the big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, gasping with wide shocked eyes at the sight of the silver key, pointing a heavy paw aggressively toward Basbusa under the stormy night sky."
+    },
+    {
+      "narration": "تسيب بسبوسة المفتاح لسلطان وتنقذ القطة، ولا تاخد المفتاح وتجازف بحياتها؟ انتظروا الجزء الرابع! ومخالب سلطان لسة قريبة منها!",
+      "image_prompt": "Dramatic wide shot on the dark wooden dock of old Alexandria port at night. Basbusa, a small cute orange cartoon female cat with a bright blue scarf around her neck, stands near the open wooden crate in the exact same framing and position as scene 1. Lantern light and misty harbor background, but now a dark ominous cat shadow stretches long across the floor toward her."
+    }
+  ],
+  "cliffhanger": "تسيب بسبوسة المفتاح لسلطان وتنقذ القطة، ولا تاخد المفتاح وتجازف بحياتها؟",
+  "story_type": "mystery",
+  "state": {
+    "episode": 3,
+    "next": "بسبوسة واقفة بالمفتاح الفضي والقطة الصغير، وسلطان بيستعد ينقض عليهم في الضباب",
+    "location": "رصيف الميناء القديم في إسكندرية بالليل",
+    "goal": "تحمي القطة الصغيرة والمفتاح الفضي من عصابة سلطان",
+    "danger": "الريس سلطان ومخالبه",
+    "story": "عصابة قطط الميناء",
+    "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
+    "conflict_type": "secret",
+    "ending_structure": "choice forced",
+    "companion": {
+      "name": "الريس سلطان",
+      "role": "rival",
+      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+    },
+    "used": {
+      "settings": [
+        "رصيف الميناء القديم في إسكندرية بالليل"
+      ],
+      "conflicts": [
+        "chase",
+        "rival",
+        "secret"
+      ],
+      "endings": [
+        "danger_revealed",
+        "choice forced"
+      ],
+      "types": [
+        "action-chase",
+        "rival-conflict",
+        "mystery"
+      ],
+      "hook_styles": [
+        "shocking_question",
+        "action",
+        "danger_warning"
+      ]
+    }
+  },
+  "format_issues": [],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 3,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 27.5,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    2.98,
+    8.49,
+    13.38,
+    17.94,
+    23.5,
+    25.17
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 13.38,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 27.8,
+  "loop_ssim": 0.949,
+  "loop_luma_diff": 0.1,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -16.8,
+  "loop_ok": false
+}
