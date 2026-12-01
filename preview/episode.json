@@ -1,0 +1,97 @@
+{
+  "title": "بسبوسة محبوسة في مدينة الألعاب المهجورة! 🎡😱",
+  "hook_text": "بوابة مدينة الألعاب اتقفلت فجأة",
+  "hook_style": "danger_warning",
+  "scenes": [
+    {
+      "narration": "بوابة مدينة الألعاب اتقفلت فجأة!",
+      "image_prompt": "A massive rusty iron gate of an abandoned amusement park at night slams shut with a heavy clatter right behind Basbusa, a small orange cartoon cat with a bright blue scarf, who turns around in shock under dim glowing string lights."
+    },
+    {
+      "narration": "بسبوسة كانت بتتبع بالونة ورق، ولقت نفسها قدام كاروسيل بيلف لوحده!",
+      "image_prompt": "Basbusa, a small orange cat with a blue scarf, stands wide-eyed in front of a rusted, glowing carousel spinning fast by itself with creepy painted wooden horses under the dark night sky."
+    },
+    {
+      "narration": "ظهر نوجا، قط صغير لابس طاقية وكرافتة حمرا وماسك خرّامة تذاكر نحاس.",
+      "image_prompt": "Nogа, a small cream-colored cat with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch, emerges nervously from behind a wooden ticket booth next to Basbusa."
+    },
+    {
+      "narration": "نوجا كشف السر: تذكرة ذهبية على الكاروسيل هي اللي بتفتح البوابة!",
+      "image_prompt": "Noga points his brass ticket punch toward the center of the spinning carousel, where a glowing golden metal ticket is pinned to the saddle of a wild wooden horse."
+    },
+    {
+      "narration": "الكاروسيل زاد سرعته جداً! تطلع فوق الحصان تاخد التذكرة، ولا تستخبى في المرايا وتتحبس للأبد؟ انتظروا الجزء التاني! وفين البوابة الحديدية اللي اتقفلت في الأول؟",
+      "image_prompt": "The same framing at the massive rusty iron gate of the abandoned amusement park at night, Basbusa facing forward nervously, but now mysterious glowing red eyes appear through the dark rusted iron bars behind her."
+    }
+  ],
+  "cliffhanger": "تطلع فوق الحصان تاخد التذكرة، ولا تستخبى في المرايا وتتحبس للأبد؟",
+  "story_type": "mystery",
+  "opening_line": "بوابة مدينة الألعاب اتقفلت فجأة",
+  "beat_scene": 4,
+  "state": {
+    "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
+    "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
+    "danger": "الكاروسيل المسحور وحارس شباك التذاكر",
+    "story": "مدينة الألعاب المهجورة",
+    "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
+    "conflict_type": "mystery",
+    "ending_structure": "choice forced",
+    "companion": {
+      "name": "نوجا",
+      "role": "friend",
+      "description": "a small cream-colored cat with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
+    },
+    "used": {
+      "settings": [
+        "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
+      ],
+      "conflicts": [
+        "mystery"
+      ],
+      "endings": [
+        "choice forced"
+      ],
+      "types": [
+        "mystery"
+      ],
+      "hook_styles": [
+        "danger_warning"
+      ]
+    }
+  },
+  "format_issues": [],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 1,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 31.0,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.4,
+    8.88,
+    10.11,
+    15.0,
+    16.49,
+    20.17,
+    27.22
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 10.11,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 31.4,
+  "loop_ssim": 0.941,
+  "loop_luma_diff": 0.3,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -17.2,
+  "loop_ok": false
+}
