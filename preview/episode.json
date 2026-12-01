@@ -1,0 +1,113 @@
+{
+  "title": "سر القطة المسروقة في صندوق الميناء.. بسبوسة في خطر! ⚓🙀",
+  "hook_text": "حاسبي يا بسبوسة مخلب سلطان هيمسكك",
+  "hook_style": "danger_warning",
+  "opening_line": "حاسبي يا بسبوسة",
+  "beat_scene": 4,
+  "story_type": "mystery",
+  "cliffhanger": "تسيب القطة للريس سلطان وتنقذ نفسها، ولا تقفز بيها في البحر وتخاطر بحياتها؟",
+  "scenes": [
+    {
+      "narration": "حاسبي يا بسبوسة! مخلب سلطان هيمسكك!",
+      "image_prompt": "Low-angle dynamic vertical action shot on the deck of an old weathered wooden fishing boat at night. A huge, muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap, and a scar over his left eye (the rival, twice the size of Basbusa) slashes a massive sharp claw down toward the camera. In front of him, Basbusa, a small cute orange female cartoon cat with vibrant green eyes and a bright blue scarf, desperately shields a small wooden cargo crate."
+    },
+    {
+      "narration": "بعد ما صوت العياط طلع من الصندوق، بسبوسة نطت جوه مركب صيد.",
+      "image_prompt": "Vertical wide shot of Basbusa, a small orange cat with a blue scarf, leaping across the narrow gap between the wooden dock and an old Alexandria fishing boat surrounded by fishing nets, clutching a weathered wooden crate under her arm as lanterns cast yellow light across the dark rippling sea water."
+    },
+    {
+      "narration": "سلطان حاصرها على سطح المركب وهو بيطالب بالصندوق بالقوة.",
+      "image_prompt": "Vertical dramatic medium shot on the wooden deck of the boat. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye looms over Basbusa, his shadow stretching across the damp wood planks, cornering the small orange cat with the blue scarf against the wooden ship railing."
+    },
+    {
+      "narration": "غطاء الصندوق اتكسر، وظهرت قطة بيضاء صغيرة لابسة طوق دهبي مسروق!",
+      "image_prompt": "Vertical close-up reveal shot of the broken wooden crate splintering open on the deck. Inside shivers a tiny fluffy white kitten with wide scared blue eyes, wearing an ornate, glowing gold collar with an engraved ruby gem. Basbusa, a small orange cat with a blue scarf, gasps in surprise next to the broken box."
+    },
+    {
+      "narration": "الريس سلطان صرخ إن القطة دي تخص عمدة الميناء ولازم يسلمها.",
+      "image_prompt": "Vertical medium shot of the rival, a big muscular grey-black tabby cat with one torn ear, gold earring, red captain's cap and scar over left eye, angrily pointing his paw and snarling with bared teeth, demanding the kitten, while Basbusa steps protectively between him and the tiny white kitten on the boat deck."
+    },
+    {
+      "narration": "تسيب القطة للريس سلطان وتنقذ نفسها، ولا تقفز بيها في البحر وتخاطر بحياتها؟ انتظروا الجزء الرابع!",
+      "image_prompt": "Low-angle dynamic vertical action shot on the deck of an old weathered wooden fishing boat at night, reusing the exact camera framing, foggy dock lighting, and Basbusa pose from scene 1. Basbusa, a small orange cat with a blue scarf, stands holding the tiny white kitten at the ship railing, while the huge grey-black tabby cat in a red captain's cap reaches out, and behind the railing dark turbulent sea waters churn in the background."
+    }
+  ],
+  "state": {
+    "location": "سطح مركب صيد قديمة في ميناء إسكندرية",
+    "goal": "حماية القطة البيضاء الصغيرة ومعرفة سر الطوق الذهبي المسروق",
+    "danger": "الريس سلطان والسقوط في مياه البحر المظلمة",
+    "story": "عصابة قطط الميناء",
+    "setting": "deck of an old weathered fishing boat in Alexandria harbor at night",
+    "conflict_type": "rescue",
+    "ending_structure": "choice forced",
+    "companion": {
+      "name": "الريس سلطان",
+      "role": "rival",
+      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+    },
+    "used": {
+      "settings": [
+        "رصيف الميناء القديم في إسكندرية بالليل",
+        "سطح مركب صيد قديمة في ميناء إسكندرية"
+      ],
+      "conflicts": [
+        "chase",
+        "rival",
+        "rescue"
+      ],
+      "endings": [
+        "danger_revealed",
+        "choice forced",
+        "choice forced"
+      ],
+      "types": [
+        "action-chase",
+        "rival-conflict",
+        "mystery"
+      ],
+      "hook_styles": [
+        "shocking_question",
+        "action",
+        "danger_warning"
+      ]
+    }
+  },
+  "format_issues": [
+    "the opening is 3 words; make it 4-7 words of danger or loss in progress",
+    "voice is 34.5s, final video would be about 34.9s; target 29-32s"
+  ],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 3,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.019,
+  "voice_s": 34.5,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.71,
+    8.94,
+    13.97,
+    20.33,
+    26.02,
+    29.24,
+    32.56
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 20.33,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 34.9,
+  "loop_ssim": 0.307,
+  "loop_luma_diff": 1.9,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -17.5,
+  "loop_ok": false
+}
