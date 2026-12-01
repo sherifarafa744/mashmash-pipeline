@@ -93,6 +93,8 @@ def main() -> None:
         print(f"voice {d0:.1f}s too long: atempo {tempo:.3f} -> {dur(ROOT / 'voice_clean.wav'):.1f}s")
     ep["voice_tempo"] = round(tempo, 3)
     ep["voice_s"] = round(dur(ROOT / "voice_clean.wav"), 1)
+    if not 28.6 <= ep["voice_s"] + 0.4 <= 32.4:
+        ep.setdefault("format_issues", []).append(f"voice is {ep['voice_s']}s, final video would be about {ep['voice_s'] + 0.4:.1f}s; target 29-32s")
     (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     print("voice ready:", ROOT / "voice_clean.wav")
 

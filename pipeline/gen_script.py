@@ -101,7 +101,7 @@ Rules: VIRAL SHORT FORMAT (mandatory, every episode):
 3. PAYOFF: around scenes 3-4 give a small payoff the viewer can enjoy: the problem of the opening is solved or a secret is revealed, in one clear beat. Then the NEW twist/cliffhanger starts from it. Every scene still ends on rising tension.
 3b. ONE GOAL, ONE OBSTACLE, ONE SURPRISE, ONE FORCED CHOICE: the episode has a single goal, a single obstacle, and one surprise around second 12-15 that changes what the viewer thought. The ending is a forced choice that Basbusa herself has to make between two concrete things, with the cost of each side named in the same sentence: e.g. "تسيب الخريطة وتنجي بحياتها، ولا تدخل النفق وتخسر بندق للأبد؟". Never "يا ترى", never a question about what someone else will do, never a generic tease. Write ending_structure as "choice forced" for every episode (this overrides the ending-structure rotation).
 4. LOOP: after naming the next part, the LAST sentence echoes the OPENING IDEA in DIFFERENT words (same danger or image, new phrasing, e.g. opening "الثعبان نزل على بسبوسة!" -> ending "وفين الثعبان ده دلوقتي؟"). NEVER repeat the opening sentence or its key phrase verbatim.
-5. ENDING: the last scene gives the cliffhanger, then closes with "انتظروا الجزء" + the NEXT part's Arabic ordinal (given in the user message), NO day or time reference (never بكرة, النهارده, or any date), then the one-line loop-back echo. The cliffhanger is a forced choice that BASBUSA HERSELF must make, with the cost of each side named in the SAME sentence: e.g. "تسيب الخريطة وتنجي بحياتها، ولا تدخل النفق وتخسر بندق للأبد؟". Never open it with "يا ترى", never make it a question about what someone else will do, and never add a second tease after the choice. Never let the story just stop.
+5. ENDING: the last scene gives the cliffhanger, then closes with "انتظروا الجزء" + the NEXT part's Arabic ordinal (given in the user message), NO day or time reference (never بكرة, النهارده, or any date), and NOTHING after it (no loop-back echo, no second tease). The cliffhanger is a forced choice that BASBUSA HERSELF must make, with the cost of each side named in the SAME sentence: e.g. "تسيب الخريطة وتنجي بحياتها، ولا تدخل النفق وتخسر بندق للأبد؟". Never open it with "يا ترى", never make it a question about what someone else will do, and never add a second tease after the choice. Never let the story just stop.
 6d. TITLE SEARCH WORDS: the title always names the character (بسبوسة) and the story keyword (for example the lamp, the map, the temple) in natural words people search for, plus the hook, in the style of "بسبوسة لقت خريطة كنز في سوق السمك؟! 😱"; the part number is added after the title automatically. Never a generic or celebration-style title. Only state facts that actually happen in the episode.
 6c. TITLE VARIETY: the audience is a general family audience, never framed as "children" (no "للأطفال", no kids framing in title, hook or narration). Vary the title SHAPE every episode; rotate among: a question about the danger ("مين هيلحق بسبوسة؟"), a short statement of the event ("العقرب ظهر فجأة"), a promise ("اللي حصل بعد الصندوق مش هتصدقه" style but without clickbait the episode does not deliver), a quoted line from the narration, a contrast ("بسبوسة ضد العقرب الذهبي"). Do NOT reuse the "X.. مين هيعمل Y؟!" shape if any of the last 3 titles in state.recent_openings used it; vary punctuation and emojis too (not always "؟!" and the same two emojis). Vary the hook too: a different hook_style and a different opening type from the last 3 episodes.
 6b. TITLE MATCH: the title must name the main danger or event that actually happens in THIS episode's scenes (use the same key nouns as the narration and cliffhanger, e.g. the creature, object or place shown); never a title about something the episode does not show.
@@ -145,6 +145,9 @@ def first_sentence(t: str) -> str:
 
 def est_seconds(ep) -> float:
     return sum(words(sc["narration"]) for sc in ep["scenes"]) / 1.85
+
+
+CUR = {"part": 1, "finale": False}
 
 
 def problems(ep, recent) -> list:
@@ -193,6 +196,24 @@ def problems(ep, recent) -> list:
     total = sum(words(x["narration"]) for x in sc)
     if not 56 <= total <= 72:
         out.append(f"narration is {total} words, need 56-72")
+    # Voice runs ~2.2 words/s, so 29-32 s needs about 64-70 words.
+    if total / 2.2 < 29:
+        out.append(f"narration is {total} words, about {total / 2.2:.1f}s of voice; need 29-32s (64-70 words)")
+    if sc and CUR["part"] >= 2 and len(re.split(r"[.!؟?!…]+", sc[0]["narration"].strip())) < 3:
+        out.append("parts 2 and up need a recall clause (4-6 words about the previous part's last event) as the second sentence of scene 1")
+    if sc and not CUR["finale"]:
+        last = sc[-1]["narration"]
+        m = re.search(r"انتظروا الجزء\s+\S+", last)
+        if m:
+            tail = last[m.end():].strip(" .!؟?!…\n")
+            if tail:
+                out.append("text after the next-part naming is a second tease; end the narration right after 'انتظروا الجزء ...'")
+            if "؟" not in last[:m.start()] and "?" not in last[:m.start()]:
+                out.append("the ending needs Basbusa's forced choice as a question before the next-part naming")
+            if "، ولا " not in last[:m.start()] and " ولا " not in last[:m.start()]:
+                out.append("the forced choice must name both sides joined by 'ولا', each with its cost in the same sentence")
+        else:
+            out.append("the ending must close with 'انتظروا الجزء' + the next ordinal")
     return out
 
 
@@ -247,6 +268,8 @@ def main() -> None:
             "الحادي عشر","التاني عشر","التالت عشر","الرابع عشر","الخامس عشر"]
     part = (state or {}).get("episode", 0) + 1
     nxt = ords[part - 1] if part - 1 < len(ords) else str(part + 1)
+    CUR["part"] = part
+    CUR["finale"] = finale_part(os.environ.get("ARC_DIR", ""), part) == part
     if state:
         user = "Continue the story. Current state: " + json.dumps(state, ensure_ascii=False)
     elif os.environ.get("ARC_DIR") == "arc2":
@@ -274,7 +297,7 @@ def main() -> None:
     if LOOP_END and not finale_part(os.environ.get("ARC_DIR", ""), part) == part:
         user += ("\nLOOP RULE: the LAST scene image_prompt must reuse the SAME location, camera framing, lighting and Basbusa pose/position as the scene 1 image_prompt, "
                  "so the final frame looks almost like the first frame; the only change is a new hint of the cliffhanger (a shadow, an eye, a glow) in the background. "
-                 "The last narration still ends with the cliffhanger and \"انتظروا الجزء\" + the next ordinal.")
+                 "The last narration ends with the cliffhanger and \"انتظروا الجزء\" + the next ordinal, and nothing after it.")
     FINALE = finale_part(os.environ.get("ARC_DIR", ""), part) == part
     if FINALE:
         user += (f"\nSTORY FINALE: this is part {part}, the LAST episode of this storyline. Resolve the main goal and the main danger from state in a satisfying, warm, clear ending "
