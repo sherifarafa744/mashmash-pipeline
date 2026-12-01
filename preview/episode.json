@@ -1,0 +1,110 @@
+{
+  "title": "بسبوسة في مدينة الألعاب المهجورة.. سر الكاروسيل! 🎡😱",
+  "hook_text": "بوابة الملاهي قفلت على بسبوسة",
+  "hook_style": "action",
+  "opening_line": "بوابة الملاهي الحديد قفلت على بسبوسة",
+  "beat_scene": 5,
+  "cliffhanger": "تنط بسبوسة تخطف التذكرة، ولا تهرب وتفضل محبوسة هنا للأبد؟",
+  "story_type": "mystery",
+  "scenes": [
+    {
+      "narration": "بوابة الملاهي الحديد قفلت على بسبوسة!",
+      "image_prompt": "Vertical 9:16 composition, 3D Pixar-style cartoon animation. A heavy, rusted iron amusement park gate slams violently shut with sparks flying, dominating the foreground. Basbusa, a cute female small orange tabby cat wearing a bright blue scarf, is trapped just inside the gate, looking back in alarm. In the eerie background under the moonlight, an old abandoned amusement park is visible with the tall silhouette of a giant spinning carousel."
+    },
+    {
+      "narration": "الكاروسيل القديم بدأ يلف لوحده بسرعة مرعبة في الضلمة.",
+      "image_prompt": "Vertical 9:16 composition, 3D Pixar-style cartoon animation. A wide dramatic shot of a giant, rusted vintage carousel spinning rapidly all by itself in the dark amusement park. Basbusa, the small orange cat with a blue scarf, backs away nervously on the cracked stone path as shadows of wooden horses whirl past."
+    },
+    {
+      "narration": "أنوار الملاهي الملونة ولعت فجأة بمزيكا قديمة عالية ومخيفة.",
+      "image_prompt": "Vertical 9:16 composition, 3D Pixar-style cartoon animation. Bright, flickering vintage carnival lightbulbs suddenly burst into neon colors across the amusement park. Basbusa, the cute small orange cat with a blue scarf, covers her ears as cracked vintage loudspeakers blare overhead with mysterious mechanical movement."
+    },
+    {
+      "narration": "القطة نوجا ظهرت فجأة من شباك التذاكر بخرّامة نحاس بتلمع.",
+      "image_prompt": "Vertical 9:16 composition, 3D Pixar-style cartoon animation. Inside the abandoned amusement park, at a dusty wooden ticket booth. Emerging from the booth window is Noga, a small cream-colored cat with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch. Basbusa, the small orange cat with a blue scarf, looks at her in surprise under flickering string lights."
+    },
+    {
+      "narration": "نوجا كشفت التذكرة الذهبية الوحيدة طايرة فوق حصان خشبي بيتحرك.",
+      "image_prompt": "Vertical 9:16 composition, 3D Pixar-style cartoon animation. Medium shot. Noga, a small cream-colored cat with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch, points excitedly up toward the moving carousel. Basbusa, the small orange cat with a blue scarf, looks up with wide eyes at a glowing golden ticket fluttering above a galloping wooden horse."
+    },
+    {
+      "narration": "الأرض بتتهز مع كل لفة للكاروسيل المسحور ده. تنط بسبوسة تخطف التذكرة، ولا تهرب وتفضل محبوسة هنا للأبد؟ انتظروا الجزء التاني!",
+      "image_prompt": "Vertical 9:16 composition, 3D Pixar-style cartoon animation. Same location, camera framing, and lighting as scene 1. Basbusa, the cute female small orange tabby cat wearing a bright blue scarf, stands in the exact same pose and position by the heavy rusted iron gate, looking back in shock. In the background, the carousel spins violently with a brilliant golden ticket glowing brightly atop a wild wooden carousel horse, casting dramatic spinning shadows."
+    }
+  ],
+  "state": {
+    "episode": 1,
+    "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
+    "goal": "الحصول على التذكرة الذهبية لفتح بوابة الملاهي قبل الفجر",
+    "danger": "الكاروسيل المسحور اللي بيلف بجنون وانهيار المكان",
+    "story": "مدينة الألعاب المهجورة",
+    "setting": "مدينة ألعاب مهجورة بالليل",
+    "conflict_type": "mystery",
+    "ending_structure": "choice forced",
+    "companion": {
+      "name": "نوجا",
+      "role": "friend",
+      "description": "a small cream-colored cat with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
+    },
+    "used": {
+      "settings": [
+        "مدينة ألعاب مهجورة بالليل"
+      ],
+      "conflicts": [
+        "mystery"
+      ],
+      "endings": [
+        "choice forced"
+      ],
+      "types": [
+        "mystery"
+      ],
+      "hook_styles": [
+        "action"
+      ]
+    },
+    "recent_openings": [
+      "بوابة الملاهي الحديد قفلت على بسبوسة!",
+      "بسبوسة في مدينة الألعاب المهجورة.. سر الكاروسيل! 🎡😱",
+      "ليه بندق طار في الهواء فجأة",
+      "بسبوسة ومفتاح التمثال الفرعوني.. سر مرعب! 🗝️😱",
+      "ليه تمثال القط بيتحرك لوحده دلوقتي",
+      "تمثال القط الحجري ولعنة البركان.. مين يهرب؟! 🌋"
+    ]
+  },
+  "format_issues": [],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 1,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 31.1,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.4,
+    7.25,
+    12.12,
+    16.71,
+    21.56,
+    24.65,
+    29.5
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 16.71,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 31.4,
+  "loop_ssim": 0.48,
+  "loop_luma_diff": 0.9,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -16.6,
+  "loop_ok": false
+}
