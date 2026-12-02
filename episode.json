@@ -33,36 +33,32 @@
   "cliffhanger": "تسيب الصندوق للريس سلطان وتجري، ولا تواجه العصابة كلها لوحدها؟",
   "story_type": "rival-conflict",
   "state": {
-    "location": "رصيف الميناء القديم في إسكندرية بالليل",
-    "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
-    "danger": "عصابة قطط الميناء والريس سلطان",
-    "story": "عصابة قطط الميناء",
-    "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
-    "conflict_type": "rival",
+    "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
+    "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
+    "danger": "الكاروسيل المسحور وحارس شباك التذاكر",
+    "story": "مدينة الألعاب المهجورة",
+    "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
+    "conflict_type": "mystery",
     "ending_structure": "choice forced",
     "companion": {
-      "name": "الريس سلطان",
-      "role": "rival",
-      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+      "name": "نوجا",
+      "role": "friend",
+      "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
     },
     "used": {
       "settings": [
-        "رصيف الميناء القديم في إسكندرية بالليل"
+        "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
       ],
       "conflicts": [
-        "chase",
-        "rival"
+        "mystery"
       ],
       "endings": [
-        "danger_revealed",
         "choice forced"
       ],
       "types": [
-        "action-chase",
-        "rival-conflict"
+        "mystery"
       ],
       "hook_styles": [
-        "shocking_question",
         "action"
       ]
     }

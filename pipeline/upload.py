@@ -165,6 +165,29 @@ def add_to_playlist(vid: str, tok: str) -> None:
     pl = state.get("playlist_id")
     story = state.get("story")
     if not pl and story:
+        # A cancelled run can upload (and create the playlist) before its state is
+        # committed, so look for an existing playlist with the same title first.
+        want = f"حكاية {story} | حكايات بسبوسة | الموسم 1"
+        try:
+            tokpage = ""
+            for _ in range(5):
+                u = "https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50" + (f"&pageToken={tokpage}" if tokpage else "")
+                rq = urllib.request.Request(u, headers={"Authorization": f"Bearer {tok}"})
+                with urllib.request.urlopen(rq, timeout=60) as r:
+                    page = json.load(r)
+                hit = [it["id"] for it in page.get("items", []) if it["snippet"]["title"] == want]
+                if hit:
+                    pl = hit[0]
+                    state["playlist_id"] = pl
+                    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2))
+                    print("reusing existing story playlist:", pl)
+                    break
+                tokpage = page.get("nextPageToken", "")
+                if not tokpage:
+                    break
+        except Exception as e:
+            print(f"playlist lookup failed ({e}); will create a new one")
+    if not pl and story:
         body = json.dumps({"snippet": {"title": f"حكاية {story} | حكايات بسبوسة | الموسم 1",
                                         "description": f"كل أجزاء حكاية {story} من حكايات بسبوسة"},
                            "status": {"privacyStatus": "public"}}).encode()
