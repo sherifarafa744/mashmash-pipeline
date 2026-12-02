@@ -1,42 +1,42 @@
 {
- "episode": 2,
- "next": "بسبوسة سمعت صوت قطة صغيرة بتعيط جوه الصندوق، والريس سلطان مصمم ياخد الصندوق منها قبل ما حد يشوف اللي جواه",
- "location": "رصيف الميناء القديم في إسكندرية بالليل",
- "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
- "danger": "عصابة قطط الميناء والريس سلطان",
- "story": "عصابة قطط الميناء",
- "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
- "conflict_type": "rival",
- "ending_structure": "choice forced",
- "companion": {
-  "name": "الريس سلطان",
-  "role": "rival",
-  "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
- },
- "used": {
-  "settings": [
-   "رصيف الميناء القديم في إسكندرية بالليل"
-  ],
-  "conflicts": [
-   "chase",
-   "rival"
-  ],
-  "endings": [
-   "danger_revealed",
-   "choice forced"
-  ],
-  "types": [
-   "action-chase",
-   "rival-conflict"
-  ],
-  "hook_styles": [
-   "shocking_question",
-   "action"
-  ]
- },
- "last_duration_s": 27.5,
- "last_story_type": "rival-conflict",
- "last_hook_style": "action",
- "playlist_id": "PLUqstFxfBPaM",
- "last_video_id": "sgG8FQ0pBdc"
+  "episode": 3,
+  "next": "تسيب الصندوق للريس سلطان وتجري، ولا تواجه العصابة كلها لوحدها؟",
+  "location": "رصيف الميناء القديم في إسكندرية بالليل",
+  "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
+  "danger": "عصابة قطط الميناء والريس سلطان",
+  "story": "عصابة قطط الميناء",
+  "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
+  "conflict_type": "rival",
+  "ending_structure": "choice forced",
+  "companion": {
+    "name": "الريس سلطان",
+    "role": "rival",
+    "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+  },
+  "used": {
+    "settings": [
+      "رصيف الميناء القديم في إسكندرية بالليل"
+    ],
+    "conflicts": [
+      "chase",
+      "rival"
+    ],
+    "endings": [
+      "danger_revealed",
+      "choice forced"
+    ],
+    "types": [
+      "action-chase",
+      "rival-conflict"
+    ],
+    "hook_styles": [
+      "shocking_question",
+      "action"
+    ]
+  },
+  "playlist_id": "PLUqstFxfBPaM",
+  "last_duration_s": 28.1,
+  "last_story_type": "rival-conflict",
+  "last_hook_style": "action",
+  "last_video_id": "uFICuLi_TPk"
 }

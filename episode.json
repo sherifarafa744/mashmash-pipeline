@@ -1,30 +1,36 @@
 {
-  "title": "بسبوسة والريس سلطان.. مين هيقدر يهرب؟! ⚓🙀",
-  "hook_text": "الريس سلطان قفل طريق الميناء",
+  "title": "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼",
+  "hook_text": "الريس سلطان قطع طريق بسبوسة فجأة",
   "hook_style": "action",
+  "opening_line": "الريس سلطان قطع طريق بسبوسة فجأة",
+  "beat_scene": 4,
   "scenes": [
     {
-      "narration": "الريس سلطان قفل طريق الميناء بسرعة.",
-      "image_prompt": "A wide vertical shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, and lanterns. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival, twice the size of Basbusa) is blocking the wooden dock, and Basbusa (a small orange cat with a blue scarf) is trapped right in front of him."
+      "narration": "الريس سلطان قطع طريق بسبوسة فجأة.",
+      "image_prompt": "Wide shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns. Basbusa the small orange cat wearing a blue scarf stands terrified. In front of her stands theis a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf, blocking her path."
     },
     {
-      "narration": "بعد ما الصندوق اتفتح قدامها وطلعت العيون، لقت نفسها محاصرة بين المراكب والقطط.",
-      "image_prompt": "Basbusa (small orange cat with a blue scarf) holding a glowing wooden box tightly, surrounded by dark shadows and wooden cargo crates on the old Alexandria port dock at night."
+      "narration": "بعد ما الصندوق طلع صوت غريب.",
+      "image_prompt": "Close-up of Basbusa the small orange cat wearing a blue scarf staring at a wooden crate on the dock. Next to her, a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf, reaches out with a heavy paw."
     },
     {
-      "narration": "بس الريس سلطان نط وقطع عليها السكة بضربة مخلب سريعة على الخشب!",
-      "image_prompt": "A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival) slashing his paw against the wooden deck right in front of a frightened Basbusa (small orange cat with a blue scarf)."
+      "narration": "الريس سلطان مد إيده عشان يفتح الصندوق بالغصب.",
+      "image_prompt": "Medium shot of the big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf, forcing open a wooden crate while Basbusa the small orange cat wearing a blue scarf tries to pull him back."
     },
     {
-      "narration": "وفجأة الصندوق اتفتح أكتر وطلع منه صوت قطة صغيرة بتعيط من جوه!",
-      "image_prompt": "A mysterious bright golden light shining out of the open wooden box on the dark port dock, while Basbusa (small orange cat with a blue scarf) looks down into it in shock."
+      "narration": "وفجأة الصندوق اتفتح وطلع منه نور أزرق ساطع كشف سر الميناء.",
+      "image_prompt": "Medium shot of a bright blue magical light bursting from the wooden crate on the dark dock. Basbusa the small orange cat wearing a blue scarf and the big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf, shield their eyes from the glare."
     },
     {
-      "narration": "يا ترى السر ده هيخلي الريس سلطان يساعدها ولا يهجم عليها؟ انتظروا الجزء التالت! ومين يصدق إن الصندوق ده جواه مفاجأة تانية خالص على الرصيف المظلم ده؟",
-      "image_prompt": "A wide vertical shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, and lanterns. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival) stands blocking the dock, and Basbusa (small orange cat with a blue scarf) faces him with glowing eyes watching from a dark crate in the background."
+      "narration": "الضوء ده نبه باقي عصابة القطط اللي هجمت على المكان بسرعة.",
+      "image_prompt": "Wide shot of multiple shadows and glowing cat eyes closing in on the dock from the dark alleys. Basbusa the small orange cat wearing a blue scarf and the big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf, stand trapped between the open crate and the approaching gang."
+    },
+    {
+      "narration": "تسيب الصندوق للريس سلطان وتجري، ولا تواجه العصابة كلها لوحدها؟ انتظروا الجزء الرابع!",
+      "image_prompt": "Wide shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns. Basbusa the small orange cat wearing a blue scarf stands trapped next to the wooden crate. In front of her stands the big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf, while a pair of glowing yellow eyes watch from the dark background shadows."
     }
   ],
-  "cliffhanger": "سر الصندوق اتكشف والريس سلطان عرف الحقيقة",
+  "cliffhanger": "تسيب الصندوق للريس سلطان وتجري، ولا تواجه العصابة كلها لوحدها؟",
   "story_type": "rival-conflict",
   "state": {
     "location": "رصيف الميناء القديم في إسكندرية بالليل",
@@ -61,40 +67,42 @@
       ]
     }
   },
-  "opening_line": "الريس سلطان قفل طريق الميناء بسرعة",
-  "beat_scene": 4,
-  "format_issues": [],
+  "format_issues": [
+    "the opening repeats the first words of a recent opener; change the verb and the structure",
+    "narration is 55 words, need 56-72",
+    "parts 2 and up need a recall clause (4-6 words about the previous part's last event) as the second sentence of scene 1"
+  ],
   "build_tag": "full_flags_part7_2026-11-28",
   "danger_first": true,
   "loop_end": true,
   "hook_mode": "default",
-  "part": 2,
+  "part": 3,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 27.1,
+  "voice_s": 27.8,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    3.03,
-    8.51,
-    13.14,
-    17.86,
-    21.38,
-    23.06
+    3.58,
+    5.0,
+    6.43,
+    10.54,
+    16.72,
+    26.33
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 13.14,
+  "sfx_at_s": 6.43,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_reuse_first": true,
-  "duration_s": 27.5,
-  "loop_ssim": 0.923,
-  "loop_luma_diff": 0.2,
+  "duration_s": 28.1,
+  "loop_ssim": 0.259,
+  "loop_luma_diff": 4.7,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -15.0,
+  "loop_audio_start_db": -14.1,
   "loop_ok": false
 }
