@@ -51,10 +51,36 @@ def word_times(ep, wav, dur, sentence_bounds_out=None):
     s0, e1, pauses = speech_span(wav, dur)
     need = len(sents) - 1
     if need > 0 and len(pauses) >= need:
-        cut = sorted(sorted(pauses, key=lambda p: p[1] - p[0], reverse=True)[:need])  # longest pauses
+        # Choose the pause that really separates each pair of sentences. The old code took
+        # the longest pauses, which picked comma pauses inside long sentences and left the
+        # captions up to ~7 s out of step with the voice. Instead: predict each boundary
+        # from cumulative letter counts, then snap to the nearest real pause (long pauses
+        # preferred) within a tolerance, left to right.
+        letters = [len("".join(x)) for x in sents]
+        total_l = sum(letters) or 1
+        span = max(e1 - s0, 0.1)
+        tol = max(1.5, 0.12 * span)
+        cut, cum, last_end = [], 0, s0
+        for k in range(need):
+            cum += letters[k]
+            exp = s0 + span * cum / total_l
+            best, best_sc = None, None
+            for pz in pauses:
+                if pz[0] < last_end or pz in cut:
+                    continue
+                mid = (pz[0] + pz[1]) / 2
+                dist = abs(mid - exp)
+                if dist > tol:
+                    continue
+                sc = (pz[1] - pz[0]) - 0.35 * dist
+                if best_sc is None or sc > best_sc:
+                    best, best_sc = pz, sc
+            if best is None:
+                best = (exp - 0.02, exp + 0.02)  # no pause near the prediction: trust the estimate
+            cut.append(best); last_end = best[1]
         bounds, a = [], s0
-        for p in cut:
-            bounds.append((a, p[0])); a = p[1]
+        for pz in cut:
+            bounds.append((a, pz[0])); a = pz[1]
         bounds.append((a, e1))
     else:
         # fall back: spread all sentences over the speech span by letter count
