@@ -1,24 +1,38 @@
 {
- "episode": 0,
- "next": "بسبوسة بتتبع بالونة ورق طايرة وبتدخل بيها مدينة ألعاب مهجورة على طرف البلد، وأول ما تدخل البوابة بتتقفل عليها والكاروسيل بيبدأ يلف لوحده!",
- "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
- "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
- "danger": "الكاروسيل المسحور وحارس شباك التذاكر",
- "story": "مدينة الألعاب المهجورة",
- "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
- "conflict_type": "mystery",
- "ending_structure": "danger_revealed",
- "companion": {
-  "name": "نوجا",
-  "role": "friend",
-  "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
- },
- "used": {
-  "settings": [],
-  "conflicts": [],
-  "endings": [],
-  "types": [],
-  "hook_styles": []
- },
- "arc_note": "New arc after the treasure finale, max 5 parts with the finale on part 5. Basbusa (small orange cat, blue scarf) and Nogа, the ticket-booth cat. The park still runs on one last unpunched ticket: whoever holds it can open the gate at dawn. Keep goal/obstacle/reveal clear each part. No gang, no treasure, no genie. CHARACTER RULE: Noga is pale cream and NOT orange; Basbusa is the ONLY orange cat. Never draw two orange cats in one scene; every image_prompt that shows Noga must say 'pale cream cat, not orange' and describe the chipped black top hat and red bow tie."
+  "episode": 1,
+  "next": "تسيب وشاحها وتخرج سالمة، ولا تحتفظ بيه وتفضل محبوسة جوه الكاروسيل للأبد؟",
+  "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
+  "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
+  "danger": "الكاروسيل المسحور وحارس شباك التذاكر",
+  "story": "مدينة الألعاب المهجورة",
+  "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
+  "conflict_type": "mystery",
+  "ending_structure": "choice forced",
+  "companion": {
+    "name": "نوجا",
+    "role": "friend",
+    "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
+  },
+  "used": {
+    "settings": [
+      "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
+    ],
+    "conflicts": [
+      "mystery"
+    ],
+    "endings": [
+      "choice forced"
+    ],
+    "types": [
+      "mystery"
+    ],
+    "hook_styles": [
+      "action"
+    ]
+  },
+  "last_duration_s": 34.8,
+  "last_story_type": "mystery",
+  "last_hook_style": "action",
+  "playlist_id": "PLTXr0Wj_3ae4",
+  "last_video_id": "t8c3ixZXQJA"
 }

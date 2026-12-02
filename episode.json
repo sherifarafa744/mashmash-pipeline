@@ -1,100 +1,96 @@
 {
-  "title": "بسبوسة والريس سلطان.. مين هيقدر يهرب؟! ⚓🙀",
-  "hook_text": "الريس سلطان قفل طريق الميناء",
+  "title": "بسبوسة ومدينة الألعاب المرعبة.. مين يهرب؟! 🎡😱",
+  "hook_text": "الكاروسيل المسحور بيتحرك بسرعة مرعبة",
   "hook_style": "action",
+  "opening_line": "الكاروسيل المسحور بيتحرك بسرعة مرعبة",
+  "beat_scene": 4,
   "scenes": [
     {
-      "narration": "الريس سلطان قفل طريق الميناء بسرعة.",
-      "image_prompt": "A wide vertical shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, and lanterns. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival, twice the size of Basbusa) is blocking the wooden dock, and Basbusa (a small orange cat with a blue scarf) is trapped right in front of him."
+      "narration": "الكاروسيل المسحور بيتحرك بسرعة مرعبة! بسبوسة القطّة البرتقالية التي تلبس وشاحاً أزرق محاصرة لوحدها جوه مدينة الألعاب المهجورة بالليل.",
+      "image_prompt": "A close action shot of a rusted, brightly lit carnival carousel spinning wildly at night in an abandoned amusement park, with Basbusa, a small orange cat wearing a blue scarf, trapped right in the middle frame looking terrified."
     },
     {
-      "narration": "بعد ما الصندوق اتفتح قدامها وطلعت العيون، لقت نفسها محاصرة بين المراكب والقطط.",
-      "image_prompt": "Basbusa (small orange cat with a blue scarf) holding a glowing wooden box tightly, surrounded by dark shadows and wooden cargo crates on the old Alexandria port dock at night."
+      "narration": "بسبوسة بتجري نحو البوابة المقفولة عشان تلاقي مخرج قبل فوات الأوان.",
+      "image_prompt": "Basbusa, the small orange cat with a blue scarf, is running fast toward a locked iron amusement park gate at night, dodging spinning mechanical obstacles."
     },
     {
-      "narration": "بس الريس سلطان نط وقطع عليها السكة بضربة مخلب سريعة على الخشب!",
-      "image_prompt": "A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival) slashing his paw against the wooden deck right in front of a frightened Basbusa (small orange cat with a blue scarf)."
+      "narration": "نوجا بيقول إن التذكرة الأخيرة الوحيدة هي المفتاح الوحيد لفتح باب الخروج.",
+      "image_prompt": "Close-up of Noga, the pale cream cat wearing a chipped black top hat and red bow tie, pointing a brass ticket punch at a glowing golden ticket while Basbusa watches closely."
     },
     {
-      "narration": "وفجأة الصندوق اتفتح أكتر وطلع منه صوت قطة صغيرة بتعيط من جوه!",
-      "image_prompt": "A mysterious bright golden light shining out of the open wooden box on the dark port dock, while Basbusa (small orange cat with a blue scarf) looks down into it in shock."
+      "narration": "الخروج بيتطلب تسليم وشاح بسبوسة الأزرق ثمن للتذكرة، ولازم تقرر دلوقتي بسرعة.",
+      "image_prompt": "Basbusa, the small orange cat with a blue scarf, looks down hesitantly at her blue scarf while Noga, the pale cream cat with a chipped black top hat and red bow tie, holds out the ticket."
     },
     {
-      "narration": "يا ترى السر ده هيخلي الريس سلطان يساعدها ولا يهجم عليها؟ انتظروا الجزء التالت! ومين يصدق إن الصندوق ده جواه مفاجأة تانية خالص على الرصيف المظلم ده؟",
-      "image_prompt": "A wide vertical shot of old Alexandria port at night, wooden docks, fishing boats, cargo crates, and lanterns. A big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye (the rival) stands blocking the dock, and Basbusa (small orange cat with a blue scarf) faces him with glowing eyes watching from a dark crate in the background."
+      "narration": "تسيب وشاحها وتخرج سالمة، ولا تحتفظ بيه وتفضل محبوسة جوه الكاروسيل للأبد؟ انتظروا الجزء التاني!",
+      "image_prompt": "A wide angle shot of the rusted carousel spinning wildly at night in the abandoned amusement park, with Basbusa standing frozen in the foreground and a strange shadow creeping behind her."
     }
   ],
-  "cliffhanger": "سر الصندوق اتكشف والريس سلطان عرف الحقيقة",
-  "story_type": "rival-conflict",
+  "cliffhanger": "تسيب وشاحها وتخرج سالمة، ولا تحتفظ بيه وتفضل محبوسة جوه الكاروسيل للأبد؟",
+  "story_type": "mystery",
   "state": {
-    "location": "رصيف الميناء القديم في إسكندرية بالليل",
-    "goal": "تعرف إيه اللي جوه الصندوق وتحمي السر من عصابة الميناء قبل سوق الصبح",
-    "danger": "عصابة قطط الميناء والريس سلطان",
-    "story": "عصابة قطط الميناء",
-    "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
-    "conflict_type": "rival",
+    "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
+    "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
+    "danger": "الكاروسيل المسحور وحارس شباك التذاكر",
+    "story": "مدينة الألعاب المهجورة",
+    "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
+    "conflict_type": "mystery",
     "ending_structure": "choice forced",
     "companion": {
-      "name": "الريس سلطان",
-      "role": "rival",
-      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+      "name": "نوجا",
+      "role": "friend",
+      "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
     },
     "used": {
       "settings": [
-        "رصيف الميناء القديم في إسكندرية بالليل"
+        "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
       ],
       "conflicts": [
-        "chase",
-        "rival"
+        "mystery"
       ],
       "endings": [
-        "danger_revealed",
         "choice forced"
       ],
       "types": [
-        "action-chase",
-        "rival-conflict"
+        "mystery"
       ],
       "hook_styles": [
-        "shocking_question",
         "action"
       ]
     }
   },
-  "opening_line": "الريس سلطان قفل طريق الميناء بسرعة",
-  "beat_scene": 4,
   "format_issues": [],
   "build_tag": "full_flags_part7_2026-11-28",
   "danger_first": true,
   "loop_end": true,
   "hook_mode": "default",
-  "part": 2,
+  "part": 1,
   "voice_style": "v1_plain_original",
   "voice_name": "Charon",
   "voice_tempo": 1.0,
-  "voice_s": 27.1,
+  "voice_s": 34.4,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v3_sentence_timed",
   "caption_sentence_starts": [
     0.0,
-    3.03,
-    8.51,
-    13.14,
-    17.86,
-    21.38,
-    23.06
+    10.79,
+    15.98,
+    21.08,
+    25.0,
+    27.16,
+    32.62
   ],
   "music": "Curse of the Scarab",
-  "sfx_at_s": 13.14,
+  "sfx_at_s": 25.0,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_reuse_first": true,
-  "duration_s": 27.5,
-  "loop_ssim": 0.923,
-  "loop_luma_diff": 0.2,
+  "duration_s": 34.8,
+  "loop_ssim": 0.364,
+  "loop_luma_diff": 6.3,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -15.0,
+  "loop_audio_start_db": -19.0,
   "loop_ok": false
 }
