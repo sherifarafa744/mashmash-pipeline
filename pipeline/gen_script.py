@@ -33,7 +33,7 @@ def finale_part(arc_dir, part):
 SYSTEM = """You write Egyptian-Arabic narration for a vertical YouTube Shorts
 series about Basbusa (بسبوسة), a female cartoon cat with a blue scarf, in serialized cliffhanger parts. The character is ALWAYS called بسبوسة in the narration and titles (feminine Egyptian Arabic grammar). Never call her مشمش or any other name.
 Return STRICT JSON only. The title must follow the proven Arabic AI-story format: a conflict or question with 1-2 emojis that makes skipping feel like losing something, e.g. "بسبوسة ضد القط الأعور.. مين هياخد الكنز؟! 😱" - under 70 characters, no clickbait the episode does not deliver.
-{"title": "...", "hook_text": "...", "hook_style": "...", "scenes": [{"narration": "...", "image_prompt": "..."}, ...],
+{"title": "...", "title_en": "...", "hook_text": "...", "hook_style": "...", "scenes": [{"narration": "...", "narration_en": "...", "image_prompt": "..."}, ...],
  "vote": {"question": "...", "option_a": "...", "option_b": "..."},
  "cliffhanger": "...", "story_type": "...", "state": {"location": "...", "goal": "...", "danger": "...", "story": "...",
  "setting": "...", "conflict_type": "...", "ending_structure": "...",
@@ -42,6 +42,13 @@ Return STRICT JSON only. The title must follow the proven Arabic AI-story format
 state.story: short Arabic name of the current storyline (e.g. "كنز جزيرة التونة
 الذهبية"); keep the SAME name across the whole arc, change it only when the
 arc fully ends and a new story begins.
+title_en: a SHORT English translation of the title, 3-6 words, plain English, no emojis,
+no part number, no pipe characters (e.g. "Basbusa vs the Carousel"). It is shown in the
+video title after the Arabic title.
+narration_en (per scene, mandatory): a SHORT English translation of that scene's Arabic
+narration, used as a smaller on-screen caption line under the Arabic. Keep the SAME number
+of sentences as the Arabic narration of that scene, each English sentence at most 7 words.
+Translate the meaning, never a different line; write the name as Basbusa.
 hook_text: 3-7 words of Egyptian Arabic on-screen text shown big for the first 2.6
 seconds, stating the episode's conflict or question (e.g. "بسبوسة في ورطة كبيرة!").
 No emojis, no punctuation overload - it must read in one glance.
@@ -193,6 +200,15 @@ def problems(ep, recent) -> list:
         out.append("title shape (dots/question/exclamation pattern) repeats 2+ of the last 4 titles; use a different title shape")
     if any(w in t for w in ("للأطفال", "اطفال", "أطفال")):
         out.append("do not frame the title for children; use a general family audience")
+    te = (ep.get("title_en") or "").strip()
+    if not te:
+        out.append("missing title_en: add a short English translation of the title (3-6 words, no part number)")
+    elif len(te.split()) > 8 or "|" in te or re.search(r"[Pp]art\s*\d", te):
+        out.append("title_en must be 3-6 plain words: no part number, no pipes, no emojis")
+    for i, s in enumerate(sc):
+        if not (s.get("narration_en") or "").strip():
+            out.append(f"scene {i + 1} is missing narration_en (short English caption line, same sentence count as the Arabic)")
+            break
     total = sum(words(x["narration"]) for x in sc)
     if not 56 <= total <= 72:
         out.append(f"narration is {total} words, need 56-72")

@@ -58,11 +58,28 @@ def main() -> None:
         base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
         base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         title = f"{base} | الجزء {part} | بسبوسة"
+        # Bilingual title (user decision 2026-12-03): add a short English version of the title
+        # and the part number in English too, staying inside YouTube's 100-character limit.
+        en = re.sub(r"[\s\-–—|]*[Pp]art\s*\d+[\s\-–—|]*", " ", (ep.get("title_en") or "")).strip()
+        en = re.sub(r"\s{2,}", " ", en).strip(" -–—|")
+        if en:
+            while len(f"{title} | {en} | Part {part}") > 100 and len(en.split()) > 2:
+                en = " ".join(en.split()[:-1])
+            cand = f"{title} | {en} | Part {part}"
+            if len(cand) <= 100:
+                title = cand
+            else:
+                print(f"WARNING: bilingual title over 100 chars ({len(cand)}); uploading Arabic-only title")
+        music_title = ep.get("music") or music_lib.DEFAULT_TITLE
         desc = (ep.get("cliffhanger", "") + "\n"
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
+        if en:
+            desc += (f"\nPart {part} of Basbusa Stories (حكايات بسبوسة), an Egyptian cartoon series in Arabic.\n"
+                     f"In this episode: {en}.\n"
+                     f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
     meta = json.dumps({"snippet": {
             "title": title,
-            "description": desc + music_lib.attribution(ep.get("music") or music_lib.DEFAULT_TITLE) + "\n#حكايات_بسبوسة #كرتون_مصري #Shorts #رسوم_متحركة #قصص_بسبوسة",
+            "description": desc + music_lib.attribution(ep.get("music") or music_lib.DEFAULT_TITLE) + "\n#حكايات_بسبوسة #كرتون_مصري #Shorts #رسوم_متحركة #قصص_بسبوسة #Basbusa #EgyptianCartoon",
             "categoryId": "24", "tags": ["بسبوسة","بسبوس","قصص بسبوس","مسلسل بسبوس","قصص قطط","حكايات بسبوسة","قطط","حكايات","شورتس","Shorts"]},
         "status": status_block()}).encode()
     tok = access_token()

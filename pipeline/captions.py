@@ -31,6 +31,37 @@ def sentences(ep) -> list:
     return out
 
 
+def en_sentences(ep) -> list:
+    """English caption lines aligned 1:1 with the Arabic caption sentences (sentences()).
+    Each scene carries narration_en, a short English translation with (ideally) the same
+    sentence count; when the count differs, the English text is split into the right
+    number of chunks by word count, proportional to the Arabic sentence lengths."""
+    out = []
+    for sc in ep["scenes"]:
+        ar = [p for p in re.split(r"(?<=[.!؟?!…])\s+", sc["narration"].strip()) if p.strip()]
+        en_txt = (sc.get("narration_en") or "").strip()
+        if not en_txt:
+            out.extend([""] * len(ar))
+            continue
+        en = [p.strip() for p in re.split(r"(?<=[.!?])\s+", en_txt) if p.strip()]
+        if len(en) == len(ar):
+            out.extend(en)
+            continue
+        words = en_txt.split()
+        ar_lens = [max(1, len(a.replace(" ", ""))) for a in ar]
+        tot_l = sum(ar_lens) or 1
+        i = 0
+        for k, al in enumerate(ar_lens):
+            if k == len(ar) - 1:
+                n = len(words) - i
+            else:
+                n = round(len(words) * al / tot_l)
+                n = max(1, min(n, len(words) - i - (len(ar) - 1 - k))) if i < len(words) else 0
+            out.append(" ".join(words[i:i + n]))
+            i += n
+    return out
+
+
 def speech_span(wav, dur):
     """(speech_start, speech_end, [(pause_start, pause_end), ...]) from silencedetect."""
     r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(wav), "-af", "silencedetect=noise=-35dB:d=0.12",
@@ -138,9 +169,14 @@ def sentence_events(ep, wav, dur):
     so there is no word-level guessing."""
     sb = []
     word_times(ep, wav, dur, sb)
+    en = en_sentences(ep)
     ev = []
     for k, (words, a, b) in enumerate(sb):
         end = sb[k + 1][1] - 0.03 if k + 1 < len(sb) else min(dur, b + 0.6)
         text = " ".join(words)
         ev.append(f"Dialogue: 0,{ts(max(0, a - 0.05))},{ts(end)},Cap,,0,0,0,,{RLM}{text}{RLM}")
+        en_txt = en[k] if k < len(en) else ""
+        if en_txt:
+            # English under the Arabic: smaller, dimmer, its own CapEN style and margin
+            ev.append(f"Dialogue: 1,{ts(max(0, a - 0.05))},{ts(end)},CapEN,,0,0,0,,{en_txt}")
     return ev, sb
