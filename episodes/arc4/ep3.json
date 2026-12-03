@@ -1,0 +1,102 @@
+{
+  "title": "متاهة بسبوسة المظلمة.. الحارس مسك الوشاح؟! 🪞",
+  "opening_line": "الحارس ظهر جوه المرايا فجأة",
+  "beat_scene": 4,
+  "hook_text": "الحارس ظهر جوه المرايا فجأة",
+  "hook_style": "action",
+  "scenes": [
+    {
+      "narration": "الحارس ظهر جوه المرايا فجأة. بعد ما الوشاح اتسحب جوه المتاهة، الحارس المجهول قطع عليها طريق النجاة.",
+      "image_prompt": "A close-up shot of Basbusa, a small orange cat with a blue scarf, trapped inside a dark, eerie mirror maze with glowing neon reflections. Right behind the glass, the tall ticket booth guardian with a dark coat looms menacingly. In the same frame, companion nوجا, a small pale cream cat (explicitly NOT orange, not ginger, no orange fur anywhere) with a chipped black top hat, red bow tie, and a brass ticket punch, hides behind Basbusa."
+    },
+    {
+      "narration": "المرايا بتعكس صور كتير لبسبوسة وهي تايهة ومش عارفة تخرج.",
+      "image_prompt": "Basbusa, the small orange cat with a blue scarf, running through endless corridors of cracked mirrors reflecting distorted versions of her. In the background, companion نوجا, a small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat and a red bow tie, points frantically toward a glowing exit sign."
+    },
+    {
+      "narration": "نوجا ضرب التذكرة النحاسية وفتح باب سري جوه الحيطة.",
+      "image_prompt": "Companion نوجا, a small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat, red bow tie, and a brass ticket punch, striking a glowing brass door inside the mirror maze. Basbusa, the small orange cat with a blue scarf, watches with wide eyes as the wall clicks open."
+    },
+    {
+      "narration": "الوشاح الأزرق ظهر متعلق فوق فخ الحارس المخيف!",
+      "image_prompt": "Basbusa, the small orange cat with a blue scarf, spotting her blue scarf hanging over a dangerous mechanical trap in the center of the mirror maze floor. Companion نوجا, the small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat and a red bow tie, tries to pull her back."
+    },
+    {
+      "narration": "تدخل بسبوسة متاهة المرايا المظلمة وتخسر، ولا تسلم الوشاح للحارس وتعدي؟ انتظروا الجزء الرابع!",
+      "image_prompt": "Wide angle establishing shot of Basbusa, the small orange cat with a blue scarf, standing trapped between the dark mirror maze and the looming ticket booth guardian at night, identical camera framing and lighting to the first scene. In the background, companion نوجا, the small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat and a red bow tie, watches nervously."
+    }
+  ],
+  "cliffhanger": "تدخل بسبوسة متاهة المرايا المظلمة وتخسر، ولا تسلم الوشاح للحارس وتعدي؟",
+  "story_type": "mystery",
+  "state": {
+    "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
+    "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
+    "danger": "حارس شباك التذاكر المجهول ومتاهة المرايا",
+    "story": "مدينة الألعاب المهجورة",
+    "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
+    "conflict_type": "bargain",
+    "ending_structure": "choice forced",
+    "companion": {
+      "name": "نوجا",
+      "role": "friend",
+      "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
+    },
+    "used": {
+      "settings": [
+        "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
+      ],
+      "conflicts": [
+        "mystery",
+        "rescue",
+        "bargain"
+      ],
+      "endings": [
+        "choice forced"
+      ],
+      "types": [
+        "mystery",
+        "action-chase"
+      ],
+      "hook_styles": [
+        "action",
+        "danger_warning"
+      ]
+    }
+  },
+  "format_issues": [
+    "title shape (dots/question/exclamation pattern) repeats 2+ of the last 4 titles; use a different title shape"
+  ],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 3,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.0,
+  "voice_s": 32.0,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.0,
+    9.46,
+    14.7,
+    19.7,
+    24.02,
+    30.39
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 19.7,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 32.4,
+  "loop_ssim": 0.342,
+  "loop_luma_diff": 11.6,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -17.6,
+  "loop_ok": false
+}
