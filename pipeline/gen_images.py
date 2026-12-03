@@ -24,6 +24,8 @@ def main() -> None:
     except Exception:
         style_idx = 0
     print("art style:", style_idx)
+    ep["art_style_idx"] = style_idx
+    (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     (ROOT / "scenes").mkdir(exist_ok=True)
     for old in (ROOT / "scenes").glob("scene*.png"):  # never reuse a stale image from an earlier build
         old.unlink()

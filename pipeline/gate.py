@@ -4,7 +4,7 @@ rid = os.environ["GITHUB_RUN_ID"]; repo = os.environ["GITHUB_REPOSITORY"]
 def sh(c, check=True): return subprocess.run(c, shell=True, check=check, capture_output=True, text=True)
 br = sh("git rev-parse --abbrev-ref HEAD").stdout.strip()
 os.makedirs("/tmp/pv", exist_ok=True)
-for f in ["episode_final.mp4", "episode.json", "thumb.jpg"] + glob.glob("loopcheck/*.png") + glob.glob("scenes/scene*.png"):
+for f in ["episode_final.mp4", "episode.json", "thumb.jpg", "similarity_report.json"] + glob.glob("loopcheck/*.png") + glob.glob("scenes/scene*.png"):
     if os.path.exists(f): shutil.copy(f, "/tmp/pv/")
 sh('git config user.name mashmash-bot; git config user.email bot@users.noreply.github.com')
 sh(f"git checkout -q -b preview-{rid}")

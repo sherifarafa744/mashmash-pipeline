@@ -1,0 +1,20 @@
+name: publish-now
+on:
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: 'Comma-separated YouTube video ids to set PUBLIC now'
+        required: true
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pipeline/publish_now.py
+        env:
+          VIDEO_IDS: ${{ github.event.inputs.video_ids }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
