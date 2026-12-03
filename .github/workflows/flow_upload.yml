@@ -1,0 +1,74 @@
+name: flow-upload
+# Flow episode intake (Sherif 2026-12-03): a finished motion video from the Flow
+# agent, committed to flow/incoming.mp4 with flow/meta.json (slot, title,
+# title_en, end_question, end_question_en, opening_line), goes through the three
+# pre-publish checks, gets the comment question card, and publishes public at
+# its slot. A stopped check parks the run for the user's decision.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Slot ISO (UTC, e.g. 2026-12-04T12:00:00.000Z) - overrides meta.json'
+        required: false
+      force:
+        description: '1 = run even if the slot already has an episode'
+        required: false
+
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: slot + guard
+        id: slot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ github.event.inputs.force }}
+          SLOT: ${{ github.event.inputs.slot }}
+        run: |
+          PUBLISH_AT="$SLOT"
+          if [ -z "$PUBLISH_AT" ] && [ -f flow/meta.json ]; then
+            PUBLISH_AT=$(jq -r '.slot // empty' flow/meta.json)
+          fi
+          if [ -z "$PUBLISH_AT" ]; then PUBLISH_AT=$(python3 pipeline/slot.py target); fi
+          echo "publish_at=$PUBLISH_AT" >> "$GITHUB_OUTPUT"
+          echo "Flow episode for slot $PUBLISH_AT"
+          if [ "$FORCE" != "1" ] && grep -q "\"publish_at\": \"$PUBLISH_AT\"" episode_log.jsonl 2>/dev/null; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "this slot already has an episode; skipping"
+          fi
+      - name: checks + comment card
+        if: steps.slot.outputs.skip != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 pipeline/flow_prep.py
+      - name: upload public at the slot
+        if: steps.slot.outputs.skip != 'true'
+        env:
+          PUBLISH_AT: ${{ steps.slot.outputs.publish_at }}
+          UPLOAD_MODE: direct
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          STORY_STATE: story_state_flow.json
+        run: |
+          touch story_state_flow.json
+          python3 pipeline/upload.py
+      - name: log the episode
+        if: steps.slot.outputs.skip != 'true'
+        env:
+          PUBLISH_AT: ${{ steps.slot.outputs.publish_at }}
+          UPLOAD_MODE: direct
+          ARC_DIR: flow
+        run: |
+          python3 pipeline/log_episode.py
+          git config user.name "mashmash-bot"
+          git config user.email "bot@users.noreply.github.com"
+          rm -f flow/incoming.mp4
+          git add -A episode_log.jsonl flow/meta.json story_state_flow.json 2>/dev/null || true
+          git diff --cached --quiet || { git commit -m "flow episode $(date -u +%F-%H%M)"; git pull --rebase --autostash; git push; }

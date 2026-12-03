@@ -1,3 +1,9 @@
 __pycache__/
 *.pyc
 scenes/
+flow/incoming.mp4
+flow/frames/
+flow_card.ass
+flow_check_report.json
+flow_vision_report.json
+flow/meta.json
