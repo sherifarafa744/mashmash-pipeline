@@ -95,7 +95,7 @@ short sentences (cliffhanger + vote + part naming); all other lines stay one
 sentence <= 14 words.
 
 Rules: VIRAL SHORT FORMAT (mandatory, every episode):
-1. OPENING: the FIRST narration sentence is a danger or a loss already in progress: 4-7 words, no question mark, never starting with ليه. Rotate three shapes and never use the same shape twice in a row: LOSS ("الخريطة اتسرقت في ثانية"), WARNING to Basbusa ("حاسبي يا بسبوسة! القط وراكي!"), BOLD ACTION ("بسبوسة رفضت العرض ودخلت لوحدها"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that danger itself happening in the frame (the paw on the map, the shadow closing in), never a calm cat face and never a setting-only shot. hook_text says the same thing as that first sentence. The opener is NEVER a question: no ليه / إزاي / هل / مين / فين / إمتى, no question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings).
+1. OPENING: the FIRST narration sentence is a danger or a loss already in progress: 4-7 words, no question mark, never starting with ليه. Rotate three shapes and never use the same shape twice in a row: LOSS ("الخريطة اتسرقت في ثانية"), WARNING to Basbusa ("حاسبي يا بسبوسة! القط وراكي!"), BOLD ACTION ("بسبوسة رفضت العرض ودخلت لوحدها"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that danger itself happening in the frame (the paw on the map, the shadow closing in), never a calm cat face and never a setting-only shot. hook_text says the same thing as that first sentence. The opener is NEVER a question: no ليه / إزاي / هل / مين / فين / إمتى, no question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings). It is never longer than 7 words, and it must differ from the immediately previous episode in shape, first words and verb (see the PREVIOUS TWO EPISODES block in the user message).
 1b. RECALL (parts 2 and up): the SECOND narration sentence, inside the first 3 seconds, recalls the previous part's last event in 4-6 words before escalating (e.g. "بعد ما الصندوق اتفتح قدامها..."). One clause only; it never replaces the danger opener.
 2. LENGTH: exactly 5 or 6 scenes, about 29-32 seconds when spoken: the WHOLE narration is 60-68 words (the original calm voice speaks ~2 words/second), each narration line one spoken sentence of at most 14 words (the last scene may have up to 3 short sentences). Trim anything that does not move the plot.
 3. PAYOFF: around scenes 3-4 give a small payoff the viewer can enjoy: the problem of the opening is solved or a secret is revealed, in one clear beat. Then the NEW twist/cliffhanger starts from it. Every scene still ends on rising tension.
@@ -283,6 +283,32 @@ def main() -> None:
             pass
     recent = [r for r in recent if r][-24:]
     user += "\nstate.recent_openings (all arcs, do not repeat or paraphrase): " + json.dumps(recent, ensure_ascii=False)
+    # The previous two episodes of THIS arc (fallback: any arc): the new opener and title
+    # must be structurally different from BOTH, so the model sees exactly what to avoid.
+    arc_dir = os.environ.get("ARC_DIR", "")
+    def _ep_num(f):
+        m = re.search(r"ep(\d+)\.json$", f.name)
+        return int(m.group(1)) if m else 0
+    files = sorted(ROOT.glob(f"episodes/{arc_dir}/ep*.json"), key=_ep_num)
+    if len(files) < 2:
+        files = sorted(ROOT.glob("episodes/*/ep*.json"), key=lambda f: (f.parent.name, _ep_num(f)))
+    prev2 = []
+    for f in files[-2:]:
+        try:
+            e = json.loads(f.read_text())
+            prev2.append({
+                "part": e.get("part"),
+                "opening_line": e.get("opening_line") or first_sentence(e["scenes"][0]["narration"]),
+                "title": e.get("title", ""),
+            })
+        except Exception:
+            pass
+    if prev2:
+        user += ("\nPREVIOUS TWO EPISODES (do NOT echo either): " + json.dumps(prev2, ensure_ascii=False) +
+                 "\nHARD RULE: your opening first sentence and your title must be structurally different from BOTH episodes above: "
+                 "a different opening shape of the three (LOSS / WARNING / BOLD ACTION) than the one the immediately previous episode used, "
+                 "different first two words, a different verb and a different danger, and a different title shape, word order, punctuation and emojis. "
+                 "The opening sentence is AT MOST 7 words. Reusing the previous episode's opener shape, first sentence or title formula is a failure.")
     if not VOTE_ON:
         user += ("\nVOTING IS OFF for this test: do NOT include any vote question, any options, any line asking viewers to answer or comment, "
                  "and return NO vote object. Ignore every vote instruction above and state.vote_result. The last scene is: cliffhanger, then the next-part naming, then the different-words echo of the opening.")
