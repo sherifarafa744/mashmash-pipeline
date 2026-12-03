@@ -52,20 +52,20 @@ def main() -> None:
         desc = "بسبوسة بتحتفل معاكم وتشكركم على حبكم! 🎉\n"
     else:
         part = int(ep.get("part", 1) or 1)
-        # Title format per user decision 2026-11-28 (A/B comparison): "<title> | الجزء N | بسبوسة".
-        # Drop a part reference the script already wrote (finales say ".. الجزء 11 الخاتمة"), so the
-        # number is not repeated after the suffix is added.
+        # Drop a part reference the script already wrote (finales say ".. الجزء 11 الخاتمة"),
+        # so the number never appears in the title.
         base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
         base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
-        title = f"{base} | الجزء {part} | بسبوسة"
-        # Bilingual title (user decision 2026-12-03): add a short English version of the title
-        # and the part number in English too, staying inside YouTube's 100-character limit.
+        # Title (user rule 2026-12-03): no fixed "الجزء N" pattern in the title - the part
+        # number lives in the description and the playlist. Arabic title first, then the
+        # short English version, inside YouTube's 100-character limit.
         en = re.sub(r"[\s\-–—|]*[Pp]art\s*\d+[\s\-–—|]*", " ", (ep.get("title_en") or "")).strip()
         en = re.sub(r"\s{2,}", " ", en).strip(" -–—|")
+        title = base
         if en:
-            while len(f"{title} | {en} | Part {part}") > 100 and len(en.split()) > 2:
+            while len(f"{base} | {en}") > 100 and len(en.split()) > 2:
                 en = " ".join(en.split()[:-1])
-            cand = f"{title} | {en} | Part {part}"
+            cand = f"{base} | {en}"
             if len(cand) <= 100:
                 title = cand
             else:
