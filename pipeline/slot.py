@@ -86,6 +86,16 @@ def main() -> None:
         wf = os.environ.get("WORKFLOW_FILE", "daily.yml")
         me = int(os.environ["GITHUB_RUN_ID"])
         want = target(dt.datetime.now(dt.timezone.utc))
+        try:  # a slot already logged (e.g. by a manual dispatch) must not get a second video
+            for line in open("episode_log.jsonl", encoding="utf-8").read().splitlines():
+                try:
+                    if json.loads(line).get("publish_at") == iso(want):
+                        print("skip")
+                        return
+                except Exception:
+                    pass
+        except Exception:
+            pass
         req = urllib.request.Request(
             f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{wf}/runs?status=completed&per_page=30",
             headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
