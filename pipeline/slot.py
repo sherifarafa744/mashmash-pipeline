@@ -60,6 +60,22 @@ def main() -> None:
         except Exception:
             pass
         print(arc)
+    elif cmd == "mode":  # which kind of episode a slot gets (Sherif 2026-12-03)
+        try:
+            hour = int(sys.argv[2])
+        except Exception:
+            hour = 9
+        try:
+            cfg = json.load(open("config.json"))
+            ep4 = json.load(open("story_state_arc4.json")).get("episode", 0)
+            fin4 = finale_for(cfg, "4", ep4) or 5
+            arc4_open = ep4 < fin4
+        except Exception:
+            arc4_open = True
+        # arc4 keeps the 09/15 slots while it has parts left; everything else is a
+        # standalone episode (self-contained, no parts). After arc4 closes, all slots
+        # are standalone.
+        print("arc4" if hour in (9, 15) and arc4_open else "standalone")
     elif cmd == "guard":
         if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and dt.datetime.now(dt.timezone.utc) < parse(PAUSE_UNTIL):
             print("skip")  # scheduled builds paused until the Gemini/Cloudflare quotas reset (user decision)
@@ -73,11 +89,12 @@ def main() -> None:
             pass
         try:  # a storyline whose finale already ran must not continue: its slots stay empty until a new story is set up
             cfg = json.load(open("config.json"))
-            ep = json.load(open(f"story_state_arc{arc}.json")).get("episode", 0)
-            fin = finale_for(cfg, arc, ep)
-            if fin and ep >= fin:
-                print("skip")
-                return
+            if arc != "standalone":  # standalone episodes are not a numbered arc
+                ep = json.load(open(f"story_state_arc{arc}.json")).get("episode", 0)
+                fin = finale_for(cfg, arc, ep)
+                if fin and ep >= fin:
+                    print("skip")
+                    return
         except Exception:
             pass
         if os.environ.get("FORCE") == "1":

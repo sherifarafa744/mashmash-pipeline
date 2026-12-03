@@ -1,6 +1,11 @@
 import subprocess, sys, pathlib, os
 HERE = pathlib.Path(__file__).parent
-for step in ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assemble.py", "loop_check.py", "gen_thumbnail.py", "upload.py"]:
+STEPS = ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assemble.py",
+         "loop_check.py", "gen_thumbnail.py", "upload.py"]
+if os.environ.get("STANDALONE") == "1":
+    # Self-contained episode (Sherif 2026-12-03): no arc, no vote, no part number.
+    STEPS = ["standalone.py" if s == "gen_script.py" else s for s in STEPS if s != "vote.py"]
+for step in STEPS:
     if step == "upload.py":
         # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped
         # slot - park at the manual gate and let the user decide via go-/nogo- tag.

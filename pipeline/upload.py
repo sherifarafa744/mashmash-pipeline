@@ -50,6 +50,24 @@ def main() -> None:
         # Milestone Short: no part number, no cliffhanger, no story playlist.
         title = f"{ep['title']} | بسبوسة"
         desc = "بسبوسة بتحتفل معاكم وتشكركم على حبكم! 🎉\n"
+    elif ep.get("standalone"):
+        # Self-contained story (Sherif 2026-12-03): no part number anywhere, no arc
+        # playlist, no cliffhanger line in the description.
+        base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
+        base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
+        en = (ep.get("title_en") or "").strip()
+        title = base
+        if en:
+            while len(f"{base} | {en}") > 100 and len(en.split()) > 2:
+                en = " ".join(en.split()[:-1])
+            cand = f"{base} | {en}"
+            if len(cand) <= 100:
+                title = cand
+        desc = "قصة كاملة في فيديو واحد من حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n"
+        if en:
+            desc += (f"\nA complete Basbusa story in one Short, an Egyptian cartoon in Arabic.\n"
+                     f"In this story: {en}.\n"
+                     f"Music: {ep.get('music') or music_lib.DEFAULT_TITLE} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
     else:
         part = int(ep.get("part", 1) or 1)
         # Drop a part reference the script already wrote (finales say ".. الجزء 11 الخاتمة"),
@@ -95,7 +113,7 @@ def main() -> None:
     with urllib.request.urlopen(put, timeout=600) as r:
         vid = json.load(r)["id"]
     print("uploaded video:", f"https://youtu.be/{vid}")
-    if not ep.get("celebration"):
+    if not ep.get("celebration") and not ep.get("standalone"):
         add_to_playlist(vid, tok)
         # vote.py needs the video id to count this episode's vote next run.
         state_path = ROOT / os.environ.get("STORY_STATE", "story_state.json")

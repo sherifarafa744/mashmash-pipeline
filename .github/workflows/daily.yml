@@ -58,13 +58,19 @@ jobs:
           if [ -n "${{ github.event.inputs.publish_at }}" ]; then PUBLISH_AT="${{ github.event.inputs.publish_at }}"; fi
           H=$(date -u -d "$PUBLISH_AT" +%H)
           if [ -n "$ARC" ]; then arc="$ARC"; else
-            case $H in 09|15) arc=1;; 12|18) arc=2;; *) arc=1;; esac
-            arc=$(python3 pipeline/slot.py arcfor $arc)
+            # Sherif 2026-12-03: arc4 keeps 09/15 until its part 5; every other slot
+            # is a standalone episode (self-contained, no parts, no cliffhanger).
+            arc=$(python3 pipeline/slot.py mode $H)
           fi
           echo "publish_at=$PUBLISH_AT" >> "$GITHUB_OUTPUT"
           echo "arc=$arc" >> "$GITHUB_OUTPUT"
-          echo "story_state=story_state_arc${arc}.json" >> "$GITHUB_OUTPUT"
-          echo "Running arc $arc for slot $PUBLISH_AT"
+          if [ "$arc" = "standalone" ]; then
+            echo "story_state=story_state_standalone.json" >> "$GITHUB_OUTPUT"
+            echo "standalone=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "story_state=story_state_arc${arc}.json" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Running $arc for slot $PUBLISH_AT"
       - id: milestone
         # The review agent commits milestone.json (pending: true) when Studio
         # crosses a milestone; this slot then runs the celebration Short
@@ -106,6 +112,7 @@ jobs:
         env:
           STORY_STATE: ${{ steps.arc.outputs.story_state }}
           ARC_DIR: arc${{ steps.arc.outputs.arc }}
+          STANDALONE: ${{ steps.arc.outputs.standalone }}
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
           UPLOAD_MODE: ${{ github.event.inputs.upload_mode || 'direct' }}
           GATE: ${{ github.event.inputs.gate }}
