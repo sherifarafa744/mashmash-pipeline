@@ -6,8 +6,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from upload import access_token
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-title = os.environ["TITLE"]; desc = pathlib.Path(os.environ["DESC_FILE"]).read_text().strip()
-at = os.environ["PUBLISH_AT"]; video_path = ROOT / os.environ["VIDEO"]; thumb = ROOT / os.environ["THUMB"]
+title = (pathlib.Path(os.environ["TITLE_FILE"]).read_text(encoding="utf-8").strip() if os.environ.get("TITLE_FILE") else os.environ["TITLE"]); desc = pathlib.Path(os.environ["DESC_FILE"]).read_text(encoding="utf-8").strip()
+at = os.environ["PUBLISH_AT"]; video_path = ROOT / os.environ["VIDEO"]; thumb = (ROOT / os.environ["THUMB"]) if os.environ.get("THUMB") else None
 tags = ["بسبوسة", "قطة حزينة", "قصص قطط", "قطط", "حكايات بسبوسة", "كرتون", "قصة مؤثرة", "شورتس", "Shorts", "Basbusa"]
 status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
 meta = {"snippet": {"title": title, "description": desc, "categoryId": "24", "tags": tags}, "status": status}
@@ -38,6 +38,8 @@ except Exception as e:
 vid = json.load(call(urllib.request.Request(uri, data=video, method="PUT", headers={"Content-Type": "video/mp4"}), 600))["id"]
 print("uploaded PRIVATE:", f"https://youtu.be/{vid}", flush=True)
 try:
+    if thumb is None:
+        raise RuntimeError("no thumbnail supplied, YouTube picks a frame")
     call(urllib.request.Request(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", data=thumb.read_bytes(),
         method="POST", headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"}))
     print("custom thumbnail set", flush=True)
@@ -69,7 +71,7 @@ for attempt in range(5):
 else:
     raise SystemExit("FLIP FAILED: video left private")
 try:
-    body = json.dumps({"snippet": {"videoId": vid, "topLevelComment": {"snippet": {"textOriginal": os.environ["COMMENT"]}}}}).encode()
+    body = json.dumps({"snippet": {"videoId": vid, "topLevelComment": {"snippet": {"textOriginal": (pathlib.Path(os.environ["COMMENT_FILE"]).read_text(encoding="utf-8").strip() if os.environ.get("COMMENT_FILE") else os.environ["COMMENT"])}}}}).encode()
     r = call(urllib.request.Request("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", data=body, method="POST",
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}), 60)
     print("posted channel comment:", json.load(r)["id"])
