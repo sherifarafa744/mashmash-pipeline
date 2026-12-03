@@ -103,6 +103,13 @@ def main() -> None:
         wf = os.environ.get("WORKFLOW_FILE", "daily.yml")
         me = int(os.environ["GITHUB_RUN_ID"])
         want = target(dt.datetime.now(dt.timezone.utc))
+        try:  # a Flow episode already claims this slot: the standalone it displaces is dropped, never run later
+            fp = json.load(open("flow_pending.json"))
+            if (fp.get("slot") or "") == iso(want):
+                print("skip")
+                return
+        except Exception:
+            pass
         try:  # a slot already logged (e.g. by a manual dispatch) must not get a second video
             for line in open("episode_log.jsonl", encoding="utf-8").read().splitlines():
                 try:

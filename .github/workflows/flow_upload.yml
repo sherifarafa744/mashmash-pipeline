@@ -69,6 +69,6 @@ jobs:
           python3 pipeline/log_episode.py
           git config user.name "mashmash-bot"
           git config user.email "bot@users.noreply.github.com"
-          rm -f flow/incoming.mp4
-          git add -A episode_log.jsonl flow/meta.json story_state_flow.json 2>/dev/null || true
+          rm -f flow/incoming.mp4 flow_pending.json
+          git add -A episode_log.jsonl flow/meta.json story_state_flow.json flow_pending.json 2>/dev/null || true
           git diff --cached --quiet || { git commit -m "flow episode $(date -u +%F-%H%M)"; git pull --rebase --autostash; git push; }
