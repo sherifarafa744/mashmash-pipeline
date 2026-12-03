@@ -1,0 +1,115 @@
+"""Character-consistency check before publish (Sherif 2026-12-03).
+
+One Basbusa and only one: the small orange/ginger kitten wearing the BLUE scarf.
+No second orange cat in any scene (the pipeline never draws one - companions are
+cream, grey or black), and the scarf sits on Basbusa, not on some other cat.
+
+Runs on the generated scene images with ONE Gemini vision call. A violation
+stops the publish (exit 1) exactly like the similarity gate: main.py parks the
+build at the manual gate and the report goes to the user for the decision.
+
+If the vision call itself fails (quota, 503, no key), the check WARNS and
+passes. An API outage must not cost a slot (continuity rule).
+
+Runs standalone too: python pipeline/charcheck.py
+"""
+import base64, json, os, pathlib, sys, time, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+API_KEY = os.environ.get("GEMINI_API_KEY", "")
+MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MODEL") else [
+    "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash"]
+
+PROMPT = """You check cartoon scene images of the same story for character
+consistency. The main character is Basbusa: a SMALL orange/ginger kitten who
+wears a BLUE scarf. Other characters are never orange (they are cream, grey or
+black).
+
+For EACH image answer:
+1. orange_cats: how many orange/ginger cats appear in it.
+2. basbusa_has_blue_scarf: true only if the small orange cat wears a blue scarf.
+
+Reply STRICT JSON only, one entry per image in the order given:
+[{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true}, ...]"""
+
+
+def scene_images():
+    out = []
+    for i in range(1, 12):
+        for ext in ("png", "jpg"):
+            p = ROOT / "scenes" / f"scene{i}.{ext}"
+            if p.exists():
+                out.append((i, p))
+                break
+    return out
+
+
+def ask(model, parts):
+    body = json.dumps({"contents": [{"role": "user", "parts": parts}],
+                       "generationConfig": {"response_mime_type": "application/json"}}).encode()
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={API_KEY}",
+        data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        out = json.load(r)
+    return out["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def main() -> None:
+    imgs = scene_images()
+    if not imgs:
+        print("CHARACTER CHECK: no scene images found, nothing to check")
+        return
+    if not API_KEY:
+        print("CHARACTER CHECK: no GEMINI_API_KEY - skipped (publish continues)")
+        return
+    parts = [{"text": PROMPT}]
+    for i, p in imgs:
+        parts.append({"text": f"scene {i}:"})
+        parts.append({"inline_data": {"mime_type": "image/png",
+                                      "data": base64.b64encode(p.read_bytes()).decode()}})
+    text, last = None, None
+    for model in MODELS:
+        for attempt in range(2):
+            try:
+                text = ask(model, parts)
+                print("character check model:", model)
+                break
+            except Exception as e:  # quota / high demand / network
+                last = e
+                print(f"{model} failed: {e}", flush=True)
+                time.sleep(10)
+        if text:
+            break
+    if not text:
+        print(f"CHARACTER CHECK: vision call failed ({last}) - WARN, publish continues")
+        return
+    try:
+        s = text.strip()
+        s = s[s.find("["): s.rfind("]") + 1]
+        rows = json.loads(s)
+    except Exception as e:
+        print(f"CHARACTER CHECK: could not parse the answer ({e}) - WARN, publish continues")
+        return
+    bad = []
+    for r in rows:
+        try:
+            n = int(r.get("orange_cats", 1))
+        except Exception:
+            n = 1
+        scarf = r.get("basbusa_has_blue_scarf", True)
+        if n > 1 or scarf is False:
+            bad.append({"scene": r.get("scene"), "orange_cats": n,
+                        "basbusa_has_blue_scarf": scarf})
+    report = {"scenes_checked": len(rows), "violations": bad, "stop": bool(bad)}
+    (ROOT / "charcheck_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    print("CHARACTER CHECK:", "STOP" if bad else "OK", f"- {len(rows)} scene(s) checked")
+    for b in bad:
+        print("  violation:", b)
+    if bad:
+        print("publish stopped pending the user's decision (gate waits for go-/nogo- tag)")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

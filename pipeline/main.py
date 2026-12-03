@@ -5,7 +5,10 @@ for step in ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assem
         # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped
         # slot - park at the manual gate and let the user decide via go-/nogo- tag.
         sim = subprocess.run([sys.executable, str(HERE / "similarity.py")], check=False)
-        if sim.returncode != 0 or os.environ.get("GATE") == "1":
+        # Character consistency (Sherif 2026-12-03): one Basbusa, scarf on her, no
+        # second orange cat. A violation stops the publish the same way.
+        chk = subprocess.run([sys.executable, str(HERE / "charcheck.py")], check=False)
+        if sim.returncode != 0 or chk.returncode != 0 or os.environ.get("GATE") == "1":
             subprocess.run([sys.executable, str(HERE / "gate.py")], check=True)
     print("==", step, flush=True)
     subprocess.run([sys.executable, str(HERE / step)], check=True)

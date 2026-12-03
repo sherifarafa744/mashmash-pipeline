@@ -21,6 +21,54 @@ def ts(sec: float) -> str:
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
+# Bilingual caption layout (Sherif 2026-12-03: no overlapping text on any frame,
+# nothing in the bottom UI zone). We wrap the lines ourselves and place each line in
+# its own event at an explicit \pos, so two lines can never collide no matter how
+# libass would have wrapped them. Arabic on top (unchanged style), English under it,
+# smaller and dimmer.
+AR_FS, AR_LH = 92, 112
+EN_FS, EN_LH = 56, 70
+MAX_AR = 30      # characters per Arabic line at 92px on a 960px usable width
+MAX_EN = 34      # characters per English line at 56px
+BLOCK_BOTTOM = 1590   # y of the block's lowest line: 330px above the frame bottom
+GAP = 24         # gap between the Arabic block and the English block
+
+
+def wrap_lines(text: str, maxc: int) -> list:
+    words = [w for w in (text or "").split() if w]
+    lines, cur = [], ""
+    for w in words:
+        cand = (cur + " " + w).strip()
+        if not cur or len(cand) <= maxc:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def layout(ar: str, en: str) -> dict:
+    """Line breakdown and bottom-anchored y positions for one caption sentence."""
+    ar_lines = wrap_lines(ar, MAX_AR)
+    en_lines = wrap_lines(en, MAX_EN) if en else []
+    y = BLOCK_BOTTOM
+    en_ys = []
+    for _ in reversed(en_lines):
+        en_ys.append(y)
+        y -= EN_LH
+    if en_lines:
+        y -= GAP
+    ar_ys = []
+    for _ in reversed(ar_lines):
+        ar_ys.append(y)
+        y -= AR_LH
+    return {"ar": list(zip(ar_lines, reversed(ar_ys))),
+            "en": list(zip(en_lines, reversed(en_ys))),
+            "top": y, "height": BLOCK_BOTTOM - y}
+
+
 def sentences(ep) -> list:
     out = []
     for sc in ep["scenes"]:
@@ -174,9 +222,11 @@ def sentence_events(ep, wav, dur):
     for k, (words, a, b) in enumerate(sb):
         end = sb[k + 1][1] - 0.03 if k + 1 < len(sb) else min(dur, b + 0.6)
         text = " ".join(words)
-        ev.append(f"Dialogue: 0,{ts(max(0, a - 0.05))},{ts(end)},Cap,,0,0,0,,{RLM}{text}{RLM}")
         en_txt = en[k] if k < len(en) else ""
-        if en_txt:
-            # English under the Arabic: smaller, dimmer, its own CapEN style and margin
-            ev.append(f"Dialogue: 1,{ts(max(0, a - 0.05))},{ts(end)},CapEN,,0,0,0,,{en_txt}")
+        lay = layout(text, en_txt)
+        st, et = ts(max(0, a - 0.05)), ts(end)
+        for line, y in lay["ar"]:
+            ev.append(f"Dialogue: 0,{st},{et},CapLineAr,,0,0,0,,{{\\an2\\pos(540,{y})}}{RLM}{line}{RLM}")
+        for line, y in lay["en"]:
+            ev.append(f"Dialogue: 1,{st},{et},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
     return ev, sb

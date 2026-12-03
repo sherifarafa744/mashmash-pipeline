@@ -40,6 +40,36 @@ def frame_words(prompt: str) -> set:
             if len(w) > 3 and w.lower() not in STOPWORDS and STRIP.sub("", w)}
 
 
+SENT_SPLIT = re.compile(r"(?<=[.!؟…])\s+")
+
+
+def caption_blocks(ep):
+    """Caption layout check on every caption (Sherif 2026-12-03: no overlapping text on
+    any frame, nothing in the bottom UI zone).
+
+    Captions are placed line by line by captions.layout() - the same math the renderer
+    uses - so this check mirrors the real layout: Arabic lines at 92px/112px spacing,
+    English lines under them at 56px/70px, block bottom 330px above the frame bottom.
+    A block taller than 700px climbs into the upper half of the frame: too much text on
+    screen and the art gets crowded - a stop."""
+    import captions  # same directory: one source of truth for the layout math
+    out = []
+    for i, s in enumerate(ep.get("scenes") or []):
+        ar = (s.get("narration") or "").strip()
+        en = (s.get("narration_en") or "").strip()
+        ar_s = [x for x in SENT_SPLIT.split(ar) if x]
+        en_s = [x for x in SENT_SPLIT.split(en) if x]
+        if not ar_s:
+            continue
+        for k, a in enumerate(ar_s):
+            e = en_s[k] if k < len(en_s) else ""
+            lay = captions.layout(a, e)
+            out.append({"scene": i + 1, "sentence": k + 1,
+                        "ar_lines": len(lay["ar"]), "en_lines": len(lay["en"]),
+                        "block_height_px": lay["height"], "block_top_px": lay["top"]})
+    return out
+
+
 def load_last(n=5):
     rows = []
     try:
@@ -104,14 +134,23 @@ def main() -> None:
             break
 
     stop = same_style_prev or len(matched) > 1
+    blocks = caption_blocks(ep)
+    bad_blocks = [b for b in blocks if b["block_height_px"] > 700]
+    if bad_blocks:
+        stop = True
     report = {"episode_title": title, "part": ep.get("part"), "stop": stop,
               "matched_axes": matched, "detail": detail,
+              "caption_layout": {"checked": len(blocks), "problems": bad_blocks},
               "compared_against": [{"part": r.get("part"), "title": r.get("title")} for r in last]}
     (ROOT / "similarity_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     (ROOT / "similarity_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("SIMILARITY:", "STOP" if stop else "OK", "-", len(matched), "axis match(es):", matched)
     for k, v in detail.items():
         print(f"  {k}: {v}")
+    print(f"CAPTION LAYOUT: {len(blocks)} caption block(s) checked,"
+          f" {len(bad_blocks)} too tall")
+    for b in bad_blocks:
+        print("  too tall:", b)
     if stop:
         print("publish stopped pending the user's decision (gate waits for go-/nogo- tag)")
         sys.exit(1)
