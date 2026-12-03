@@ -7,7 +7,7 @@ on:
     # be retried for hours; it never ships a weaker episode to hit a slot
     # (see pipeline/retry.py). GitHub delays fires up to ~40 min.
     # 4 fires per slot; pipeline/slot.py guard lets only the first through.
-    - cron: '0,15,30,45 5,8,11,14 * * *'
+    - cron: '7,22,37,52 5,8,11,14 * * *'
   workflow_dispatch:
     inputs:
       arc:
