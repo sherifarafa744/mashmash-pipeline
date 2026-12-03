@@ -18,11 +18,11 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       PUBLISH_AT: ${{ github.event.inputs.publish_at }}
-      VIDEO: extras/sad_rain_A.mp4
-      THUMB: extras/sad_rain_thumb.jpg
-      DESC_FILE: extras/sad_rain_desc.txt
-      TITLE: "قطة صغيرة وحيدة تحت المطر.. شوفوا بسبوسة عملت إيه 😢"
-      COMMENT: "لو شفتوا قطة صغيرة وحيدة في المطر هتعملوا إيه؟ 😢 قولولنا في الكومنتات!"
+      VIDEO: extras/rain_rescue_bilingual.mp4
+      THUMB: ""
+      DESC_FILE: extras/rain_rescue_desc.txt
+      TITLE_FILE: extras/rain_rescue_title.txt
+      COMMENT_FILE: extras/rain_rescue_comment.txt
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
