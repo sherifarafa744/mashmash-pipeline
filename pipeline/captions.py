@@ -215,14 +215,38 @@ def end_card_events(ar: str, en: str, start: float, end: float) -> list:
     """Comment question card (Sherif 2026-12-03: ask viewers to comment). Arabic
     question with the English underneath, in the caption block position, shown AFTER
     the spoken ending has finished. Text only - the spoken ending is untouched and the
-    question never points at a next part."""
+    question never points at a next part.
+
+    A soft dark rounded plate sits behind the text block so the letters stay legible
+    over any art without hiding the frame."""
     lay = layout(ar, en)
     st, et = ts(max(0.0, start)), ts(end)
-    ev = []
+    # Plate geometry from the same layout math as the lines (widest line + padding).
+    widest = 0
+    for line, _ in lay["ar"]:
+        widest = max(widest, len(line) * 42)
+    for line, _ in lay["en"]:
+        widest = max(widest, len(line) * 26)
+    pad_x, pad_y, rad = 46, 34, 22
+    w = min(980, widest + 2 * pad_x)
+    top = max(0.0, lay["top"] - pad_y)
+    h = (BLOCK_BOTTOM + pad_y) - top
+    x0 = 540 - w / 2
+    x1, y1 = x0 + w, top + h
+    path = (f"m {x0 + rad:.0f} {top:.0f} l {x1 - rad:.0f} {top:.0f} "
+            f"b {x1:.0f} {top:.0f} {x1:.0f} {top + rad:.0f} {x1:.0f} {top + rad:.0f} "
+            f"l {x1:.0f} {y1 - rad:.0f} "
+            f"b {x1:.0f} {y1:.0f} {x1 - rad:.0f} {y1:.0f} {x1 - rad:.0f} {y1:.0f} "
+            f"l {x0 + rad:.0f} {y1:.0f} "
+            f"b {x0:.0f} {y1:.0f} {x0:.0f} {y1 - rad:.0f} {x0:.0f} {y1 - rad:.0f} "
+            f"l {x0:.0f} {top + rad:.0f} "
+            f"b {x0:.0f} {top:.0f} {x0 + rad:.0f} {top:.0f} {x0 + rad:.0f} {top:.0f}")
+    ev = [f"Dialogue: 1,{st},{et},CapLineAr,,0,0,0,,"
+          f"{{\\an7\\pos(0,0)\\p1\\bord0\\shad0\\1c&H000000&\\1a&H5A&\\fad(140,0)}}{path}"]
     for line, y in lay["ar"]:
-        ev.append(f"Dialogue: 2,{st},{et},CapLineAr,,0,0,0,,{{\\an2\\pos(540,{y})}}{RLM}{line}{RLM}")
+        ev.append(f"Dialogue: 2,{st},{et},CapLineAr,,0,0,0,,{{\\an2\\pos(540,{y})\\fad(140,0)}}{RLM}{line}{RLM}")
     for line, y in lay["en"]:
-        ev.append(f"Dialogue: 2,{st},{et},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
+        ev.append(f"Dialogue: 2,{st},{et},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})\\fad(140,0)}}{line}")
     return ev
 
 
