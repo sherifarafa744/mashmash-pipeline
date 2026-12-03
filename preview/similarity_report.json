@@ -1,0 +1,39 @@
+{
+  "episode_title": "بسبوسة ورغيف السد العجيب في فرن المنصورة! 🥖🌊",
+  "part": 0,
+  "stop": true,
+  "matched_axes": [
+    "title structure",
+    "opening spoken line"
+  ],
+  "detail": {
+    "title structure": "same shape as 'بسبوسة تحارب تروس الكاروسيل لإنقاذ الوشاح! 🎠⚡' (part 2)",
+    "opening spoken line": "same shape/first words as 'الريس سلطان قطع طريق بسبوسة فجأة'"
+  },
+  "caption_layout": {
+    "checked": 0,
+    "problems": []
+  },
+  "compared_against": [
+    {
+      "part": 3,
+      "title": "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼"
+    },
+    {
+      "part": 1,
+      "title": "بسبوسة ومدينة الألعاب المرعبة.. مين يهرب؟! 🎡😱"
+    },
+    {
+      "part": 2,
+      "title": "بسبوسة تحارب تروس الكاروسيل لإنقاذ الوشاح! 🎠⚡"
+    },
+    {
+      "part": 3,
+      "title": "متاهة بسبوسة المظلمة.. الحارس مسك الوشاح؟! 🪞"
+    },
+    {
+      "part": 4,
+      "title": "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼"
+    }
+  ]
+}

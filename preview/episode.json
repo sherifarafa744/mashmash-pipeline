@@ -1,0 +1,60 @@
+{
+  "title": "بسبوسة ورغيف السد العجيب في فرن المنصورة! 🥖🌊",
+  "title_en": "Basbusa and the Giant Bread Dam in Mansoura!",
+  "surprise": "رغيف عيش بلدي عملاق سادد انفجار المية جوه حارة الفرن بالمنصورة",
+  "surprise_en": "A giant puffed baladi loaf of bread jammed like a massive cork into a bursting water pipe inside a traditional flooded Mansoura bakery alley.",
+  "scenes": [
+    {
+      "caption": "الرغيف طلع أكبر من الحارة!",
+      "caption_en": "Bread plugs the flood!",
+      "image_prompt": "Egyptian 2D cartoon style. A giant puffed baladi loaf of bread jammed like a massive cork into a bursting water pipe inside a traditional flooded Mansoura bakery alley at dawn. A small female orange cartoon cat wearing a bright blue scarf stands proudly on top of the giant bread loaf, holding a wooden baker paddle. Water splatters everywhere under warm morning light. No text. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant puffed baladi loaf of bread jammed like a massive cork into a bursting water pipe inside a traditional flooded Mansoura bakery alley."
+    },
+    {
+      "caption": "سخونة الطابونة سوت السد!",
+      "caption_en": "Baking under pressure!",
+      "image_prompt": "Egyptian 2D cartoon style. Inside the traditional baladi bakery in Mansoura, intense heat and golden glow from the red clay oven rapidly bakes the giant dough cork into a crispy golden crust, completely blocking the water stream. The small orange cartoon cat wearing a blue scarf carefully balances on a wooden ledge nearby. No text."
+    },
+    {
+      "caption": "العيش الطازة نازل في موعده!",
+      "caption_en": "Fresh bread delivered!",
+      "image_prompt": "Egyptian 2D cartoon style. In the dry bakery courtyard in Mansoura, the small orange cartoon cat wearing a blue scarf uses a long wooden paddle to slide freshly baked, steaming hot flatbreads down the golden slope of the bread dam into straw baskets. Steam rises gracefully in the morning air. No text."
+    },
+    {
+      "caption": "الشمس طلعت والخبز جاهز!",
+      "caption_en": "Ready before sunrise!",
+      "image_prompt": "Egyptian 2D cartoon style. Golden sunrise illuminating the narrow alley in Mansoura. An elderly Egyptian baker joyfully stacks baskets overflowing with round baladi bread. A grey street cat and a black cat (neither wearing a scarf) sniff the warm bread happily while the small orange cat with a blue scarf watches proudly. No text."
+    },
+    {
+      "caption": "بسبوسة أنقذت فطور المنصورة!",
+      "caption_en": "Breakfast is saved!",
+      "image_prompt": "Egyptian 2D cartoon style. Close-up in the cozy Mansoura bakery alley at full sunrise. The small orange cartoon cat wearing a blue scarf sits happily on a woven stool, taking a satisfied bite from a small piece of fresh warm baladi bread. Warm color palette, cheerful atmosphere. No text."
+    }
+  ],
+  "end_question": "تفتكر العيش البلدي ينفع سد للمية؟",
+  "end_question_en": "Do you think baladi bread makes a good dam?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "mansoura-bakery-flood",
+  "opening_line": "الرغيف طلع أكبر من الحارة!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.755,
+  "loop_luma_diff": 20.5,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.4,
+  "loop_ok": false
+}
