@@ -1,50 +1,74 @@
 {
-  "note": "Standalone premises, written ahead of time (Sherif 2026-12-03: four or five written ahead so a slot never invents one under pressure). Each standalone episode takes the first unused premise and marks it used. They must vary against each other and against the last five episodes: different setting, different problem, different kind of danger, and at least some with no villain at all. Refresh the list when it runs low; never reuse a used premise.",
+  "note": "Standalone premises, written ahead of time (Sherif 2026-12-03: four or five written ahead so a slot never invents one under pressure). Each standalone episode takes the first unused premise and marks it used. Position (Sherif 2026-12-03): Basbusa is an Egyptian street cat - every premise sits in a real Egyptian place and situation, so the story could only happen in Egypt (a Mansoura alley, a Cairo market, the Alexandria corniche, the tram, the baladi bakery, a baladi wedding). Vary setting, problem, kind of danger, and keep some with no villain at all. Refresh when the list runs low; never reuse a used premise.",
   "premises": [
     {
-      "id": "bakery-flood",
-      "setting": "مخبز قديم في حارة مصرية وقت الفجر",
-      "problem": "ماسورة المية انفجرت والعجين اللي بسبوسة وعدت جدتها بيه لسه ما خلصش، والشمس على وشها تطلع",
-      "danger_kind": "ميه غرقانة وسقف بيهد (طبيعة)",
+      "id": "mansoura-bakery-flood",
+      "setting": "فرن بلدي في حارة منصورية وقت الفجر، الطابونة والروائح والحارة لسه صاحية",
+      "problem": "ماسورة المية انفجرت والعجين اللي بسبوسة وعدت صاحب الفرن بيه لسه ما خلصش، وأول دفعة عيش لازم تطلع قبل ما الشمس تطلع",
+      "danger_kind": "ميه غرقانة وسقف طيني بيهد (طبيعة)",
       "villain": false,
       "used_at": null
     },
     {
-      "id": "balloon-gift",
-      "setting": "سطوح المنصورة وقت المغرب",
+      "id": "alex-corniche-wheel",
+      "setting": "ملاهي على كورنيش الإسكندرية بالليل، البحر والهوا والأنوار",
+      "problem": "العجلة الكبيرة وقفت وبسبوسة فوق في عربة مع طفل خايف، والكهربا قطعت والهوا بيحرك العربية",
+      "danger_kind": "كهربا واقفة وارتفاع وهوا (طبيعة)",
+      "villain": false,
+      "used_at": null
+    },
+    {
+      "id": "cairo-market-clock",
+      "setting": "سوق العتبة في القاهرة، زحمة وبضايع وبياعين بينادوا",
+      "problem": "ساعة الفكهاني وقعت واتكسرت قبل ما السوق يفتح، وكل السوق شاكك إن بسبوسة اللي كسرتها",
+      "danger_kind": "اتهام ظلم لازم يتصلح قبل ما السوق يفتح (مفيش خطر جسدي)",
+      "villain": false,
+      "used_at": null
+    },
+    {
+      "id": "sayeda-zeinab-rain-kitten",
+      "setting": "شارع ضيق في السيدة زينب وقت مطر غزير، بلكونات وقواديس ودنيا بتغرق",
+      "problem": "قطة صغيرة كريمي (مش برتقالي) ضاعت في المطر وبسبوسة سمعت صوتها من بين القواديس والمية بترتفع",
+      "danger_kind": "مطر وسيل (طبيعة)",
+      "villain": false,
+      "used_at": null
+    },
+    {
+      "id": "alex-tram-delivery",
+      "setting": "ترام الإسكندرية الأزرق وقت الزحمة، الركاب واقفين والكمساري بيزعق",
+      "problem": "باب الترام قفل على شنطة فيها طلب مستعجل، وبسبوسة جوه والشنطة بره والترام بيتحرك",
+      "danger_kind": "ترام بيتحرك ووقت بيخلص (طبيعة)",
+      "villain": false,
+      "used_at": null
+    },
+    {
+      "id": "baladi-wedding-shoes",
+      "setting": "فرح بلدي في حارة شعبية، زفة وطبول ونور وعرايس",
+      "problem": "جزمة العروسة ضاعت قبل الزفة بخمس دقايق وكل الحارة بتدور وبسبوسة وسط الزحمة",
+      "danger_kind": "وقت بيخلص ومشكلة محرجة قدام الناس (مفيش خطر جسدي)",
+      "villain": false,
+      "used_at": null
+    },
+    {
+      "id": "mansoura-rooftop-balloon",
+      "setting": "سطوح المنصورة وقت المغرب، غسيل طاير وأبراج حمام وصوت أذان",
       "problem": "بسبوسة مربوطة على بالونة كبيرة وفي إيديها هدية عيد ميلاد، والريح بتسحبها بعيد عن السطح اللي فيه الحفلة",
       "danger_kind": "ريح وارتفاع (طبيعة، ووقت بيخلص)",
       "villain": false,
       "used_at": null
     },
     {
-      "id": "lost-kitten-rain",
-      "setting": "شارع ضيق وقت مطر غزير",
-      "problem": "قطة صغيرة كريمي (مش برتقالي) ضاعت في المطر وبسبوسة سمعت صوتها من بعيد والمية بترتفع في الشارع",
-      "danger_kind": "مطر وسيل (طبيعة)",
+      "id": "khan-el-khalili-lantern",
+      "setting": "خان الخليلي بالليل، فوانيس ونحاس وروايح شاي وقهوة",
+      "problem": "فانوس نحاس قديم وقع من إيد صاحبه واتكسر، وبسبوسة شافته والمحل كله بيتهمها",
+      "danger_kind": "اتهام ظلم وحاجة غالية اتكسرت (مفيش خطر جسدي)",
       "villain": false,
       "used_at": null
     },
     {
-      "id": "market-clock",
-      "setting": "سوق الفكهانية المزدحم",
-      "problem": "ساعة الفكهاني وقعت واتكسرت قبل ما يفتح، وكل السوق شاكك إن بسبوسة اللي كسرتها",
-      "danger_kind": "اتهام ظلم ومشكلة لازم تتحل قبل ما السوق يفتح (مفيش خطر جسدي)",
-      "villain": false,
-      "used_at": null
-    },
-    {
-      "id": "ferris-wheel-stuck",
-      "setting": "ملاهي على كورنيش النيل بالليل",
-      "problem": "العجلة الكبيرة وقفت وبسبوسة فوق في عربة مع طفل خايف، والكهربا قطعت",
-      "danger_kind": "كهربا واقفة وارتفاع (طبيعة)",
-      "villain": false,
-      "used_at": null
-    },
-    {
-      "id": "magpie-thief",
-      "setting": "حديقة قصر قديم",
-      "problem": "عصفور عقعق أزرق (مش برتقالي) خطف اللمعة اللي بسبوسة لسه ملقية عليها القبض، وطار بيها لفوق الشجرة",
+      "id": "garden-palace-magpie",
+      "setting": "جنينة قصر قديم في القاهرة، شجر عالي وتماثيل وممرات حجر",
+      "problem": "عصفور عقعق أزرق (مش برتقالي) خطف اللمعة اللي بسبوسة لسه ملقية عليها القبض وطار بيها لفوق الشجرة",
       "danger_kind": "حرامي طاير (شرير صغير، مش خطير)",
       "villain": true,
       "used_at": null

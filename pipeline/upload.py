@@ -63,7 +63,7 @@ def main() -> None:
             cand = f"{base} | {en}"
             if len(cand) <= 100:
                 title = cand
-        desc = "قصة كاملة في فيديو واحد من حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n"
+        desc = ("قصة كاملة في فيديو واحد من حكايات بسبوسة، قطة مصرية من شوارعنا (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nA complete Basbusa story in one Short, an Egyptian cartoon in Arabic.\n"
                      f"In this story: {en}.\n"
@@ -97,7 +97,7 @@ def main() -> None:
                      f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
     meta = json.dumps({"snippet": {
             "title": title,
-            "description": desc + music_lib.attribution(ep.get("music") or music_lib.DEFAULT_TITLE) + "\n#حكايات_بسبوسة #كرتون_مصري #Shorts #رسوم_متحركة #قصص_بسبوسة #Basbusa #EgyptianCartoon",
+            "description": desc + music_lib.attribution(ep.get("music") or music_lib.DEFAULT_TITLE) + "\n#حكايات_بسبوسة #كرتون_مصري #Shorts #رسوم_متحركة #قصص_بسبوسة #Basbusa #EgyptianCartoon #حكايات_من_مصر",
             "categoryId": "24", "tags": ["بسبوسة","بسبوس","قصص بسبوس","مسلسل بسبوس","قصص قطط","حكايات بسبوسة","قطط","حكايات","شورتس","Shorts"]},
         "status": status_block()}).encode()
     tok = access_token()

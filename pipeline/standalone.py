@@ -25,15 +25,20 @@ MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MO
 
 SYSTEM = """You write Egyptian-Arabic narration for a SELF-CONTAINED vertical YouTube
 Short about Basbusa (بسبوسة), a small female cartoon cat with a blue scarf (feminine
-Egyptian grammar; never any other name). This is a COMPLETE story in one video: it
-opens with a problem already happening, turns once, and resolves inside the same
-Short. A viewer who has never seen Basbusa must understand and enjoy it.
+Egyptian grammar; never any other name). Basbusa is an EGYPTIAN STREET CAT: her world
+is a real Egyptian place - a Mansoura alley, a Cairo market, the Alexandria corniche,
+the tram, a baladi bakery, a baladi wedding. Every story must feel like it could only
+happen in Egypt: the place is specific and recognisable, the people and the details
+are Egyptian, and the place is part of the problem, not a backdrop. This is a COMPLETE
+story in one video: it opens with a problem already happening, turns once, and
+resolves inside the same Short. A viewer who has never seen Basbusa must understand
+and enjoy it.
 
 Return STRICT JSON only:
 {"title": "...", "title_en": "...", "hook_text": "...", "hook_style": "...",
  "opening_line": "...", "beat_scene": 3, "story_type": "standalone",
  "scenes": [{"narration": "...", "narration_en": "...", "image_prompt": "..."}],
- "cliffhanger": ""}
+ "end_question": "...", "end_question_en": "...", "cliffhanger": ""}
 
 Rules:
 - 5 or 6 scenes; the whole Short is 20-32 seconds. Each narration line is ONE spoken
@@ -57,7 +62,15 @@ Rules:
 - Use the given premise: its setting, its problem and its kind of danger. Do not
   import places, objects or characters from other stories - the port, docks, chests
   and the cat gang are closed.
-- Never frame it as for children (no للأطفال, no kids framing)."""
+- Never frame it as for children (no للأطفال, no kids framing).
+- end_question: ONE short Egyptian Arabic question about THIS story that a viewer can
+  answer in three words (for example "لو كنت مكانها هتعمل إيه؟" or "إيه أصعب حاجة
+  حصلتلك في الشارع؟"). It is text only, shown after the story has ended - it is NOT a
+  hook for a next part, never mentions a part or "الجزء", never promises a continuation.
+  end_question_en: the same question in one short English sentence.
+- Title carries the Egyptian place: the searchable subject includes the real place or
+  situation (بسبوسة + المنصورة / سوق العتبة / ترام إسكندرية ...), so the title says
+  where the story lives."""
 
 
 def pick_premise():
@@ -112,6 +125,13 @@ def problems(ep):
             out.append(f"scene {i} narration over 14 words")
     if not ep.get("title_en"):
         out.append("missing title_en")
+    q = (ep.get("end_question") or "").strip()
+    if not q:
+        out.append("missing end_question")
+    elif len(q.split()) > 9 or "الجزء" in q or "انتظروا" in q:
+        out.append("end_question too long or talks about a next part")
+    if not (ep.get("end_question_en") or "").strip():
+        out.append("missing end_question_en")
     return out
 
 

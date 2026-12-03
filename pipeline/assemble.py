@@ -56,6 +56,14 @@ if LOOP_END:
 def main() -> None:
     global LOOP_END, LOOP_REUSE, FADE_V, FADE_A
     ep = json.loads((ROOT / "episode.json").read_text())
+    # Comment question card: needs a beat of screen time after the voice ends.
+    endq = (ep.get("end_question") or "").strip()
+    tail = TAIL
+    if endq:
+        tail = 2.0
+        vd = wav_duration(ROOT / "voice_clean.wav") if (ROOT / "voice_clean.wav").exists() else 0.0
+        if vd and vd + tail > 34.5:  # keep the final Short inside the 18-35s gate
+            tail = max(1.2, 34.5 - vd)
     if _FIN and _FIN == ep.get("part"):
         LOOP_END = LOOP_REUSE = False
         FADE_V, FADE_A = (0.3, 0.9) if not _C.get("tight_cut") else (0.3, 0.3)
@@ -75,11 +83,11 @@ def main() -> None:
     durs = [seg1] + [seg] * (n - 1)
     if voice_dur and n > 1:
         # Viral Short length 28-36s: spread scenes evenly over the voice.
-        target = voice_dur + TAIL
+        target = voice_dur + tail
         rest = max(3.5, (target - seg1 + (n - 1) * fade) / (n - 1))
         durs = [seg1] + [rest] * (n - 1)
     base = sum(durs) - (n - 1) * fade
-    last_extra = max(0.0, voice_dur + TAIL - base)  # outro hold (1.2s default, 0.35s with tight_cut)
+    last_extra = max(0.0, voice_dur + tail - base)  # outro hold (1.2s default, 0.35s with tight_cut)
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1
@@ -141,7 +149,15 @@ def main() -> None:
             print("timed captions failed, using per-scene sentence captions:", e)
             cap_events = None
             ep["caption_style"] = "v1_sentence"
-    subs = build_ass(ep, durs, fade, cap_events)
+    end_events = []
+    if endq:
+        try:
+            import captions as _cap
+            end_events = _cap.end_card_events(endq, (ep.get("end_question_en") or "").strip(),
+                                              voice_dur + 0.25, total)
+        except Exception as e:
+            print("end card skipped:", e)
+    subs = build_ass(ep, durs, fade, cap_events, end_events)
     _fv = f",fade=t=out:st={total - FADE_V:.2f}:d={FADE_V}" if FADE_V > 0 else ""
     fx.append(f"[{prev}]subtitles={subs}:fontsdir={FONTDIR}{_fv}[vout]")
     cmd = ["ffmpeg", "-y", "-v", "error"]
@@ -218,7 +234,7 @@ def main() -> None:
         st_path.write_text(json.dumps(st, ensure_ascii=False, indent=2))
     print("built", ROOT / "episode_final.mp4", f"({total:.1f}s)")
 
-def build_ass(ep, durs, fade, cap_events=None) -> str:
+def build_ass(ep, durs, fade, cap_events=None, end_events=None) -> str:
     lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
              "[V4+ Styles]",
              "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
@@ -231,6 +247,8 @@ def build_ass(ep, durs, fade, cap_events=None) -> str:
         lines.append(f"Dialogue: 1,{ts(0.0)},{ts(2.60)},Hook,,0,0,0,,{hook}")
     if cap_events:
         lines.extend(cap_events)
+    if end_events:
+        lines.extend(end_events)
     start = 0.0
     for i, s in enumerate([] if cap_events else ep["scenes"]):
         end = start + durs[i] - (fade if i < len(durs) - 1 else 0.0)

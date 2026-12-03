@@ -211,6 +211,21 @@ def beat_time(ep, wav, dur):
     return wt[before][1] if before < len(wt) else None
 
 
+def end_card_events(ar: str, en: str, start: float, end: float) -> list:
+    """Comment question card (Sherif 2026-12-03: ask viewers to comment). Arabic
+    question with the English underneath, in the caption block position, shown AFTER
+    the spoken ending has finished. Text only - the spoken ending is untouched and the
+    question never points at a next part."""
+    lay = layout(ar, en)
+    st, et = ts(max(0.0, start)), ts(end)
+    ev = []
+    for line, y in lay["ar"]:
+        ev.append(f"Dialogue: 2,{st},{et},CapLineAr,,0,0,0,,{{\\an2\\pos(540,{y})}}{RLM}{line}{RLM}")
+    for line, y in lay["en"]:
+        ev.append(f"Dialogue: 2,{st},{et},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
+    return ev
+
+
 def sentence_events(ep, wav, dur):
     """One caption per spoken sentence, shown from its first word to the next sentence's
     start. Sentence starts come from the real pauses in the voice (accurate to ~0.1s),
