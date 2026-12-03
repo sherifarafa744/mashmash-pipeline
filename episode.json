@@ -37,13 +37,13 @@
     "conflict_type": "bargain",
     "ending_structure": "choice forced",
     "companion": {
-      "name": "نوجا",
-      "role": "friend",
-      "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
+      "name": "الريس سلطان",
+      "role": "rival",
+      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
     },
     "used": {
       "settings": [
-        "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
+        "رصيف الميناء القديم في إسكندرية بالليل"
       ],
       "conflicts": [
         "mystery",
@@ -51,17 +51,44 @@
         "bargain"
       ],
       "endings": [
+        "danger_revealed",
         "choice forced"
       ],
       "types": [
-        "mystery",
-        "action-chase"
+        "action-chase",
+        "rival-conflict"
       ],
       "hook_styles": [
-        "action",
-        "danger_warning"
+        "shocking_question",
+        "action"
       ]
-    }
+    },
+    "recent_openings": [
+      "ليه حارس المعبد بيهجم على بسبوسة",
+      "ليه حارس المعبد الصخري بيهجم على بسبوسة وبندق؟! 🗿😱",
+      "دخان أزرق مرعب بيطلع فجأة من المصباح القديم اللي بسبوسة لقته في العلية",
+      "مصباح بسبوسة السحري.. مين هيطلع منه؟! 🧞",
+      "الشرار بيطلع من عين زيكو السحرية",
+      "بسبوسة ضد القط زيكو.. سر المصباح المرعب! 🧞😱",
+      "أنقذوني",
+      "بسبوسة والدوامة السحرية.. مين هينقذ الحارة؟! 🌀😱",
+      "العقرب الذهبي يهاجم بسبوسة بقوة في النفق",
+      "العقرب الذهبي يهاجم بسبوسة والصندوق يتفتح! 🦂🗝️",
+      "ليه بسبوسة بتجري من الظل المرعب ده",
+      "مين فتح صندوق بسبوسة المسحور؟! 📦",
+      "ليه زيكو بيصرخ قدام المصباح دلوقتي",
+      "بسبوسة والسر الأخير في المصباح.. الخاتمة 🧞✨",
+      "ليه الريس سلطان بيجري ورا بسبوسة",
+      "بسبوسة وعصابة قطط الميناء.. سر الصندوق المغلق! ⚓🐟",
+      "الريس سلطان قفل طريق الميناء بسرعة",
+      "بسبوسة والريس سلطان.. مين هيقدر يهرب؟! ⚓🙀",
+      "الريس سلطان قطع طريق بسبوسة فجأة",
+      "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼",
+      "الكاروسيل المسحور بيتحرك بسرعة مرعبة",
+      "بسبوسة ومدينة الألعاب المرعبة.. مين يهرب؟! 🎡😱",
+      "وشاح بسبوسة اتسحب جوه الكاروسيل",
+      "بسبوسة تحارب تروس الكاروسيل لإنقاذ الوشاح! 🎠⚡"
+    ]
   },
   "format_issues": [
     "title shape (dots/question/exclamation pattern) repeats 2+ of the last 4 titles; use a different title shape"
