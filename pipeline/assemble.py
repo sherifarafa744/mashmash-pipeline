@@ -16,6 +16,9 @@ HOOK_STYLE = ("Noto Naskh Arabic,130,&H0000D7FF,&H000000FF,&H00141414,&H96000000
 # Karaoke caption line (3 words at a time, active word yellow): big, bold, thick outline.
 CAP_STYLE = ("Cap,Noto Naskh Arabic,92,&H00FFFFFF,&H000000FF,&H00141414,&H96000000,"
              "1,0,0,0,100,100,0,0,1,7,2,2,60,60,330,1")
+# English caption line under the Arabic one: smaller, slightly dimmer, clear of the Arabic line above.
+CAP_EN_STYLE = ("CapEN,Noto Sans,58,&H00E0E0E0,&H000000FF,&H00141414,&H96000000,"
+                "0,0,0,0,100,100,0,0,1,4,1,2,60,60,212,1")
 
 def ts(sec: float) -> str:
     m, s = divmod(sec, 60)
@@ -213,7 +216,7 @@ def build_ass(ep, durs, fade, cap_events=None) -> str:
     lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
              "[V4+ Styles]",
              "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-             f"Style: Default,{STYLE}", f"Style: Hook,{HOOK_STYLE}", f"Style: {CAP_STYLE}", "",
+             f"Style: Default,{STYLE}", f"Style: Hook,{HOOK_STYLE}", f"Style: {CAP_STYLE}", f"Style: {CAP_EN_STYLE}", "",
              "[Events]",
              "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     hook = ep.get("hook_text")
@@ -226,6 +229,9 @@ def build_ass(ep, durs, fade, cap_events=None) -> str:
     for i, s in enumerate([] if cap_events else ep["scenes"]):
         end = start + durs[i] - (fade if i < len(durs) - 1 else 0.0)
         lines.append(f"Dialogue: 0,{ts(start + 0.25)},{ts(end - 0.25)},Default,,0,0,0,,{s['narration']}")
+        en = (s.get("narration_en") or "").strip()
+        if en:
+            lines.append(f"Dialogue: 1,{ts(start + 0.25)},{ts(end - 0.25)},CapEN,,0,0,0,,{en}")
         start = end  # next scene starts where this one's crossfade ends
     p = ROOT / "episode.ass"
     p.write_text("\n".join(lines))

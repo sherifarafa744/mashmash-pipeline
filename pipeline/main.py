@@ -1,7 +1,11 @@
 import subprocess, sys, pathlib, os
 HERE = pathlib.Path(__file__).parent
 for step in ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assemble.py", "loop_check.py", "gen_thumbnail.py", "upload.py"]:
-    if step == "upload.py" and os.environ.get("GATE") == "1":
-        subprocess.run([sys.executable, str(HERE / "gate.py")], check=True)
+    if step == "upload.py":
+        # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped
+        # slot - park at the manual gate and let the user decide via go-/nogo- tag.
+        sim = subprocess.run([sys.executable, str(HERE / "similarity.py")], check=False)
+        if sim.returncode != 0 or os.environ.get("GATE") == "1":
+            subprocess.run([sys.executable, str(HERE / "gate.py")], check=True)
     print("==", step, flush=True)
     subprocess.run([sys.executable, str(HERE / step)], check=True)

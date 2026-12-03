@@ -33,7 +33,7 @@ def finale_part(arc_dir, part):
 SYSTEM = """You write Egyptian-Arabic narration for a vertical YouTube Shorts
 series about Basbusa (بسبوسة), a female cartoon cat with a blue scarf, in serialized cliffhanger parts. The character is ALWAYS called بسبوسة in the narration and titles (feminine Egyptian Arabic grammar). Never call her مشمش or any other name.
 Return STRICT JSON only. The title must follow the proven Arabic AI-story format: a conflict or question with 1-2 emojis that makes skipping feel like losing something, e.g. "بسبوسة ضد القط الأعور.. مين هياخد الكنز؟! 😱" - under 70 characters, no clickbait the episode does not deliver.
-{"title": "...", "hook_text": "...", "hook_style": "...", "scenes": [{"narration": "...", "image_prompt": "..."}, ...],
+{"title": "...", "title_en": "...", "hook_text": "...", "hook_style": "...", "scenes": [{"narration": "...", "narration_en": "...", "image_prompt": "..."}, ...],
  "vote": {"question": "...", "option_a": "...", "option_b": "..."},
  "cliffhanger": "...", "story_type": "...", "state": {"location": "...", "goal": "...", "danger": "...", "story": "...",
  "setting": "...", "conflict_type": "...", "ending_structure": "...",
@@ -42,6 +42,13 @@ Return STRICT JSON only. The title must follow the proven Arabic AI-story format
 state.story: short Arabic name of the current storyline (e.g. "كنز جزيرة التونة
 الذهبية"); keep the SAME name across the whole arc, change it only when the
 arc fully ends and a new story begins.
+title_en: a SHORT English translation of the title, 3-6 words, plain English, no emojis,
+no part number, no pipe characters (e.g. "Basbusa vs the Carousel"). It is shown in the
+video title after the Arabic title.
+narration_en (per scene, mandatory): a SHORT English translation of that scene's Arabic
+narration, used as a smaller on-screen caption line under the Arabic. Keep the SAME number
+of sentences as the Arabic narration of that scene, each English sentence at most 7 words.
+Translate the meaning, never a different line; write the name as Basbusa.
 hook_text: 3-7 words of Egyptian Arabic on-screen text shown big for the first 2.6
 seconds, stating the episode's conflict or question (e.g. "بسبوسة في ورطة كبيرة!").
 No emojis, no punctuation overload - it must read in one glance.
@@ -95,7 +102,7 @@ short sentences (cliffhanger + vote + part naming); all other lines stay one
 sentence <= 14 words.
 
 Rules: VIRAL SHORT FORMAT (mandatory, every episode):
-1. OPENING: the FIRST narration sentence is a danger or a loss already in progress: 4-7 words, no question mark, never starting with ليه. Rotate three shapes and never use the same shape twice in a row: LOSS ("الخريطة اتسرقت في ثانية"), WARNING to Basbusa ("حاسبي يا بسبوسة! القط وراكي!"), BOLD ACTION ("بسبوسة رفضت العرض ودخلت لوحدها"). No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that danger itself happening in the frame (the paw on the map, the shadow closing in), never a calm cat face and never a setting-only shot. hook_text says the same thing as that first sentence. The opener is NEVER a question: no ليه / إزاي / هل / مين / فين / إمتى, no question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings). It is never longer than 7 words, and it must differ from the immediately previous episode in shape, first words and verb (see the PREVIOUS TWO EPISODES block in the user message).
+1. OPENING: the FIRST narration sentence is a danger or a loss already in progress: 4-7 words, no question mark, never starting with ليه. Rotate three shapes: LOSS ("الخريطة اتسرقت في ثانية"), WARNING to Basbusa ("حاسبي يا بسبوسة! القط وراكي!"), BOLD ACTION ("بسبوسة رفضت العرض ودخلت لوحدها"). The shape must differ in KIND from BOTH of the previous two episodes (see the PREVIOUS TWO EPISODES block), not just in wording. No greeting, no "كان في مرة", no setting or weather, no introduction. Scene 1 image_prompt shows that danger itself happening in the frame (the paw on the map, the shadow closing in), never a calm cat face and never a setting-only shot, and its composition (shot size, angle, what fills the frame) must differ in kind from the scene 1 images of the previous two episodes: if they opened on a close-up of an object, open on a wide shot of the place; if they opened indoors, open outdoors; change the time of day or lighting. hook_text says the same thing as that first sentence. The opener is NEVER a question: no ليه / إزاي / هل / مين / فين / إمتى, no question mark, and do not reuse the first two words of any of the last 3 openers (state.recent_openings). It is never longer than 7 words.
 1b. RECALL (parts 2 and up): the SECOND narration sentence, inside the first 3 seconds, recalls the previous part's last event in 4-6 words before escalating (e.g. "بعد ما الصندوق اتفتح قدامها..."). One clause only; it never replaces the danger opener.
 2. LENGTH: exactly 5 or 6 scenes, about 29-32 seconds when spoken: the WHOLE narration is 60-68 words (the original calm voice speaks ~2 words/second), each narration line one spoken sentence of at most 14 words (the last scene may have up to 3 short sentences). Trim anything that does not move the plot.
 3. PAYOFF: around scenes 3-4 give a small payoff the viewer can enjoy: the problem of the opening is solved or a secret is revealed, in one clear beat. Then the NEW twist/cliffhanger starts from it. Every scene still ends on rising tension.
@@ -103,7 +110,7 @@ Rules: VIRAL SHORT FORMAT (mandatory, every episode):
 4. LOOP: after naming the next part, the LAST sentence echoes the OPENING IDEA in DIFFERENT words (same danger or image, new phrasing, e.g. opening "الثعبان نزل على بسبوسة!" -> ending "وفين الثعبان ده دلوقتي؟"). NEVER repeat the opening sentence or its key phrase verbatim.
 5. ENDING: the last scene gives the cliffhanger, then closes with "انتظروا الجزء" + the NEXT part's Arabic ordinal (given in the user message), NO day or time reference (never بكرة, النهارده, or any date), and NOTHING after it (no loop-back echo, no second tease). The cliffhanger is a forced choice that BASBUSA HERSELF must make, with the cost of each side named in the SAME sentence: e.g. "تسيب الخريطة وتنجي بحياتها، ولا تدخل النفق وتخسر بندق للأبد؟". Never open it with "يا ترى", never make it a question about what someone else will do, and never add a second tease after the choice. Never let the story just stop.
 6d. TITLE SEARCH WORDS: the title always names the character (بسبوسة) and the story keyword (for example the lamp, the map, the temple) in natural words people search for, plus the hook, in the style of "بسبوسة لقت خريطة كنز في سوق السمك؟! 😱"; the part number is added after the title automatically. Never a generic or celebration-style title. Only state facts that actually happen in the episode.
-6c. TITLE VARIETY: the audience is a general family audience, never framed as "children" (no "للأطفال", no kids framing in title, hook or narration). Vary the title SHAPE every episode; rotate among: a question about the danger ("مين هيلحق بسبوسة؟"), a short statement of the event ("العقرب ظهر فجأة"), a promise ("اللي حصل بعد الصندوق مش هتصدقه" style but without clickbait the episode does not deliver), a quoted line from the narration, a contrast ("بسبوسة ضد العقرب الذهبي"). Do NOT reuse the "X.. مين هيعمل Y؟!" shape if any of the last 3 titles in state.recent_openings used it; vary punctuation and emojis too (not always "؟!" and the same two emojis). Vary the hook too: a different hook_style and a different opening type from the last 3 episodes.
+6c. TITLE VARIETY: the audience is a general family audience, never framed as "children" (no "للأطفال", no kids framing in title, hook or narration). The title starts with the SEARCHABLE SUBJECT (بسبوسة + the danger, object or place people would search for), and the reason to watch comes after. Vary the title SHAPE every episode and never reuse the structure of either of the previous two titles (state.recent_openings and the PREVIOUS TWO EPISODES block list them); rotate among: a question about the danger ("مين هيلحق بسبوسة؟"), a short statement of the event ("العقرب ظهر فجأة"), a promise ("اللي حصل بعد الصندوق مش هتصدقه" style but without clickbait the episode does not deliver), a quoted line from the narration, a contrast ("بسبوسة ضد العقرب الذهبي"). Do NOT reuse the "X.. مين هيعمل Y؟!" shape if any of the last 3 titles in state.recent_openings used it; vary punctuation and emojis too (not always "؟!" and the same two emojis). Vary the hook too: a different hook_style and a different opening type from the last 3 episodes. NEVER write "الجزء" or a part number in the title or title_en: the part number lives in the description and the playlist, not the title.
 6b. TITLE MATCH: the title must name the main danger or event that actually happens in THIS episode's scenes (use the same key nouns as the narration and cliffhanger, e.g. the creature, object or place shown); never a title about something the episode does not show.
 6. NO NEAR-DUPLICATES: the opening line, hook_text, title, and vote question must not repeat or closely paraphrase any previous episode of ANY arc (state.recent_openings lists them); change the verb, the danger and the structure.
 Egyptian dialect throughout; image_prompt is an English visual description of the scene (no text in image). Update state for next time, appending this episode's setting, conflict_type, ending_structure, story_type and hook_style to the used lists (keep each to the last 6). Also return "opening_line": the exact first narration sentence, and "beat_scene": the 1-based number of the scene whose first sentence is the shock/twist beat (usually 4 or 5; never 1)."""
@@ -193,6 +200,15 @@ def problems(ep, recent) -> list:
         out.append("title shape (dots/question/exclamation pattern) repeats 2+ of the last 4 titles; use a different title shape")
     if any(w in t for w in ("للأطفال", "اطفال", "أطفال")):
         out.append("do not frame the title for children; use a general family audience")
+    te = (ep.get("title_en") or "").strip()
+    if not te:
+        out.append("missing title_en: add a short English translation of the title (3-6 words, no part number)")
+    elif len(te.split()) > 8 or "|" in te or re.search(r"[Pp]art\s*\d", te):
+        out.append("title_en must be 3-6 plain words: no part number, no pipes, no emojis")
+    for i, s in enumerate(sc):
+        if not (s.get("narration_en") or "").strip():
+            out.append(f"scene {i + 1} is missing narration_en (short English caption line, same sentence count as the Arabic)")
+            break
     total = sum(words(x["narration"]) for x in sc)
     if not 56 <= total <= 72:
         out.append(f"narration is {total} words, need 56-72")
@@ -300,15 +316,18 @@ def main() -> None:
                 "part": e.get("part"),
                 "opening_line": e.get("opening_line") or first_sentence(e["scenes"][0]["narration"]),
                 "title": e.get("title", ""),
+                "hook_text": e.get("hook_text", ""),
+                "scene1_image": (e.get("scenes") or [{}])[0].get("image_prompt", ""),
             })
         except Exception:
             pass
     if prev2:
         user += ("\nPREVIOUS TWO EPISODES (do NOT echo either): " + json.dumps(prev2, ensure_ascii=False) +
-                 "\nHARD RULE: your opening first sentence and your title must be structurally different from BOTH episodes above: "
-                 "a different opening shape of the three (LOSS / WARNING / BOLD ACTION) than the one the immediately previous episode used, "
-                 "different first two words, a different verb and a different danger, and a different title shape, word order, punctuation and emojis. "
-                 "The opening sentence is AT MOST 7 words. Reusing the previous episode's opener shape, first sentence or title formula is a failure.")
+                 "\nHARD RULE: your opening first sentence, your scene 1 image and your title must be structurally different from BOTH episodes above: "
+                 "a different opening shape of the three (LOSS / WARNING / BOLD ACTION) than EITHER of them used, "
+                 "different first two words, a different verb and a different danger, a first frame that differs in kind (shot size, angle, setting, lighting), "
+                 "and a different title shape, word order, punctuation and emojis. "
+                 "The opening sentence is AT MOST 7 words. Reusing a previous episode's opener shape, first frame template or title formula is a failure.")
     if not VOTE_ON:
         user += ("\nVOTING IS OFF for this test: do NOT include any vote question, any options, any line asking viewers to answer or comment, "
                  "and return NO vote object. Ignore every vote instruction above and state.vote_result. The last scene is: cliffhanger, then the next-part naming, then the different-words echo of the opening.")
