@@ -40,7 +40,7 @@ that turns out to be something else. It is a surprise, not a plot: no villain ne
 no explanation in words.
 
 Return STRICT JSON only:
-{"title": "...", "title_en": "...", "surprise": "...",
+{"title": "...", "title_en": "...", "surprise": "...", "surprise_en": "...",
  "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "..."}, ...],
  "end_question": "...", "end_question_en": "...", "story_type": "silent_twist"}
 
@@ -48,7 +48,11 @@ Rules:
 - 5 or 6 scenes, whole Short 15-22 seconds. Scene 1 IS the surprise: its image_prompt
   puts the impossible thing large, central and unmistakable in the frame, with Basbusa
   in the same shot, from the very first frame. No build-up, no calm establishing shot.
-- surprise: one short sentence naming exactly what is impossible in the first frame.
+- surprise: one short sentence in Arabic naming exactly what is impossible in the first
+  frame. surprise_en: the same thing in English, concrete and visual, written so an
+  image model can draw it ("a whole bakery oven turned into a red fire truck, as tall as
+  the house, parked inside the narrow alley"). The English line is attached to the
+  scene 1 image prompt, so it must describe the picture, not the idea.
 - captions: one short Arabic caption per scene, at most 6 words, Egyptian dialect, the
   beat itself ("الفرن بقى عربية إطفاء", "العيش طلع أكبر من الباب") - not narration, no
   dialogue, no question. caption_en: the same beat in 2-4 English words.
@@ -101,6 +105,8 @@ def problems(ep):
         out.append(f"{len(scenes)} scenes (need 5 or 6)")
     if not (ep.get("surprise") or "").strip():
         out.append("missing surprise")
+    if not (ep.get("surprise_en") or "").strip():
+        out.append("missing surprise_en (the English description the image is drawn from)")
     if "الجزء" in (title or ""):
         out.append("title contains الجزء")
     if "انتظروا" in json.dumps(ep, ensure_ascii=False):
@@ -193,6 +199,13 @@ def main() -> None:
     if ep is None:
         raise SystemExit(f"standalone script failed the rules after 3 attempts: {errs}")
 
+    # The image model draws from English, so the surprise is attached to scene 1 verbatim.
+    se = (ep.get("surprise_en") or "").strip()
+    if se and ep.get("scenes"):
+        ep["scenes"][0]["image_prompt"] = (
+            (ep["scenes"][0].get("image_prompt") or "").strip()
+            + " THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this "
+              "first shot: " + se)
     ep["standalone"] = True
     ep["silent"] = True
     ep["part"] = 0
