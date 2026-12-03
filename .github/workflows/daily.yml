@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       arc:
-        description: 'Which story arc to run (1 or 2)'
-        default: '1'
+        description: 'Which story arc to run (3 or 4; leave empty to pick by slot like the cron does)'
+        default: ''
       upload_mode:
         description: 'hold (default) = upload PRIVATE with no schedule right after the build, a job in the run flips it public at the slot (same as part 6); direct = wait for the slot then upload public; scheduled = YouTube publishAt'
         default: ''
