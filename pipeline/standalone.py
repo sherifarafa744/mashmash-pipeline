@@ -23,54 +23,50 @@ API_KEY = os.environ.get("GEMINI_API_KEY", "")
 MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MODEL") else [
     "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]
 
-SYSTEM = """You write Egyptian-Arabic narration for a SELF-CONTAINED vertical YouTube
-Short about Basbusa (بسبوسة), a small female cartoon cat with a blue scarf (feminine
-Egyptian grammar; never any other name). Basbusa is an EGYPTIAN STREET CAT: her world
-is a real Egyptian place - a Mansoura alley, a Cairo market, the Alexandria corniche,
-the tram, a baladi bakery, a baladi wedding. Every story must feel like it could only
-happen in Egypt: the place is specific and recognisable, the people and the details
-are Egyptian, and the place is part of the problem, not a backdrop. This is a COMPLETE
-story in one video: it opens with a problem already happening, turns once, and
-resolves inside the same Short. A viewer who has never seen Basbusa must understand
-and enjoy it.
+SYSTEM = """You write a SELF-CONTAINED vertical YouTube Short about Basbusa
+(بسبوسة), a small female cartoon cat with a blue scarf. There is NO voiceover and NO
+spoken narration: the picture, the music, the sound effects and a few short bilingual
+captions carry it (Sherif 2026-12-04: 15-22 seconds, one visual surprise, no speech).
+
+Basbusa is an EGYPTIAN STREET CAT: the story happens in a real Egyptian place - a
+Mansoura alley, a Cairo market, the Alexandria corniche, the tram, a baladi bakery, a
+baladi wedding - and the place is part of the surprise, not a backdrop.
+
+The whole episode is built around ONE VISUAL SURPRISE: something impossible or
+spectacular that the eye catches in the FIRST SECOND and the brain explains a beat
+later. A transformation, an object at the wrong scale (a fish the size of a car, a
+loaf of bread as big as a door), a rescue vehicle where no vehicle fits, something
+that turns out to be something else. It is a surprise, not a plot: no villain needed,
+no explanation in words.
 
 Return STRICT JSON only:
-{"title": "...", "title_en": "...", "hook_text": "...", "hook_style": "...",
- "opening_line": "...", "beat_scene": 3, "story_type": "standalone",
- "scenes": [{"narration": "...", "narration_en": "...", "image_prompt": "..."}],
- "end_question": "...", "end_question_en": "...", "cliffhanger": ""}
+{"title": "...", "title_en": "...", "surprise": "...",
+ "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "..."}, ...],
+ "end_question": "...", "end_question_en": "...", "story_type": "silent_twist"}
 
 Rules:
-- 5 or 6 scenes; the whole Short is 20-32 seconds. Each narration line is ONE spoken
-  sentence, Egyptian dialect, at most 14 words.
-- Scene 1 opens mid-problem: a danger or a loss already in progress, 4-7 words, no
-  question mark, never starting with ليه, never a greeting or a calm introduction.
-  The scene 1 image shows that danger happening in the frame.
-- ONE goal, ONE obstacle, ONE twist at the beat scene (3 or 4). The story RESOLVES:
-  Basbusa wins, fails or pays a price, and the last line closes the story with a
-  feeling (relief, warmth, a small lesson) - then it stops. No cliffhanger, no
-  "انتظروا", no next part, no promise of continuation, no teaser after the last
-  sentence. cliffhanger is always "".
-- NO part number anywhere: never write الجزء or any part number in the title, hook,
-  narration or title_en.
-- Title: the searchable subject first (بسبوسة + the problem or the place), then the
-  reason to watch; under 70 characters; 1-2 emojis. title_en: a short English version.
-- hook_text: 3-6 Egyptian Arabic words for the first 2.6 seconds, no emojis.
+- 5 or 6 scenes, whole Short 15-22 seconds. Scene 1 IS the surprise: its image_prompt
+  puts the impossible thing large, central and unmistakable in the frame, with Basbusa
+  in the same shot, from the very first frame. No build-up, no calm establishing shot.
+- surprise: one short sentence naming exactly what is impossible in the first frame.
+- captions: one short Arabic caption per scene, at most 6 words, Egyptian dialect, the
+  beat itself ("الفرن بقى عربية إطفاء", "العيش طلع أكبر من الباب") - not narration, no
+  dialogue, no question. caption_en: the same beat in 2-4 English words.
+- The story still resolves: scenes 2-5 show the consequence and the fix, and the last
+  caption closes it with a feeling. No cliffhanger, no "انتظروا", no next part, no
+  الجزء, no part number anywhere in the title or captions.
+- Title: the surprise first (بسبوسة + the impossible thing), under 70 characters, 1-2
+  emojis, and it names the Egyptian place where it happens. title_en: a short English
+  version.
 - image_prompt: English visual description, no text in the image. Exactly ONE orange
   cat (Basbusa) in every scene, always wearing her blue scarf; every other cat is
   cream, grey or black and never wears the scarf. Never two orange cats in one scene.
-- Use the given premise: its setting, its problem and its kind of danger. Do not
-  import places, objects or characters from other stories - the port, docks, chests
-  and the cat gang are closed.
+- end_question: ONE short Egyptian Arabic question about this story that a viewer can
+  answer in three words, shown as text after the episode. Not a hook for a next part.
+  end_question_en: the same in one short English sentence.
 - Never frame it as for children (no للأطفال, no kids framing).
-- end_question: ONE short Egyptian Arabic question about THIS story that a viewer can
-  answer in three words (for example "لو كنت مكانها هتعمل إيه؟" or "إيه أصعب حاجة
-  حصلتلك في الشارع؟"). It is text only, shown after the story has ended - it is NOT a
-  hook for a next part, never mentions a part or "الجزء", never promises a continuation.
-  end_question_en: the same question in one short English sentence.
-- Title carries the Egyptian place: the searchable subject includes the real place or
-  situation (بسبوسة + المنصورة / سوق العتبة / ترام إسكندرية ...), so the title says
-  where the story lives."""
+- Do not import places or objects from other stories - the port, docks, chests and the
+  cat gang are closed."""
 
 
 def pick_premise():
@@ -100,31 +96,31 @@ def recent_episodes(n=5):
 def problems(ep):
     out = []
     title = ep.get("title") or ""
-    hook = ep.get("hook_text") or ""
-    opening = ep.get("opening_line") or (ep.get("scenes") or [{}])[0].get("narration", "")
     scenes = ep.get("scenes") or []
     if not (5 <= len(scenes) <= 6):
         out.append(f"{len(scenes)} scenes (need 5 or 6)")
-    for key, val in (("title", title), ("opening", opening), ("hook", hook)):
-        if "الجزء" in (val or ""):
-            out.append(f"{key} contains الجزء")
+    if not (ep.get("surprise") or "").strip():
+        out.append("missing surprise")
+    if "الجزء" in (title or ""):
+        out.append("title contains الجزء")
     if "انتظروا" in json.dumps(ep, ensure_ascii=False):
         out.append("contains انتظروا (continuation hook)")
-    if len(hook.split()) > 7 or not hook:
-        out.append(f"hook has {len(hook.split())} words (need 1-7)")
-    if opening.strip().endswith("؟") or opening.strip().startswith("ليه"):
-        out.append("opener is a question or starts with ليه")
     if ep.get("cliffhanger"):
         out.append("cliffhanger is not empty")
-    for i, sc in enumerate(scenes, 1):
-        if not sc.get("narration") or not sc.get("image_prompt"):
-            out.append(f"scene {i} missing narration or image_prompt")
-        if not (sc.get("narration_en") or "").strip():
-            out.append(f"scene {i} missing narration_en")
-        if len((sc.get("narration") or "").split()) > 14:
-            out.append(f"scene {i} narration over 14 words")
-    if not ep.get("title_en"):
+    if not (ep.get("title_en") or "").strip():
         out.append("missing title_en")
+    for i, sc in enumerate(scenes, 1):
+        cap = (sc.get("caption") or "").strip()
+        if not cap:
+            out.append(f"scene {i} missing caption")
+        elif len(cap.split()) > 6:
+            out.append(f"scene {i} caption over 6 words")
+        if not (sc.get("caption_en") or "").strip():
+            out.append(f"scene {i} missing caption_en")
+        if not sc.get("image_prompt"):
+            out.append(f"scene {i} missing image_prompt")
+        if sc.get("narration"):
+            out.append(f"scene {i} has narration (silent format has no voice)")
     q = (ep.get("end_question") or "").strip()
     if not q:
         out.append("missing end_question")
@@ -132,6 +128,9 @@ def problems(ep):
         out.append("end_question too long or talks about a next part")
     if not (ep.get("end_question_en") or "").strip():
         out.append("missing end_question_en")
+    # Whether the surprise is actually in the first frame is judged on the image itself
+    # by charcheck.py (the prompt is English, the surprise Arabic - text matching is
+    # useless here).
     return out
 
 
@@ -168,12 +167,14 @@ def extract_json(txt: str):
 
 def main() -> None:
     premise, data, path = pick_premise()
-    user = ("Write one standalone Basbusa Short now, from this premise only.\n"
+    user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"
-            "RECENT EPISODES (do not reuse their setting, opener shape, title shape, "
-            "art direction or kind of danger): " + json.dumps(recent_episodes(), ensure_ascii=False) + "\n"
-            "Remember: a complete story that resolves inside this Short, no part number, "
-            "no cliffhanger, no continuation hook, exactly one orange cat.")
+            "RECENT EPISODES (do not reuse their setting, title shape, first-frame idea or "
+            "kind of surprise): " + json.dumps(recent_episodes(), ensure_ascii=False) + "\n"
+            "Remember: no voiceover, no spoken narration, 15-22 seconds, ONE visual surprise "
+            "that is unmistakable in the first frame, short beat captions in Arabic with the "
+            "English under them, the Egyptian place, exactly one orange cat, no part number, "
+            "no cliffhanger, no continuation hook.")
     ep, errs = None, None
     for attempt in range(3):
         txt = one_pass(user if attempt == 0 else
@@ -193,11 +194,12 @@ def main() -> None:
         raise SystemExit(f"standalone script failed the rules after 3 attempts: {errs}")
 
     ep["standalone"] = True
+    ep["silent"] = True
     ep["part"] = 0
     ep["cliffhanger"] = ""
     ep["premise_id"] = premise["id"]
-    ep.setdefault("story_type", "standalone")
-    ep.setdefault("opening_line", (ep["scenes"][0]["narration"]).strip())
+    ep.setdefault("story_type", "silent_twist")
+    ep["opening_line"] = (ep["scenes"][0].get("caption") or "").strip()
     (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Premise spent: never hand it to a second episode.

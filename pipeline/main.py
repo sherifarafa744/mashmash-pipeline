@@ -4,7 +4,8 @@ STEPS = ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assemble.
          "loop_check.py", "gen_thumbnail.py", "upload.py"]
 if os.environ.get("STANDALONE") == "1":
     # Self-contained episode (Sherif 2026-12-03): no arc, no vote, no part number.
-    STEPS = ["standalone.py" if s == "gen_script.py" else s for s in STEPS if s != "vote.py"]
+    STEPS = [("standalone.py" if s == "gen_script.py" else
+              "gen_silence.py" if s == "gen_voice.py" else s) for s in STEPS if s != "vote.py"]
 for step in STEPS:
     if step == "upload.py":
         # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped

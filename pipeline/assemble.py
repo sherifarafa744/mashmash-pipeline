@@ -129,6 +129,13 @@ def main() -> None:
         cap_mode = json.loads((ROOT / "config.json").read_text()).get("captions", "sentence")
     except Exception:
         cap_mode = "sentence"
+    if ep.get("silent"):
+        # Silent episode: captions are the story beats, one per scene (no voice to time to).
+        import captions as _cap_s
+        cap_events = _cap_s.scene_caption_events(
+            ep, durs, fade, until=(voice_dur + 0.2) if endq else None)
+        cap_mode = "scene_silent"
+        ep["caption_style"] = "v4_scene_silent"
     if voice_dur and cap_mode in ("karaoke", "sentence_timed"):
         try:
             sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -175,6 +182,8 @@ def main() -> None:
             try:
                 import captions, sfx
                 beat = captions.beat_time(ep, voice, voice_dur)
+                if ep.get("silent") and beat is None:
+                    beat = 0.35  # impact on the surprise in the first second
                 if beat is not None:
                     sfx.make(ROOT / "sfx_hit.wav")
                     cmd += ["-i", str(ROOT / "sfx_hit.wav")]
@@ -201,6 +210,8 @@ def main() -> None:
             # old constant 0.05 mix; music comes back up in the pauses.
             old_mix = _C.get("music_mix") == "old"  # fallback: the previously tested quieter mix
             MIX_VOL, MIX_THR, MIX_RATIO = (0.062, 0.02, 10) if old_mix else (0.22, 0.03, 3)
+            if ep.get("silent"):
+                MIX_VOL = 0.5  # no voice to sit under: the music carries the episode
             gap = ""
             if MUSIC_GAP and beat is not None and beat > 1.5:
                 gap = f",volume=0:enable='between(t,{beat-0.7:.2f},{beat-0.1:.2f})'"  # silence beat before the tension moment
@@ -252,13 +263,17 @@ def build_ass(ep, durs, fade, cap_events=None, end_events=None) -> str:
     start = 0.0
     for i, s in enumerate([] if cap_events else ep["scenes"]):
         end = start + durs[i] - (fade if i < len(durs) - 1 else 0.0)
-        text = s['narration']
-        en = (s.get("narration_en") or "").strip()
-        if en:
-            # Both lines in ONE event so the English can never collide with the
-            # Arabic (see captions.py).
-            text += f"\\N{{\\fs44\\1c&H00E0E0E0&}}{en}"
-        lines.append(f"Dialogue: 0,{ts(start + 0.25)},{ts(end - 0.25)},Default,,0,0,0,,{text}")
+        ar = (s.get("narration") or s.get("caption") or "").strip()
+        en = (s.get("narration_en") or s.get("caption_en") or "").strip()
+        try:
+            import captions as _c
+            lay = _c.layout(ar, en)
+        except Exception:
+            lay = {"ar": [(ar, 240)], "en": [(en, 150)] if en else []}
+        for line, y in lay["ar"]:
+            lines.append(f"Dialogue: 0,{ts(start + 0.25)},{ts(end - 0.25)},CapLineAr,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
+        for line, y in lay["en"]:
+            lines.append(f"Dialogue: 1,{ts(start + 0.25)},{ts(end - 0.25)},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
         start = end  # next scene starts where this one's crossfade ends
     p = ROOT / "episode.ass"
     p.write_text("\n".join(lines))

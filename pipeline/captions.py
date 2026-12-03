@@ -211,6 +211,28 @@ def beat_time(ep, wav, dur):
     return wt[before][1] if before < len(wt) else None
 
 
+def scene_caption_events(ep, durs, fade: float, until: float = None) -> list:
+    """Silent episodes: one caption per scene, held for that scene's window (Sherif
+    2026-12-04: the captions carry the story beats, they do not narrate). Same
+    bilingual layout as the spoken episodes."""
+    ev = []
+    start = 0.0
+    for i, sc in enumerate(ep.get("scenes") or []):
+        end = start + durs[i] - (fade if i < len(durs) - 1 else 0.0)
+        ar = (sc.get("caption") or sc.get("narration") or "").strip()
+        en = (sc.get("caption_en") or sc.get("narration_en") or "").strip()
+        if until is not None:  # the comment card takes over the block at `until`
+            end = min(end, until)
+        lay = layout(ar, en)
+        st, et = ts(start + 0.12), ts(max(start + 0.5, end - 0.08))
+        for line, y in lay["ar"]:
+            ev.append(f"Dialogue: 0,{st},{et},CapLineAr,,0,0,0,,{{\\an2\\pos(540,{y})}}{RLM}{line}{RLM}")
+        for line, y in lay["en"]:
+            ev.append(f"Dialogue: 1,{st},{et},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
+        start = end
+    return ev
+
+
 def end_card_events(ar: str, en: str, start: float, end: float) -> list:
     """Comment question card (Sherif 2026-12-03: ask viewers to comment). Arabic
     question with the English underneath, in the caption block position, shown AFTER

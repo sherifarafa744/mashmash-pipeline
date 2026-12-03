@@ -128,7 +128,9 @@ def main() -> None:
                 detail["art style"] = f"style {style} seen at part {r.get('part')}"
                 break
     for r in last:
-        if stype and r.get("story_type") == stype:
+        # "silent_twist" is the format, not a story type: two silent episodes are not
+        # similar just for being silent.
+        if stype and stype != "silent_twist" and r.get("story_type") == stype:
             matched.append("story type")
             detail["story type"] = f"'{stype}' same as part {r.get('part')}"
             break

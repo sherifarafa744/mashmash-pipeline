@@ -20,17 +20,20 @@ API_KEY = os.environ.get("GEMINI_API_KEY", "")
 MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MODEL") else [
     "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash"]
 
-PROMPT = """You check cartoon scene images of the same story for character
-consistency. The main character is Basbusa: a SMALL orange/ginger kitten who
-wears a BLUE scarf. Other characters are never orange (they are cream, grey or
-black).
+PROMPT = """You check cartoon scene images of the same story before it is
+published. The main character is Basbusa: a SMALL orange/ginger kitten who wears a
+BLUE scarf. Other characters are never orange (they are cream, grey or black).
 
 For EACH image answer:
 1. orange_cats: how many orange/ginger cats appear in it.
 2. basbusa_has_blue_scarf: true only if the small orange cat wears a blue scarf.
+3. shows_surprise: true if this image unmistakably shows the thing described as
+   SURPRISE below (large and central, obvious at a glance, not a hint in the
+   background).
 
 Reply STRICT JSON only, one entry per image in the order given:
-[{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true}, ...]"""
+[{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
+  "shows_surprise": true}, ...]"""
 
 
 def scene_images():
@@ -63,7 +66,17 @@ def main() -> None:
     if not API_KEY:
         print("CHARACTER CHECK: no GEMINI_API_KEY - skipped (publish continues)")
         return
-    parts = [{"text": PROMPT}]
+    ep_path = ROOT / "episode.json"
+    surprise = ""
+    try:
+        surprise = (json.loads(ep_path.read_text(encoding="utf-8")).get("surprise") or "").strip()
+    except Exception:
+        pass
+    prompt = PROMPT
+    if surprise:
+        prompt += ("\nSURPRISE: " + surprise +
+                   "\nThe first frame must show it. For every image answer shows_surprise.")
+    parts = [{"text": prompt}]
     for i, p in imgs:
         parts.append({"text": f"scene {i}:"})
         parts.append({"inline_data": {"mime_type": "image/png",
@@ -101,6 +114,10 @@ def main() -> None:
         if n > 1 or scarf is False:
             bad.append({"scene": r.get("scene"), "orange_cats": n,
                         "basbusa_has_blue_scarf": scarf})
+        # The visual surprise has to be in the FIRST frame (Sherif 2026-12-04).
+        if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
+            bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame",
+                        "surprise": surprise})
     report = {"scenes_checked": len(rows), "violations": bad, "stop": bool(bad)}
     (ROOT / "charcheck_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("CHARACTER CHECK:", "STOP" if bad else "OK", f"- {len(rows)} scene(s) checked")
