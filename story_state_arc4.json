@@ -1,12 +1,12 @@
 {
-  "episode": 1,
-  "next": "تسيب وشاحها وتخرج سالمة، ولا تحتفظ بيه وتفضل محبوسة جوه الكاروسيل للأبد؟",
+  "episode": 2,
+  "next": "تدخل بسبوسة متاهة المرايا المظلمة وتخسر، ولا تسلم الوشاح للحارس وتعدي؟",
   "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
   "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
-  "danger": "الكاروسيل المسحور وحارس شباك التذاكر",
+  "danger": "حارس شباك التذاكر المجهول ومتاهة المرايا",
   "story": "مدينة الألعاب المهجورة",
   "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
-  "conflict_type": "mystery",
+  "conflict_type": "rescue",
   "ending_structure": "choice forced",
   "companion": {
     "name": "نوجا",
@@ -18,21 +18,24 @@
       "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights"
     ],
     "conflicts": [
-      "mystery"
+      "mystery",
+      "rescue"
     ],
     "endings": [
       "choice forced"
     ],
     "types": [
-      "mystery"
+      "mystery",
+      "action-chase"
     ],
     "hook_styles": [
-      "action"
+      "action",
+      "danger_warning"
     ]
   },
-  "last_duration_s": 34.8,
-  "last_story_type": "mystery",
-  "last_hook_style": "action",
   "playlist_id": "PLTXr0Wj_3ae4",
-  "last_video_id": "t8c3ixZXQJA"
+  "last_duration_s": 34.4,
+  "last_story_type": "action-chase",
+  "last_hook_style": "danger_warning",
+  "last_video_id": "bhV8I5NyXtA"
 }
