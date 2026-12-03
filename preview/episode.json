@@ -1,0 +1,116 @@
+{
+  "title": "بسبوسة وسر صندوق الميناء.. الخاتمة ⚓✨",
+  "title_en": "Basbusa and the Port Secret",
+  "hook_text": "عصابة الميناء حاصرت بسبوسة بالكامل",
+  "hook_style": "danger_warning",
+  "opening_line": "عصابة الميناء حاصرت بسبوسة بالكامل",
+  "beat_scene": 4,
+  "scenes": [
+    {
+      "narration": "عصابة الميناء حاصرت بسبوسة بالكامل! بعد ما قررت تحمي الصندوق الخشبي السري.",
+      "narration_en": "The port gang surrounded Basbusa completely! After she decided to protect chest.",
+      "image_prompt": "Wide action shot on the dark wooden docks of Alexandria port at night. A small orange cat with a blue scarf named Basbusa stands nervously holding an antique wooden chest, surrounded by a group of tough harbor cats and a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye under glowing lantern light."
+    },
+    {
+      "narration": "الريس سلطان قَرّب خطوة مرعبة والمكان كله بقى ساكت تماماً.",
+      "narration_en": "Captain Sultan took a terrifying step closer.",
+      "image_prompt": "Low angle medium shot on Alexandria harbor docks at night. The big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, steps forward aggressively towards Basbusa the small orange cat with a blue scarf."
+    },
+    {
+      "narration": "بسبوسة فتحت غطاء الصندوق القديم والجميع قفل عينيه من الخوف.",
+      "narration_en": "Basbusa opened the old chest lid.",
+      "image_prompt": "Close-up shot of the antique wooden chest lid being slowly opened by a small orange paw with a blue scarf visible. Dark mysterious atmospheric lighting on the wooden dock, tension in the air."
+    },
+    {
+      "narration": "المفاجأة إن الصندوق فيه أكبر وليمة سمك تونة طازة!",
+      "narration_en": "Surprise, the chest held fresh tuna feast!",
+      "image_prompt": "High angle vibrant shot of the opened wooden chest filled to the brim with shiny fresh silver and golden tuna fish. Basbusa the small orange cat with a blue scarf and the big muscular grey-black tabby cat with a red captain's cap stare inside with wide amazed eyes."
+    },
+    {
+      "narration": "بسبوسة وقّفت الصراع بذكاء وعزمت الريس سلطان وعصابته بالكامل.",
+      "narration_en": "Basbusa smartly invited Sultan and his gang.",
+      "image_prompt": "Warm medium shot on Alexandria harbor docks at night. Basbusa the small orange cat with a blue scarf is happily sharing fish with the big muscular grey-black tabby cat wearing a red cap and other harbor cats, who are eating peacefully under yellow lantern glow."
+    },
+    {
+      "narration": "القطط فرحت وبقت بسبوسة بطلة الميناء المحبوبة، شكراً لمتابعتكم وهنا انتهت المغامرة بنجاح!",
+      "narration_en": "Cats cheered and Basbusa became the hero! Thank you for watching, adventure ends successfully!",
+      "image_prompt": "Wide happy closing shot at night on Alexandria port wooden dock. Basbusa the small orange cat with a blue scarf stands proudly in the center, surrounded by friendly harbor cats and the big muscular grey-black tabby cat with a red captain's cap smiling, illuminated by warm harbor lights under a starry night sky."
+    }
+  ],
+  "cliffhanger": "انتهت المغامرة بنجاح وحصلت بسبوسة على أصدقاء جدد في الميناء.",
+  "story_type": "kind-moral",
+  "state": {
+    "location": "رصيف الميناء القديم في إسكندرية بالليل",
+    "goal": "حل اللغز وإنهاء الصراع مع الريس سلطان وبناء صداقة",
+    "danger": "لا يوجد خطر، تم إنهاء الصراع بنجاح",
+    "story": "عصابة قطط الميناء",
+    "setting": "old Alexandria port at night, wooden docks, fishing boats, cargo crates, lanterns",
+    "conflict_type": "friendship test",
+    "ending_structure": "twist reveal",
+    "companion": {
+      "name": "الريس سلطان",
+      "role": "rival",
+      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
+    },
+    "used": {
+      "settings": [
+        "رصيف الميناء القديم في إسكندرية بالليل"
+      ],
+      "conflicts": [
+        "chase",
+        "rival",
+        "friendship test"
+      ],
+      "endings": [
+        "danger_revealed",
+        "choice forced",
+        "twist reveal"
+      ],
+      "types": [
+        "action-chase",
+        "rival-conflict",
+        "kind-moral"
+      ],
+      "hook_styles": [
+        "shocking_question",
+        "action",
+        "danger_warning"
+      ]
+    }
+  },
+  "format_issues": [],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 5,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.146,
+  "voice_s": 34.0,
+  "art_style_idx": 2,
+  "finale": true,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.18,
+    6.36,
+    11.99,
+    17.04,
+    21.33,
+    26.53
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 17.04,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "duration_s": 34.4,
+  "loop_ssim": 0.264,
+  "loop_luma_diff": 45.5,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -16.3,
+  "loop_ok": false
+}
