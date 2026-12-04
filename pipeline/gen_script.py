@@ -292,6 +292,10 @@ def main() -> None:
         user = ("Write episode 1 of a NEW, different storyline (not a treasure map): "
                 "Basbusa finds a mysterious old brass lamp in her grandmother's attic in old Cairo. "
                 "Start a fresh serialized arc.")
+    else:
+        # Never leave `user` unbound: a missing state file must not kill the build.
+        user = ("Continue the story of Basbusa from the last published part; keep the "
+                "same storyline, goal and danger.")
     recent = []
     for f in sorted(ROOT.glob("episodes/*/ep*.json")):
         try:

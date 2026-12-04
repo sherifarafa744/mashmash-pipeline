@@ -75,7 +75,10 @@ def main() -> None:
         # arc4 keeps the 09/15 slots while it has parts left; everything else is a
         # standalone episode (self-contained, no parts). After arc4 closes, all slots
         # are standalone.
-        print("arc4" if hour in (9, 15) and arc4_open else "standalone")
+        # The workflow wraps this in story_state_arc<N>.json / arc<N>, so print the
+        # NUMBER, not "arc4" (that produced story_state_arcarc4.json and killed the
+        # 05Z build on 2026-12-04).
+        print("4" if hour in (9, 15) and arc4_open else "standalone")
     elif cmd == "guard":
         if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and dt.datetime.now(dt.timezone.utc) < parse(PAUSE_UNTIL):
             print("skip")  # scheduled builds paused until the Gemini/Cloudflare quotas reset (user decision)
