@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "updated": "2026-12-04",
+  "why": "Every build reads this before it writes a prompt. It is built from our own results, not from general advice: each lesson names the episode or clip that taught it.",
+  "format": {
+    "silent_standalone": {
+      "duration_s": [15, 22],
+      "scenes": [5, 6],
+      "voiceover": false,
+      "caption_ar_max_words": 6,
+      "caption_en_max_words": 4,
+      "comment_card": true,
+      "place_in_title": true,
+      "part_number": false,
+      "cliffhanger": false
+    }
+  },
+  "beats": {
+    "first_frame": {
+      "goal": "The surprise is already happening in frame one, at full size. A viewer who sees only this frame knows something impossible is on screen.",
+      "must": [
+        "the impossible thing is large, central and unmistakable, not in the background",
+        "Basbusa is in the same shot, reacting to it",
+        "it is readable at thumbnail size on a phone"
+      ],
+      "must_not": [
+        "no calm establishing shot",
+        "no build-up before the surprise",
+        "no text drawn inside the image"
+      ],
+      "say_it_as_a_picture": "Describe the impossible thing in plain English with its size and place, as if telling an artist what to draw: 'a whole bakery oven turned into a red fire truck, as tall as the house, parked inside a narrow Mansoura alley'. Never describe the idea or the mood alone.",
+      "lessons": [
+        "2026-12-04 Flow lantern clip: strong first frame, but the lanterns read as strung from above. Say 'free-floating in the sky, nothing holding them', never 'hanging'.",
+        "2026-12-04 Flow lantern clip: the touched lantern burst into a fireball. For a light beat say 'tilts and spills light', and keep 'burst' only for a real impact beat."
+      ]
+    },
+    "motion": {
+      "goal": "Something moves in the direction of the story between two frames.",
+      "must": [
+        "one clear action per shot: reach, lift, tilt, run, pull",
+        "the camera move is named (slow push in, pan with the action), not left to chance"
+      ],
+      "must_not": [
+        "two different actions in one shot",
+        "a still pose described as if it were motion"
+      ]
+    },
+    "reaction": {
+      "goal": "Basbusa's face carries the beat: surprise, worry, decision.",
+      "must": [
+        "her expression is named in the prompt (eyes wide, ears back, jaw open)",
+        "she is the largest character in the frame"
+      ],
+      "must_not": [
+        "a second orange cat anywhere",
+        "any other cat wearing her blue scarf"
+      ]
+    },
+    "ending": {
+      "goal": "The last beat leaves a choice with a cost, then the comment question sits on its own dark plate.",
+      "must": [
+        "the cost is named (what she loses by choosing)",
+        "the comment question is short, answerable in three words, and about this story"
+      ],
+      "must_not": [
+        "a next-part tease in a standalone",
+        "a spoken or written hook for tomorrow"
+      ]
+    }
+  },
+  "cast_lock": {
+    "must": [
+      "exactly ONE orange cat (Basbusa) in every scene",
+      "she wears her blue scarf in every scene",
+      "any other cat is pale cream, grey or black and never wears the scarf",
+      "one art style for the whole episode: 2D cartoon, clean shapes, painted backgrounds",
+      "antagonists and guardians are animals or objects in the same cartoon style"
+    ],
+    "must_not": [
+      "a second orange cat, even small or in the background",
+      "the scarf on any other cat",
+      "photoreal or 3D-render characters, and no human characters: 2026-12-04 arc4 p4 drew the ticket guardian as a photoreal man in a coat inside a cartoon alley and the episode was stopped at the gate",
+      "text or lettering inside the image"
+    ]
+  },
+  "place": {
+    "required_in_title": true,
+    "examples": ["المنصورة", "القاهرة", "الإسكندرية", "طنطا", "المطرية", "السيدة زينب", "خان الخليلي", "الكورنيش", "الترام", "سوق", "حارة", "فرن بلدي", "جامع", "ميدان", "شارع"],
+    "rule": "The Egyptian place is part of the story, not a backdrop: the surprise only works because of where it happens."
+  },
+  "forbidden": [
+    "للأطفال",
+    "الجزء or انتظروا in a standalone",
+    "a question as the opening line",
+    "an opening longer than 7 words",
+    "the port, the docks, the chest and the cat gang (closed settings, Sherif 2026-12-04)",
+    "two videos in one slot"
+  ]
+}

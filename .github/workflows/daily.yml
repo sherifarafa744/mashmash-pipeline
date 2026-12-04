@@ -158,7 +158,9 @@ jobs:
             if [ "$ARC_DIR" = "arcstandalone" ]; then NAME="$(date -u +%F-%H%M)"; else NAME="ep$(python3 -c "import json;print(json.load(open('episode.json'))['part'])")"; fi
             cp episode.json "episodes/$ARC_DIR/$NAME.json"
             PUBLISH_AT="${{ steps.arc.outputs.publish_at }}" UPLOAD_MODE="${{ github.event.inputs.upload_mode || 'direct' }}" python3 pipeline/log_episode.py
-            git add "$STORY_STATE" episode.json episodes/ episode_log.jsonl
+            # Playbook write-back: what published, so the next build starts from results.
+            PUBLISH_AT="${{ steps.arc.outputs.publish_at }}" python3 pipeline/playbook.py record || true
+            git add "$STORY_STATE" episode.json episodes/ episode_log.jsonl playbook/
             git commit -m "episode state $ARC_DIR $(date -u +%F-%H%M)" || true
           fi
           # merge instead of rebase: two slots can commit episode.json and episode_log.jsonl

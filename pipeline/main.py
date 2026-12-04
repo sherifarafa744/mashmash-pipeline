@@ -14,7 +14,15 @@ for step in STEPS:
         # Character consistency (Sherif 2026-12-03): one Basbusa, scarf on her, no
         # second orange cat. A violation stops the publish the same way.
         chk = subprocess.run([sys.executable, str(HERE / "charcheck.py")], check=False)
-        if sim.returncode != 0 or chk.returncode != 0 or os.environ.get("GATE") == "1":
+        # Pre-publish checklist (playbook/PLAYBOOK.md): the agreed format rules, checked
+        # on the built episode. A failure parks the slot exactly like a gate stop.
+        cl = subprocess.run([sys.executable, str(HERE / "checklist.py")], check=False)
+        if sim.returncode != 0 or chk.returncode != 0 or cl.returncode != 0 or os.environ.get("GATE") == "1":
             subprocess.run([sys.executable, str(HERE / "gate.py")], check=True)
+    if step == "gen_thumbnail.py":
+        # Report-only ffmpeg checks (black frames, silence, loudness, frozen video).
+        # Never fails a build: the thresholds are guesses until they are tuned on real
+        # episodes, so this only puts the numbers in the run log.
+        subprocess.run(["bash", str(HERE / "checks.sh"), "episode_final.mp4"], check=False)
     print("==", step, flush=True)
     subprocess.run([sys.executable, str(HERE / step)], check=True)

@@ -118,6 +118,10 @@ END QUESTION (asked for comments, Sherif 2026-12-03): return "end_question", ONE
 EGYPTIAN WORLD (Sherif 2026-12-03): Basbusa is an Egyptian street cat - the setting is a real, recognisable Egyptian place (a Mansoura alley, a Cairo market, the Alexandria corniche, the tram, a baladi bakery, a baladi wedding), part of the problem rather than a backdrop, and the title carries that place.
 Egyptian dialect throughout; image_prompt is an English visual description of the scene (no text in image). Update state for next time, appending this episode's setting, conflict_type, ending_structure, story_type and hook_style to the used lists (keep each to the last 6). Also return "opening_line": the exact first narration sentence, and "beat_scene": the 1-based number of the scene whose first sentence is the shock/twist beat (usually 4 or 5; never 1)."""
 
+import playbook as _playbook  # the playbook every build reads before it writes a prompt
+SYSTEM = SYSTEM + "\n\n" + _playbook.prompt_block()
+
+
 
 CF_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-70b-instruct"]
 

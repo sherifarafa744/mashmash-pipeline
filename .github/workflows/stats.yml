@@ -2,7 +2,7 @@ name: channel-stats
 on:
   workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   stats:
     runs-on: ubuntu-latest
@@ -13,3 +13,15 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - name: append public view counts to the playbook
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 pipeline/playbook.py views || true
+          git config user.name "mashmash-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add playbook/scores.jsonl
+          git diff --cached --quiet || { git commit -m "playbook views $(date -u +%F-%H%M)"; git pull --rebase --autostash; git push; }

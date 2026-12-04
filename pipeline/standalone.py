@@ -73,6 +73,10 @@ Rules:
   cat gang are closed."""
 
 
+import playbook as _playbook  # the playbook every build reads before it writes a prompt
+SYSTEM = SYSTEM + "\n\n" + _playbook.prompt_block()
+
+
 def pick_premise():
     path = ROOT / "premises.json"
     data = json.loads(path.read_text(encoding="utf-8"))
