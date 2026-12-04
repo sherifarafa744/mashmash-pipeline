@@ -1,0 +1,60 @@
+{
+  "title": "بسبوسة والفرن الغرقان في حارة المنصورة.. رغيف بحجم البيت؟! 🥖🌊",
+  "title_en": "Basbusa and the Flooded Mansoura Bakery.. A Bread Loaf Size of a House?!",
+  "surprise": "رغيف عيش عملاق بحجم البيت كله وسط مياه الفرن المندفعة",
+  "surprise_en": "A giant bread loaf the size of a house floating amidst rushing bakery floodwaters in a narrow Mansoura alley, with Basbusa the orange cat wearing a blue scarf standing on it",
+  "scenes": [
+    {
+      "caption": "رغيف بحجم البيت وسط المية!",
+      "caption_en": "Giant loaf in floodwaters!",
+      "image_prompt": "A giant bread loaf the size of a two-story house floating in a flooded narrow Mansoura alley at dawn, water rushing from a burst pipe. Basbusa, a small orange cat wearing a vibrant blue scarf, stands bravely on top of the giant bread loaf, looking determined. Cinematic lighting, highly detailed. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant bread loaf the size of a house floating amidst rushing bakery floodwaters in a narrow Mansoura alley, with Basbusa the orange cat wearing a blue scarf standing on it"
+    },
+    {
+      "caption": "المية غطت الطابونة!",
+      "caption_en": "Water flooded the oven!",
+      "image_prompt": "Inside a traditional Egyptian baladi bakery in Mansoura, water is rising around the massive brick oven. Basbusa the small orange cat with a blue scarf uses a tiny wooden paddle to push away floating sacks of flour, working frantically before sunrise."
+    },
+    {
+      "caption": "العجين بيعوم لوحده",
+      "caption_en": "The dough floats away",
+      "image_prompt": "A huge mound of baladi dough floats like an island inside the flooded Mansoura bakery. Basbusa the orange cat with her blue scarf leaps across the water onto the dough to save it from sinking."
+    },
+    {
+      "caption": "الشمس طلعت والخبز طالع",
+      "caption_en": "Sun rises, bread is saved",
+      "image_prompt": "The warm morning sun rays hit the Mansoura alley. The floodwater has receded. Basbusa the small orange cat wearing a blue scarf sits proudly next to a batch of freshly baked baladi bread loaves lined up neatly outside the bakery."
+    },
+    {
+      "caption": "أحلى عيش بلدي مع الفجر",
+      "caption_en": "Finest baladi bread at dawn",
+      "image_prompt": "Close up of Basbusa the orange cat with her blue scarf happily purring next to a warm wooden basket filled with golden-brown Egyptian baladi bread, with the peaceful Mansoura alley blurred in the background at dawn."
+    }
+  ],
+  "end_question": "عرفت تطلع العجين إزاي؟",
+  "end_question_en": "How did she save the dough?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "mansoura-bakery-flood",
+  "opening_line": "رغيف بحجم البيت وسط المية!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.846,
+  "loop_luma_diff": 7.1,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.8,
+  "loop_ok": false
+}
