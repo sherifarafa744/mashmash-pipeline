@@ -23,8 +23,9 @@ ZAEER = "a big drooling gray bulldog with a spiked collar, comedic not scary"
 
 
 DISTINCT = (
-    "Basbusa is ALWAYS the only ginger-orange cat, the smallest character, the only one with a blue scarf, and she NEVER wears an eye patch, bell or robe. "
-    "Every other character must look clearly different from her: different fur color (not orange), different size, different outfit or accessory, kept the same in every scene."
+    "EXACTLY ONE CAT appears in this image: Basbusa, the ginger-orange cat with the blue scarf. "
+    "No second cat, no kitten, no duplicate of her, no other orange animal anywhere in the frame. "
+    "If another animal appears at all it is a different species or a clearly non-orange colour, and it never wears a blue scarf."
 )
 
 

@@ -5,8 +5,14 @@ Model license: Apache 2.0 (commercial use OK). Commercial use of the free
 allocation is allowed under Cloudflare's Self-Serve Subscription Agreement.
 Character consistency: every prompt carries the same CHARACTER+STYLE block
 (flux-1-schnell on Workers AI is text-only; no reference input).
+
+Self-correction (Sherif 2026-12-04): the model drifts - it draws a second
+orange cat, or a scene 1 without the impossible thing. After generating, the
+scenes are checked with one Gemini vision call and the offending scenes are
+regenerated with a sharper instruction, up to three rounds. The final
+charcheck.py gate still runs before publish.
 """
-import base64, json, os, pathlib, sys, urllib.error, urllib.request
+import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import character
 from character import image_prompt
@@ -14,6 +20,35 @@ from character import image_prompt
 ACCOUNT = os.environ["CF_ACCOUNT_ID"]
 TOKEN = os.environ["CF_API_TOKEN"]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten, no "
+           "duplicate of Basbusa, no other orange animal anywhere in the frame.")
+
+
+def gen_one(i: int, scene: dict, style_idx: int, extra: str = "") -> None:
+    prompt = image_prompt(scene["image_prompt"], style_idx)
+    if extra:
+        prompt = prompt + " " + extra
+    body = json.dumps({"prompt": prompt, "steps": 4}).encode()
+    req = urllib.request.Request(
+        f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        data=body, headers={"Authorization": f"Bearer {TOKEN}",
+                            "Content-Type": "application/json"})
+    out = None
+    for attempt in range(8):  # 429 = rate/quota: log the body, wait and retry (up to ~25 min per image)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                out = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            print(f"scene {i} attempt {attempt + 1}: HTTP {e.code} {e.read().decode()[:300]}", flush=True)
+            if e.code not in (429, 500, 502, 503, 504):
+                raise
+            time.sleep(min(60 * (attempt + 1), 300))
+    if out is None:
+        raise SystemExit(f"image generation kept failing for scene {i}")
+    (ROOT / "scenes" / f"scene{i}.png").write_bytes(base64.b64decode(out["result"]["image"]))
+    print("scene", i, "ok" + (" (retry)" if extra else ""))
 
 
 def main() -> None:
@@ -30,29 +65,37 @@ def main() -> None:
     for old in (ROOT / "scenes").glob("scene*.png"):  # never reuse a stale image from an earlier build
         old.unlink()
     for i, scene in enumerate(ep["scenes"], 1):
-        body = json.dumps({"prompt": image_prompt(scene["image_prompt"], style_idx),
-                           "steps": 4}).encode()
-        req = urllib.request.Request(
-            f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-            data=body, headers={"Authorization": f"Bearer {TOKEN}",
-                                "Content-Type": "application/json"})
-        out = None
-        import time
-        for attempt in range(8):  # 429 = rate/quota: log the body, wait and retry (up to ~25 min per image)
-            try:
-                with urllib.request.urlopen(req, timeout=180) as r:
-                    out = json.load(r)
-                break
-            except urllib.error.HTTPError as e:
-                print(f"scene {i} attempt {attempt + 1}: HTTP {e.code} {e.read().decode()[:300]}", flush=True)
-                if e.code not in (429, 500, 502, 503, 504):
-                    raise
-                time.sleep(min(60 * (attempt + 1), 300))
-        if out is None:
-            raise SystemExit(f"image generation kept failing for scene {i}")
-        (ROOT / "scenes" / f"scene{i}.png").write_bytes(
-            base64.b64decode(out["result"]["image"]))
-        print("scene", i, "ok")
+        gen_one(i, scene, style_idx)
+
+    surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
+    if os.environ.get("IMAGE_CHECK", "1") != "1":
+        return
+    try:
+        import charcheck
+    except Exception as e:
+        print("image check skipped:", e)
+        return
+    for rnd in range(3):
+        imgs = [(i, ROOT / "scenes" / f"scene{i}.png")
+                for i in range(1, len(ep["scenes"]) + 1)
+                if (ROOT / "scenes" / f"scene{i}.png").exists()]
+        rows = charcheck.vision_rows(imgs, surprise)
+        if not rows:
+            print("image check unavailable - continuing, the pre-publish gate still runs")
+            return
+        bad = charcheck.violations(rows, surprise)
+        if not bad:
+            print("image check: every scene is on-model")
+            return
+        scenes_bad = sorted({b["scene"] for b in bad if b.get("scene")})
+        print(f"image check round {rnd + 1}: regenerating scene(s) {scenes_bad} - {bad}", flush=True)
+        for sn in scenes_bad:
+            extra = ONE_CAT
+            if sn == 1 and surprise:
+                extra += (" IMPORTANT: the impossible thing dominates the frame - " + surprise +
+                          " - huge and filling the picture, with Basbusa small beside it.")
+            gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
+    print("image check: still not clean after 3 rounds - the pre-publish gate decides")
 
 
 if __name__ == "__main__":

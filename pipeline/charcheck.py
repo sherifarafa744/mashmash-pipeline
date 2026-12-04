@@ -58,6 +58,61 @@ def ask(model, parts):
     return out["candidates"][0]["content"]["parts"][0]["text"]
 
 
+def vision_rows(imgs, surprise: str = ""):
+    """One Gemini vision call over (scene_no, path) pairs. Returns rows or None."""
+    if not API_KEY or not imgs:
+        return None
+    prompt = PROMPT
+    if surprise:
+        prompt += ("\nSURPRISE: " + surprise +
+                   "\nThe first frame must show it. For every image answer shows_surprise.")
+    parts = [{"text": prompt}]
+    for i, p in imgs:
+        parts.append({"text": f"scene {i}:"})
+        parts.append({"inline_data": {"mime_type": "image/png",
+                                      "data": base64.b64encode(p.read_bytes()).decode()}})
+    text, last = None, None
+    for model in MODELS:
+        for attempt in range(2):
+            try:
+                text = ask(model, parts)
+                print("character check model:", model, flush=True)
+                break
+            except Exception as e:
+                last = e
+                print(f"{model} failed: {e}", flush=True)
+                time.sleep(10)
+        if text:
+            break
+    if not text:
+        print(f"CHARACTER CHECK: vision call failed ({last}) - WARN, publish continues")
+        return None
+    try:
+        s = text.strip()
+        s = s[s.find("["): s.rfind("]") + 1]
+        return json.loads(s)
+    except Exception as e:
+        print(f"CHARACTER CHECK: could not parse the answer ({e}) - WARN, publish continues")
+        return None
+
+
+def violations(rows, surprise: str = ""):
+    """Per-scene problems: more than one orange cat, no scarf on the small orange cat,
+    and (when the episode has one) a first frame that does not show the surprise."""
+    bad = []
+    for r in rows:
+        try:
+            n = int(r.get("orange_cats", 1))
+        except Exception:
+            n = 1
+        if n > 1 or r.get("basbusa_has_blue_scarf") is False:
+            bad.append({"scene": r.get("scene"), "orange_cats": n,
+                        "basbusa_has_blue_scarf": r.get("basbusa_has_blue_scarf")})
+        if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
+            bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame"})
+    return bad
+
+
 def main() -> None:
     imgs = scene_images()
     if not imgs:
