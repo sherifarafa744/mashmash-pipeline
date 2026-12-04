@@ -1,0 +1,60 @@
+{
+  "title": "بسبوسة والعيش اللي بحجم باب الفرن في حارة المنصورة 🥖😼",
+  "title_en": "Basbusa and the door-sized baladi bread in Mansoura",
+  "surprise": "رغيف عيش واحد ضخم بيملا واجهة الفرن البلدي في حارة المنصورة",
+  "surprise_en": "A single massive baladi loaf as big as the bakery doorway, filling the Mansoura alley frame with Basbusa the orange cat with a blue scarf standing right beside it in the first frame",
+  "scenes": [
+    {
+      "caption": "العيش قد باب الفرن",
+      "caption_en": "Bread as big as the door",
+      "image_prompt": "Vertical YouTube short first frame. A massive baladi bread loaf as big as a doorway fills the frame in a narrow Mansoura alley baladi bakery at dawn. One orange cat with a blue scarf, named Basbusa, stands right next to the giant loaf looking up in surprise. Warm clay oven glow, steam, wet alley stones, no text. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A single massive baladi loaf as big as the bakery doorway, filling the Mansoura alley frame with Basbusa the orange cat with a blue scarf standing right beside it in the first frame"
+    },
+    {
+      "caption": "المية غطت الطابونة",
+      "caption_en": "Water flooded the oven",
+      "image_prompt": "Vertical YouTube short scene. Inside the warm Mansoura baladi bakery at dawn, water is bubbling from a broken pipe around the clay oven. The orange cat Basbusa with her blue scarf stands on a wooden flour stool trying to push the giant bread away from the water. Soft morning light, wet floor reflection, no text."
+    },
+    {
+      "caption": "العجين بيزيد بسرعة",
+      "caption_en": "Dough rising fast",
+      "image_prompt": "Vertical YouTube short scene. The giant baladi bread loaf is swelling inside the Mansoura bakery, pushing against the wooden shelves. Basbusa the orange cat with her blue scarf pushes with her tiny paws against the warm dough to steady it. Golden dawn light, flour dust in the air, no text."
+    },
+    {
+      "caption": "الفرن رجع يشتغل",
+      "caption_en": "Oven working again",
+      "image_prompt": "Vertical YouTube short scene. The clay oven in the Mansoura bakery is lit bright red with fire. Basbusa the orange cat with her blue scarf proudly guides the first batch of normal-sized golden loaves onto the wooden peel. Morning steam rising, cozy atmosphere, no text."
+    },
+    {
+      "caption": "أحلى ريحة فجر",
+      "caption_en": "Best dawn aroma",
+      "image_prompt": "Vertical YouTube short final scene. Basbusa the orange cat with her blue scarf sits relaxed on the bakery doorstep in the Mansoura alley, watching the morning sun hit the fresh golden bread baskets. Peaceful alley wake-up, warm tones, no text."
+    }
+  ],
+  "end_question": "إيه اللي طلع قد باب الفرن؟",
+  "end_question_en": "What came out as big as the bakery door?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "mansoura-bakery-flood",
+  "opening_line": "العيش قد باب الفرن",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.816,
+  "loop_luma_diff": 12.4,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.7,
+  "loop_ok": false
+}
