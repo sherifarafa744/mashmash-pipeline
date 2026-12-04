@@ -1,0 +1,40 @@
+name: standalone-test
+# Builds ONE silent standalone episode and parks it at the manual gate so the
+# frames can be inspected. Nothing publishes from this workflow.
+# (Manual dispatch of daily.yml could not carry its inputs reliably, so this
+# workflow hardcodes the standalone path.)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: build one silent standalone, gated
+        env:
+          STORY_STATE: story_state_standalone.json
+          ARC_DIR: arcstandalone
+          STANDALONE: '1'
+          PUBLISH_AT: '2026-12-06T12:00:00.000Z'
+          UPLOAD_MODE: direct
+          GATE: '1'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python pipeline/main.py
+      - name: report what the checks said
+        if: always()
+        run: |
+          echo "== similarity"; cat similarity_report.json 2>/dev/null || true
+          echo "== charcheck"; cat charcheck_report.json 2>/dev/null || true
+          echo "== episode"; python3 -c "import json;d=json.load(open('episode.json'));print({k:d.get(k) for k in ('title','surprise','surprise_en','silent','story_type','duration_s','end_question')})" 2>/dev/null || true
