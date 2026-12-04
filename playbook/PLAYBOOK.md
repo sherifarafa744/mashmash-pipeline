@@ -37,6 +37,13 @@ Two lessons from the lantern clip (Flow, 2026-12-04):
 - Long compilations are the exception: one or two words, yellow then white, thick black outline, never over the face, never touching an edge.
 - Source: the competitor sweep of 2026-12-04, where the biggest cat-story Shorts are mostly textless.
 
+## Flow clips
+
+- A clip scoring 7/10 or above ships. The caption is rewritten to match what is on screen.
+- Regenerate only if the clip is unusable: no action, wrong character, empty shot. Never for a missed detail.
+- Capacity: about two generations per account, then the "unusual activity" flag and roughly seven hours of cooldown. Plan one to two clips per account per day. A refused account cools; the next one is used.
+- Browser: human-like cursor paths, hover before click, no fast pacing.
+
 ## Cast and style lock
 
 - Exactly one orange cat. Any other cat is pale cream, grey or black, and never wears the scarf.

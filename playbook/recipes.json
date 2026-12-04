@@ -128,5 +128,19 @@
     ],
     "long_compilations": "One or two words at most, yellow then white, thick black outline, never over the face, never touching an edge.",
     "source": "competitor sweep 2026-12-04: top cat-story Shorts are mostly textless, a small scared cat beside something big"
+  },
+  "flow_clips": {
+    "ship_rule": "A clip scoring 7/10 or above ships. Its caption is written to match what is actually on screen (he catches the lantern, he does not leap). Never edit the picture's story to fit a caption.",
+    "regenerate_only_if": [
+      "no action in the clip",
+      "wrong character",
+      "empty shot"
+    ],
+    "never_regenerate_for": [
+      "a missed detail: a rope, a leap, a string, an expression"
+    ],
+    "capacity": "About two generations per account, then the 'unusual activity' flag and roughly seven hours of cooldown. Plan one to two clips per account per day, not five. A refused account is left to cool and the next account is used; never retry on the refused one.",
+    "browser": "Human-like cursor paths: curved movement to the target, a short hover before the click, small corrections, wheel-step scrolling. No instant JS clicks, no fast pacing; keep gaps at least as long as the ones that worked.",
+    "source": "Sherif 2026-12-04 via main: 'no speed', and 'take the clip, change the caption'"
   }
 }
