@@ -162,7 +162,9 @@ def post_comment(vid: str, tok: str, ep: dict) -> None:
     if not vote_on and not ep.get("celebration"):
         print("voting is off (config.json): no vote comment")
         return
-    if ep.get("celebration"):
+    if ep.get("comment_text"):
+        text = ep["comment_text"]
+    elif ep.get("celebration"):
         text = "بسبوسة مبسوطة بيكم! 🎉 تحبوا الحكاية الجاية تكون عن إيه؟ قولولنا في الكومنتات!"
     elif vote.get("question"):
         text = (f"{vote['question']} ✍️ اكتبوا اختياركم في الكومنتات: "

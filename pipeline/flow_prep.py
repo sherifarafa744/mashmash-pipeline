@@ -27,7 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MODEL") else [
     "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash"]
-MIN_S, MAX_S = 18.0, 35.0
+MIN_S, MAX_S = 15.0, 35.0
 
 
 def run(cmd, **kw):
@@ -135,7 +135,7 @@ def main() -> None:
 
     stops = []
     if not (MIN_S <= dur <= MAX_S):
-        stops.append(f"duration {dur:.1f}s outside the 18-35s gate (file left untouched)")
+        stops.append(f"duration {dur:.1f}s outside the 15-35s gate (file left untouched)")
 
     frames = sample_frames(src, dur, ROOT / "flow" / "frames")
     print(f"sampled {len(frames)} frames")
@@ -201,6 +201,10 @@ def main() -> None:
                "standalone": True, "flow": True, "story_type": "flow",
                "cliffhanger": "", "duration_s": round(duration(out), 1),
                "end_question": q, "end_question_en": qe}
+    if meta.get("music"):
+        episode["music"] = meta["music"]
+    if meta.get("comment_text"):
+        episode["comment_text"] = meta["comment_text"]
     (ROOT / "episode.json").write_text(json.dumps(episode, ensure_ascii=False, indent=2),
                                        encoding="utf-8")
     print("episode.json written for", episode["title"], f"({episode['duration_s']}s)")
