@@ -130,10 +130,13 @@ jobs:
         run: |
           # Cross-post kit: final mp4 + caption as a public Release (the video
           # is already public on YouTube). Keep the 20 newest, delete the rest.
+          python -m pip install -q pysubs2
           python pipeline/social.py
           TAG="reel-$(date -u +%F-%H%M)"
           cp episode_final.mp4 /tmp/reel.mp4
-          gh release create "$TAG" /tmp/reel.mp4 social/caption.txt \
+          FILES="/tmp/reel.mp4 social/caption.txt"
+          if [ -f social/captions.srt ]; then FILES="$FILES social/captions.srt"; fi
+          gh release create "$TAG" $FILES \
             --title "$TAG" --notes "cross-post kit. YouTube publish time (UTC): ${{ steps.arc.outputs.publish_at }}. Post elsewhere AT or AFTER this time." --target "$GITHUB_SHA"
           gh release list --limit 100 --json tagName --jq '.[20:][].tagName' \
             | while read t; do gh release delete "$t" --cleanup-tag -y; done
