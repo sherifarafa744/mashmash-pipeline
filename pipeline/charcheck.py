@@ -30,10 +30,12 @@ For EACH image answer:
 3. shows_surprise: true if this image unmistakably shows the thing described as
    SURPRISE below (large and central, obvious at a glance, not a hint in the
    background).
+4. other_cat_with_blue_scarf: true if any cat OTHER than Basbusa wears a blue
+   scarf (the blue scarf belongs to Basbusa alone).
 
 Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
-  "shows_surprise": true}, ...]"""
+  "shows_surprise": true, "other_cat_with_blue_scarf": false}, ...]"""
 
 
 def scene_images():
@@ -108,6 +110,9 @@ def violations(rows, surprise: str = ""):
         if n > 1 or r.get("basbusa_has_blue_scarf") is False:
             bad.append({"scene": r.get("scene"), "orange_cats": n,
                         "basbusa_has_blue_scarf": r.get("basbusa_has_blue_scarf")})
+        if r.get("other_cat_with_blue_scarf") is True:
+            bad.append({"scene": r.get("scene"),
+                        "problem": "another cat wears Basbusa's blue scarf"})
         if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
             bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame"})
     return bad
