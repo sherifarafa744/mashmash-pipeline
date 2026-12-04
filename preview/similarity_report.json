@@ -1,0 +1,46 @@
+{
+  "episode_title": "خدعة بسبوسة الذكية ضد حارس المرايا 🪞💥",
+  "part": 4,
+  "stop": true,
+  "matched_axes": [
+    "story type"
+  ],
+  "detail": {
+    "story type": "'rival-conflict' same as part 3"
+  },
+  "caption_layout": {
+    "checked": 7,
+    "problems": [
+      {
+        "scene": 5,
+        "sentence": 1,
+        "ar_lines": 4,
+        "en_lines": 4,
+        "block_height_px": 752,
+        "block_top_px": 838
+      }
+    ]
+  },
+  "compared_against": [
+    {
+      "part": 3,
+      "title": "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼"
+    },
+    {
+      "part": 1,
+      "title": "بسبوسة ومدينة الألعاب المرعبة.. مين يهرب؟! 🎡😱"
+    },
+    {
+      "part": 2,
+      "title": "بسبوسة تحارب تروس الكاروسيل لإنقاذ الوشاح! 🎠⚡"
+    },
+    {
+      "part": 3,
+      "title": "متاهة بسبوسة المظلمة.. الحارس مسك الوشاح؟! 🪞"
+    },
+    {
+      "part": 4,
+      "title": "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼"
+    }
+  ]
+}

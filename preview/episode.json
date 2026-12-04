@@ -1,0 +1,114 @@
+{
+  "title": "خدعة بسبوسة الذكية ضد حارس المرايا 🪞💥",
+  "title_en": "Basbusa Tricks the Mirror Guardian",
+  "hook_text": "بسبوسة تحدت الحارس ودخلت المتاهة",
+  "hook_style": "challenge",
+  "scenes": [
+    {
+      "narration": "بسبوسة تحدت الحارس ودخلت متاهة المرايا. بعد ما رفضت تسلم وشاحها الأزرق المحبوب.",
+      "narration_en": "Basbusa challenged the guardian into the maze. After refusing to give her beloved scarf.",
+      "image_prompt": "A low-angle medium full shot of Basbusa, a small orange cartoon cat wearing a bright blue scarf, courageously stepping into a dark mirror maze in an abandoned amusement park at night. The tall ticket guardian in a dark coat stands inside the mirrored hallway with glowing reflections. Beside Basbusa, Nouga, a small pale cream cat (explicitly NOT orange, not ginger, no orange fur anywhere) wearing a chipped black top hat and red bow tie, holds a brass ticket punch nervously under eerie green neon lights."
+    },
+    {
+      "narration": "نوجا استخدم خرامة التذاكر الشجاعة وكسر أول مراية زجاجية قدامهم بسرعة.",
+      "narration_en": "Nouga used his ticket punch bravely. He shattered the first glass mirror quickly.",
+      "image_prompt": "Inside the glowing mirror maze, Nouga, a small pale cream cat (explicitly NOT orange, no orange fur) wearing a black top hat and red bow tie, strikes a glass mirror with his brass ticket punch, creating glowing glass shards. Basbusa, a small orange cat with a blue scarf, prepares to leap through the gap into a dark hidden passage."
+    },
+    {
+      "narration": "الممر الزجاجي الضيق طلعهم فجأة على غرفة التحكم السرية بالكاروسيل المهجور.",
+      "narration_en": "The secret passage led them inside. They found the carousel control room.",
+      "image_prompt": "Basbusa, a small cute orange cartoon cat wearing a blue scarf, enters a secret underground control room beneath the abandoned amusement park, filled with rusted brass levers and massive spinning copper gears. Companion Nouga, a small pale cream cat (not orange) wearing a top hat, points excitedly at a glowing control panel."
+    },
+    {
+      "narration": "بسبوسة اكتشفت إن حارس التذاكر المرعب مجرد تمثال قديم يتحرك بالتروس.",
+      "narration_en": "Basbusa discovered the guardian's secret. He was just a mechanical clockwork statue.",
+      "image_prompt": "Shocking reveal beat scene: Basbusa, a small orange cat with a blue scarf, looks closely as an open mechanical hatch on the tall ticket guardian reveals glowing internal brass gears and springs inside a robotic mannequin. Nouga, a small pale cream cat (not orange) with a top hat, shines a small flashlight into the mechanism."
+    },
+    {
+      "narration": "توقف بسبوسة تروس الكاروسيل وتنهي السحر، ولا تلاحق المفتاح الذهبي وسط الخطر وتخاطر بالحبس؟ انتظروا الجزء الخامس!",
+      "narration_en": "Will Basbusa stop the carousel gears now? Or chase the golden key inside danger? Stay tuned for part five!",
+      "image_prompt": "Identical low-angle medium full shot as scene 1, at the dark mirror maze entrance with eerie green neon lighting. Basbusa, a small orange cat wearing a bright blue scarf, stands in the exact same pose as scene 1. In the dark background behind the glass reflections, a glowing golden key floats above moving gears."
+    }
+  ],
+  "end_question": "لو مكان بسبوسة هتختار أسرار الكاروسيل ولا الهرب؟",
+  "end_question_en": "Would you pick secrets or escape?",
+  "cliffhanger": "توقف بسبوسة تروس الكاروسيل وتنهي السحر، ولا تلاحق المفتاح الذهبي وسط الخطر وتخاطر بالحبس؟",
+  "story_type": "rival-conflict",
+  "opening_line": "بسبوسة تحدت الحارس ودخلت متاهة المرايا",
+  "beat_scene": 4,
+  "state": {
+    "episode": 4,
+    "location": "داخل متاهة المرايا وغرفة التحكم السرية",
+    "goal": "توقف تروس الكاروسيل وتعرف سر المفتاح الذهبي قبل الفجر",
+    "danger": "فخاخ متاهة المرايا وانغلاق الأبواب التلقائي",
+    "story": "مدينة الألعاب المهجورة",
+    "setting": "abandoned amusement park mirror maze, glowing reflections, secret control room, copper gears, golden key",
+    "conflict_type": "secret",
+    "ending_structure": "choice forced",
+    "companion": {
+      "name": "نوجا",
+      "role": "friend",
+      "description": "a small PALE CREAM / off-white cat (explicitly NOT orange, NOT ginger, no orange fur anywhere) with a chipped black top hat and a red bow tie, half Basbusa's size, always holding a brass ticket punch"
+    },
+    "used": {
+      "settings": [
+        "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
+        "abandoned amusement park mirror maze, glowing reflections, secret control room, copper gears, golden key"
+      ],
+      "conflicts": [
+        "mystery",
+        "rescue",
+        "bargain",
+        "secret"
+      ],
+      "endings": [
+        "choice forced"
+      ],
+      "types": [
+        "mystery",
+        "action-chase",
+        "rival-conflict"
+      ],
+      "hook_styles": [
+        "action",
+        "danger_warning",
+        "challenge"
+      ]
+    }
+  },
+  "format_issues": [],
+  "build_tag": "full_flags_part7_2026-11-28",
+  "danger_first": true,
+  "loop_end": true,
+  "hook_mode": "default",
+  "part": 4,
+  "voice_style": "v1_plain_original",
+  "voice_name": "Charon",
+  "voice_tempo": 1.108,
+  "voice_s": 34.0,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v3_sentence_timed",
+  "caption_sentence_starts": [
+    0.0,
+    3.94,
+    7.25,
+    13.75,
+    19.52,
+    25.66,
+    32.57
+  ],
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 19.52,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_reuse_first": true,
+  "duration_s": 35.2,
+  "loop_ssim": 0.344,
+  "loop_luma_diff": 5.2,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.8,
+  "loop_ok": false
+}
