@@ -30,6 +30,9 @@ Two lessons from the lantern clip (Flow, 2026-12-04):
 
 **The ending** names the cost of the choice, and the comment question is short enough to answer in three words. No tease for tomorrow.
 
+## The story rule (Sherif 2026-12-04)
+Gripping AND understandable, not visual surprises. Every episode has a WANT, an OBSTACLE, a TURN and an ENDING a stranger follows with no explanation, in 15-22s, with the hook in the first frame. The script step writes the one-sentence story first (want, obstacle, turn, ending). After the images, `pipeline/storycheck.py` shows a vision model the frames in order and asks what story it sees. A fail triggers ONE rework (rewrite the scenes, redraw); a second fail parks the slot through the checklist. Why: the bakery-flood episode was a striking image with no stated want or problem, and Sherif could not follow it.
+
 ## Thumbnails
 
 - Shorts: no text at all (Sherif, 2026-12-04). The thumbnail is a frame from the clip: `pipeline/gen_thumbnail.py` takes scene 1, the surprise frame, unless the episode names a `beat_scene`, and lifts saturation slightly.

@@ -41,6 +41,17 @@ def main() -> None:
     else:
         lo, hi = 17.5, 35.5
 
+    if standalone:
+        try:
+            sr = json.loads((ROOT / "story_check_report.json").read_text(encoding="utf-8"))
+            if sr.get("pass") is False:
+                fails.append("story check failed after the one rework: " + ", ".join(sr.get("fails") or [])
+                             + " | viewer saw: " + str(sr.get("viewer_sentence")))
+        except FileNotFoundError:
+            warns.append("no story check report (vision outage or check skipped)")
+        except Exception as e:
+            warns.append(f"story check report unreadable: {e}")
+
     if "للأطفال" in text:
         fails.append("contains للأطفال (never frame it as for children)")
 

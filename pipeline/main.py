@@ -7,6 +7,17 @@ if os.environ.get("STANDALONE") == "1":
     STEPS = [("standalone.py" if s == "gen_script.py" else
               "gen_silence.py" if s == "gen_voice.py" else s) for s in STEPS if s != "vote.py"]
 for step in STEPS:
+    if step == "assemble.py" and os.environ.get("STANDALONE") == "1":
+        # Story check (Sherif 2026-12-04): want, obstacle, turn, ending visible in the
+        # frames. One rework (rewrite the scenes, redraw) on a fail; a second fail is left
+        # in story_check_report.json and checklist.py parks the slot.
+        sc = subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
+        if sc.returncode != 0:
+            print("== story rework (once)", flush=True)
+            rw = subprocess.run([sys.executable, str(HERE / "standalone.py"), "rework"], check=False)
+            if rw.returncode == 0:
+                subprocess.run([sys.executable, str(HERE / "gen_images.py")], check=False)
+                subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
     if step == "upload.py":
         # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped
         # slot - park at the manual gate and let the user decide via go-/nogo- tag.

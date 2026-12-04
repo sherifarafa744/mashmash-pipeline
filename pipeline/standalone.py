@@ -39,8 +39,21 @@ loaf of bread as big as a door), a rescue vehicle where no vehicle fits, somethi
 that turns out to be something else. It is a surprise, not a plot: no villain needed,
 no explanation in words.
 
+STORY FIRST, HOOK SECOND (Sherif 2026-12-04, after he could not follow the bakery
+episode: he wants GRIPPING AND UNDERSTANDABLE stories, not visual surprises). Every
+episode has a clear WANT (what Basbusa is trying to get or save), an OBSTACLE (what goes
+wrong or stands in the way), a TURN (the moment things change: she tries something, or
+something unexpected helps or hurts) and an ENDING (how it turned out, with a feeling).
+A stranger must follow all four from the pictures and captions with no explanation. The
+episode reduces to ONE plain sentence: "<who> wants <what>, but <what goes wrong>, so
+<what she does>, and <how it ends>". Write that sentence first, then build the scenes
+from it. The visual surprise is only the hook of the first frame; it never replaces the
+story. A striking image with no want, no obstacle and no ending is a failed episode.
+
 Return STRICT JSON only:
-{"title": "...", "title_en": "...", "surprise": "...", "surprise_en": "...",
+{"story_sentence": "...", "story_sentence_en": "...", "want": "...", "problem": "...",
+ "turn": "...", "ending": "...",
+ "title": "...", "title_en": "...", "surprise": "...", "surprise_en": "...",
  "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "..."}, ...],
  "end_question": "...", "end_question_en": "...", "story_type": "silent_twist"}
 
@@ -107,6 +120,11 @@ def problems(ep):
     scenes = ep.get("scenes") or []
     if not (5 <= len(scenes) <= 6):
         out.append(f"{len(scenes)} scenes (need 5 or 6)")
+    for k in ("story_sentence", "story_sentence_en", "want", "problem", "turn", "ending"):
+        if not (ep.get(k) or "").strip():
+            out.append(f"missing {k} (every episode has a want, an obstacle (problem), a turn and an ending)")
+    if len((ep.get("story_sentence_en") or "").split()) > 30:
+        out.append("story_sentence_en over 30 words: it must be one plain sentence")
     if not (ep.get("surprise") or "").strip():
         out.append("missing surprise")
     if not (ep.get("surprise_en") or "").strip():
@@ -181,7 +199,8 @@ def main() -> None:
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"
             "RECENT EPISODES (do not reuse their setting, title shape, first-frame idea or "
             "kind of surprise): " + json.dumps(recent_episodes(), ensure_ascii=False) + "\n"
-            "Remember: no voiceover, no spoken narration, 15-22 seconds, ONE visual surprise "
+            "Remember: first write the one-sentence story (want, obstacle, turn, ending), "
+            "and make the pictures show all four. No voiceover, no spoken narration, 15-22 seconds, ONE visual surprise "
             "that is unmistakable in the first frame, short beat captions in Arabic with the "
             "English under them, the Egyptian place, exactly one orange cat, no part number, "
             "no cliffhanger, no continuation hook.")
@@ -238,7 +257,54 @@ def main() -> None:
     st["next"] = ""
     st_path.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
     print("standalone episode written:", ep.get("title"), "| premise:", premise["id"])
+    print("story sentence:", ep.get("story_sentence_en"))
+
+
+def rework() -> None:
+    """One rewrite after the story check failed (Sherif 2026-12-04): same premise, same
+    slot, the scenes rewritten so a stranger sees the want and the problem. Rewrites
+    episode.json only; the caller regenerates the images."""
+    ep = json.loads((ROOT / "episode.json").read_text(encoding="utf-8"))
+    rep = {}
+    try:
+        rep = json.loads((ROOT / "story_check_report.json").read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    user = ("This silent Basbusa Short FAILED the story check: a viewer could not follow it from "
+            "the pictures and captions alone.\nWHAT THE VIEWER SAW: " + json.dumps(rep, ensure_ascii=False) +
+            "\nTHE EPISODE: " + json.dumps(ep, ensure_ascii=False) +
+            "\nRewrite it, same premise and same place. Make ONE plain sentence (want, obstacle, turn, ending) and rebuild every scene so the want is visible, the obstacle is visible in "
+            "the picture, the turn is visible, and the last scene shows how it turned out. Keep the format rules.")
+    errs, new = None, None
+    for attempt in range(3):
+        txt = one_pass(user if attempt == 0 else user + f"\nYour previous answer broke: {errs}. Fix it.")
+        try:
+            new = extract_json(txt)
+        except Exception as e:
+            errs = f"unparseable JSON ({e})"
+            new = None
+            continue
+        errs = problems(new)
+        if not errs:
+            break
+        new = None
+    if new is None:
+        raise SystemExit(f"story rework failed the rules: {errs}")
+    se = (new.get("surprise_en") or "").strip()
+    if se and new.get("scenes"):
+        new["scenes"][0]["image_prompt"] = ((new["scenes"][0].get("image_prompt") or "").strip()
+            + " THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: " + se)
+    for k in ("standalone", "silent", "part", "cliffhanger", "premise_id"):
+        new[k] = ep.get(k, new.get(k))
+    new.setdefault("story_type", ep.get("story_type", "silent_twist"))
+    new["opening_line"] = (new["scenes"][0].get("caption") or "").strip()
+    new["reworked"] = True
+    (ROOT / "episode.json").write_text(json.dumps(new, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("story rework written:", new.get("title"), "|", new.get("story_sentence_en"))
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "rework":
+        rework()
+    else:
+        main()

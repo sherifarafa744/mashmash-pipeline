@@ -72,6 +72,24 @@
         "a next-part tease in a standalone",
         "a spoken or written hook for tomorrow"
       ]
+    },
+    "story": {
+      "goal": "Gripping AND understandable (Sherif 2026-12-04). Every episode has a clear WANT, an OBSTACLE, a TURN and an ENDING that a stranger follows with no explanation, in 15-22s. The first-frame surprise is the hook, never the story.",
+      "must": [
+        "write the one sentence first: '<character> wants <something concrete>, but <what goes wrong>, so <what she does>, and <how it ends>'",
+        "scene 1: the hook and the want are clear in the first frame",
+        "scene 2-3: the obstacle shown in the picture, not only in a caption",
+        "scene 4: the turn, a visible action or change",
+        "last scene: the ending, with a feeling",
+        "every caption is one beat of that sentence"
+      ],
+      "must_not": [
+        "no striking image without a want, an obstacle and an ending",
+        "no story that needs the script to be understood"
+      ],
+      "lessons": [
+        "2026-12-04 bakery flood (Sherif): 'I did not understand the story at all.' Striking image, no stated want or problem. He wants gripping and understandable, not surprises. Build every episode from its one-sentence story first."
+      ]
     }
   },
   "cast_lock": {

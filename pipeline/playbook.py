@@ -37,6 +37,7 @@ def prompt_block() -> str:
            "  Never: " + "; ".join(b["first_frame"]["must_not"]) + ".",
            "  " + b["first_frame"]["say_it_as_a_picture"],
            "",
+           "STORY - " + b["story"]["goal"] + " Must: " + "; ".join(b["story"]["must"]) + ". Never: " + "; ".join(b["story"]["must_not"]) + ".",
            "MOTION BEAT - " + b["motion"]["goal"] + " Must: " + "; ".join(b["motion"]["must"]) + ".",
            "REACTION BEAT - " + b["reaction"]["goal"] + " Must: " + "; ".join(b["reaction"]["must"]) + ".",
            "ENDING - " + b["ending"]["goal"] + " Must: " + "; ".join(b["ending"]["must"])
