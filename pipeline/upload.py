@@ -155,8 +155,10 @@ def post_comment(vid: str, tok: str, ep: dict) -> None:
     commentThreads.insert is covered by the youtube.force-ssl scope. Pinning
     has no API - a human pins it in Studio if wanted. Never fails the run."""
     vote = ep.get("vote") or {}
+    if ep.get("comment_text"):  # Flow episode: its own comment question, regardless of the vote switch
+        vote_on = True
     try:
-        vote_on = json.loads((ROOT / "config.json").read_text()).get("vote", True)
+        vote_on = vote_on if ep.get("comment_text") else json.loads((ROOT / "config.json").read_text()).get("vote", True)
     except Exception:
         vote_on = True
     if not vote_on and not ep.get("celebration"):

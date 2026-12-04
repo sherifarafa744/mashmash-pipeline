@@ -15,6 +15,9 @@ on:
         description: '1 = run even if the slot already has an episode'
         required: false
 
+permissions:
+  contents: write
+
 jobs:
   flow:
     runs-on: ubuntu-latest
