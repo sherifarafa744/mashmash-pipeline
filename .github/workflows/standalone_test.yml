@@ -7,6 +7,10 @@ name: standalone-test
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   test:
     runs-on: ubuntu-latest

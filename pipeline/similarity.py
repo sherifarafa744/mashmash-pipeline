@@ -101,6 +101,8 @@ def main() -> None:
             break
     for r in last:
         ol = r.get("opening_line") or ""
+        if ep.get("silent"):
+            break  # no voiceover: there is no spoken opener to compare
         if ol and (opener_shape(ol) == opener_shape(opening)
                    or " ".join(ol.split()[:2]) == " ".join(opening.split()[:2])):
             matched.append("opening spoken line")
