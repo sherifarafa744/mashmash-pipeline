@@ -66,9 +66,12 @@ Rules:
   image model can draw it ("a whole bakery oven turned into a red fire truck, as tall as
   the house, parked inside the narrow alley"). The English line is attached to the
   scene 1 image prompt, so it must describe the picture, not the idea.
-- captions: one short Arabic caption per scene, at most 6 words, Egyptian dialect, the
-  beat itself ("الفرن بقى عربية إطفاء", "العيش طلع أكبر من الباب") - not narration, no
-  dialogue, no question. caption_en: the same beat in 2-4 English words.
+- captions: the STORY is told by on-screen captions (Sherif 2026-12-04, no voiceover): one
+  plain Egyptian Arabic sentence per scene, at most 10 words, that says what is happening
+  in that beat so a stranger follows the story from the captions alone ("بسبوسة وعدت
+  صاحب الفرن بأول عيش الصبح", "ماسورة المية انفجرت والعجين غرق"). Each caption is one beat
+  of the story sentence: want, obstacle, turn, ending. No dialogue, no question.
+  caption_en: the same sentence in plain English, at most 8 words.
 - The story still resolves: scenes 2-5 show the consequence and the fix, and the last
   caption closes it with a feeling. No cliffhanger, no "انتظروا", no next part, no
   الجزء, no part number anywhere in the title or captions.
@@ -141,10 +144,12 @@ def problems(ep):
         cap = (sc.get("caption") or "").strip()
         if not cap:
             out.append(f"scene {i} missing caption")
-        elif len(cap.split()) > 6:
-            out.append(f"scene {i} caption over 6 words")
+        elif len(cap.split()) > 10:
+            out.append(f"scene {i} caption over 10 words")
         if not (sc.get("caption_en") or "").strip():
             out.append(f"scene {i} missing caption_en")
+        elif len(sc["caption_en"].split()) > 8:
+            out.append(f"scene {i} caption_en over 8 words")
         if not sc.get("image_prompt"):
             out.append(f"scene {i} missing image_prompt")
         if sc.get("narration"):

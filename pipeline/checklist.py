@@ -70,8 +70,8 @@ def main() -> None:
         fails.append(f"duration {dur:.1f}s is outside {lo:.1f}-{hi:.1f}s")
 
     if standalone:
-        max_ar = int(fmt.get("caption_ar_max_words", 6))
-        max_en = int(fmt.get("caption_en_max_words", 4))
+        max_ar = int(fmt.get("caption_ar_max_words", 10))
+        max_en = int(fmt.get("caption_en_max_words", 8))
         for i, sc in enumerate(ep.get("scenes") or [], 1):
             cap = (sc.get("caption") or "").strip()
             en = (sc.get("caption_en") or "").strip()

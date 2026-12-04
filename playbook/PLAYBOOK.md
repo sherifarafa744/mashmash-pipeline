@@ -10,7 +10,7 @@ Silent standalone, one per slot (Sherif, 2026-12-03/04). The arc format is retir
 
 - 15-22 seconds, 5-6 scenes, no voiceover.
 - One visual surprise, unmistakable in the first frame and named in the title.
-- 5-6 short captions, Arabic at most 6 words, English under it at most 4.
+- 5-6 story captions, one plain sentence per beat: Arabic at most 10 words, English under it at most 8. The captions tell the story (Sherif 2026-12-04); no voiceover. Revisit a short ending voice line after a week if the stranger test still fails.
 - The story resolves inside the episode: no part number, no "الجزء", no "انتظروا".
 - The Egyptian place is part of the surprise, not a backdrop, and it is named in the title.
 - The last beat leaves a choice with a cost, then one comment question sits on its own dark plate.

@@ -13,12 +13,13 @@
         6
       ],
       "voiceover": false,
-      "caption_ar_max_words": 6,
-      "caption_en_max_words": 4,
+      "caption_ar_max_words": 10,
+      "caption_en_max_words": 8,
       "comment_card": true,
       "place_in_title": true,
       "part_number": false,
-      "cliffhanger": false
+      "cliffhanger": false,
+      "captions": "story captions: one plain sentence per beat (want, obstacle, turn, ending), no voiceover (Sherif 2026-12-04)"
     }
   },
   "beats": {
