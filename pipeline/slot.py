@@ -60,25 +60,13 @@ def main() -> None:
         except Exception:
             pass
         print(arc)
-    elif cmd == "mode":  # which kind of episode a slot gets (Sherif 2026-12-03)
-        try:
-            hour = int(sys.argv[2])
-        except Exception:
-            hour = 9
-        try:
-            cfg = json.load(open("config.json"))
-            ep4 = json.load(open("story_state_arc4.json")).get("episode", 0)
-            fin4 = finale_for(cfg, "4", ep4) or 5
-            arc4_open = ep4 < fin4
-        except Exception:
-            arc4_open = True
-        # arc4 keeps the 09/15 slots while it has parts left; everything else is a
-        # standalone episode (self-contained, no parts). After arc4 closes, all slots
-        # are standalone.
-        # The workflow wraps this in story_state_arc<N>.json / arc<N>, so print the
-        # NUMBER, not "arc4" (that produced story_state_arcarc4.json and killed the
-        # 05Z build on 2026-12-04).
-        print("4" if hour in (9, 15) and arc4_open else "standalone")
+    elif cmd == "mode":  # which kind of episode a slot gets
+        # Sherif 2026-12-04: the arc format is retired. Three arc episodes in a row
+        # failed the same family of checks (repeated story type, caption collisions,
+        # style and cast drift, openers over the cap, cliffhangers), so every slot is
+        # now a self-contained silent standalone. The arc code below and in
+        # gen_script.py stays for the record; nothing selects it any more.
+        print("standalone")
     elif cmd == "guard":
         if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and dt.datetime.now(dt.timezone.utc) < parse(PAUSE_UNTIL):
             print("skip")  # scheduled builds paused until the Gemini/Cloudflare quotas reset (user decision)
@@ -86,6 +74,12 @@ def main() -> None:
         arc = os.environ.get("ARC_NUM", "")
         try:  # a new storyline stays off until the user approves it (config arcN_approved)
             if not json.load(open("config.json")).get(f"arc{arc}_approved", True):
+                print("skip")
+                return
+        except Exception:
+            pass
+        try:  # arc format retired 2026-12-04: a dispatch that asks for an arc builds nothing
+            if arc not in ("", "standalone") and json.load(open("config.json")).get("arc_format_retired"):
                 print("skip")
                 return
         except Exception:

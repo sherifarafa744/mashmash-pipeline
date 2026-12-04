@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       arc:
-        description: 'Which story arc to run (3 or 4; leave empty to pick by slot like the cron does)'
+        description: 'Arcs are retired (2026-12-04); leave empty. Any arc number here is refused by the guard.'
         default: ''
       upload_mode:
         description: 'hold (default) = upload PRIVATE with no schedule right after the build, a job in the run flips it public at the slot (same as part 6); direct = wait for the slot then upload public; scheduled = YouTube publishAt'
@@ -58,8 +58,8 @@ jobs:
           if [ -n "${{ github.event.inputs.publish_at }}" ]; then PUBLISH_AT="${{ github.event.inputs.publish_at }}"; fi
           H=$(date -u -d "$PUBLISH_AT" +%H)
           if [ -n "$ARC" ]; then arc="$ARC"; else
-            # Sherif 2026-12-03: arc4 keeps 09/15 until its part 5; every other slot
-            # is a standalone episode (self-contained, no parts, no cliffhanger).
+            # Sherif 2026-12-04: the arc format is retired - every slot is a
+            # standalone episode (self-contained, no parts, no cliffhanger).
             arc=$(python3 pipeline/slot.py mode $H)
           fi
           echo "publish_at=$PUBLISH_AT" >> "$GITHUB_OUTPUT"

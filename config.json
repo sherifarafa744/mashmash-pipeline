@@ -31,5 +31,7 @@
   "successor_note": "After its finale an arc hands its slots to the successor: arc2 -> arc3 (port cat gang), arc1 -> arc4 (new story, gated by arc4_approved until the user approves the premise).",
   "arc4_approved": true,
   "arc4_approved_note": "Approved by the user 2026-11-30 (relayed): the funfair arc starts after the arc1 finale on part 11. 5 parts, finale on part 5.",
-  "arc3_note": "2026-12-03: arc3 finale (part 5) stopped by the similarity gate and parked by Sherif's decision - the 20:00 slot stayed empty. arc3_approved false keeps the 12Z/18Z cron from rebuilding the parked finale until he decides; set true to let it build again (with a different setting, never the port)."
+  "arc3_note": "2026-12-03: arc3 finale (part 5) stopped by the similarity gate and parked by Sherif's decision - the 20:00 slot stayed empty. arc3_approved false keeps the 12Z/18Z cron from rebuilding the parked finale until he decides; set true to let it build again (with a different setting, never the port).",
+  "arc_format_retired": true,
+  "arc_format_retired_note": "Sherif 2026-12-04: the arc format is retired. Three arc episodes in a row failed the same family of checks (repeated story type, caption collisions, style and cast drift, openers over the word cap, cliffhangers), so every slot is a self-contained silent standalone. arc4 p5 does not run; the arc3 finale stays parked. Nothing deletes the old arc videos."
 }
