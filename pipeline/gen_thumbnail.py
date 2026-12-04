@@ -19,6 +19,26 @@ def main() -> None:
     if not scene1.exists():
         scene1 = ROOT / "scenes" / "scene1.png"
     import re
+    if ep.get("standalone") or ep.get("silent"):
+        # Sherif 2026-12-04: no text on Shorts thumbnails. The thumbnail is a strong frame
+        # from the clip itself. Scene 1 is the surprise by format (impossible thing large,
+        # Basbusa in the shot), so it is the default; beat_scene can override it.
+        n = len(ep.get("scenes", [])) or 5
+        pick = ep.get("beat_scene")
+        pick = pick if isinstance(pick, int) and 1 <= pick <= n else 1
+        src = ROOT / "scenes" / f"scene{pick}.png"
+        if not src.exists():
+            src = ROOT / "scenes" / "scene1.png"
+        out = ROOT / "thumb.jpg"
+        # Warm, saturated, slightly darker background; keep the vertical frame whole.
+        vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,eq=saturation=1.2:contrast=1.06"
+        for q in (3, 5, 8, 12):  # thumbnails.set limit is 2 MB
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf", vf,
+                            "-frames:v", "1", "-q:v", str(q), str(out)], check=True)
+            if out.stat().st_size < 1_900_000:
+                break
+        print(f"thumbnail (no text, scene {pick}):", out, out.stat().st_size, "bytes")
+        return
     # Emoji render as tofu boxes in Noto Naskh Arabic - strip them from the burned title.
     title = re.sub(r"[^0-9A-Za-z\u0600-\u06FF\u0750-\u077F\s?!.،:؛\-]", "", ep["title"].replace(" | بسبوسة", "")).strip()
     ass = ROOT / "thumb.ass"

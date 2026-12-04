@@ -4,8 +4,14 @@
   "why": "Every build reads this before it writes a prompt. It is built from our own results, not from general advice: each lesson names the episode or clip that taught it.",
   "format": {
     "silent_standalone": {
-      "duration_s": [15, 22],
-      "scenes": [5, 6],
+      "duration_s": [
+        15,
+        22
+      ],
+      "scenes": [
+        5,
+        6
+      ],
       "voiceover": false,
       "caption_ar_max_words": 6,
       "caption_en_max_words": 4,
@@ -85,7 +91,23 @@
   },
   "place": {
     "required_in_title": true,
-    "examples": ["المنصورة", "القاهرة", "الإسكندرية", "طنطا", "المطرية", "السيدة زينب", "خان الخليلي", "الكورنيش", "الترام", "سوق", "حارة", "فرن بلدي", "جامع", "ميدان", "شارع"],
+    "examples": [
+      "المنصورة",
+      "القاهرة",
+      "الإسكندرية",
+      "طنطا",
+      "المطرية",
+      "السيدة زينب",
+      "خان الخليلي",
+      "الكورنيش",
+      "الترام",
+      "سوق",
+      "حارة",
+      "فرن بلدي",
+      "جامع",
+      "ميدان",
+      "شارع"
+    ],
     "rule": "The Egyptian place is part of the story, not a backdrop: the surprise only works because of where it happens."
   },
   "forbidden": [
@@ -95,5 +117,16 @@
     "an opening longer than 7 words",
     "the port, the docks, the chest and the cat gang (closed settings, Sherif 2026-12-04)",
     "two videos in one slot"
-  ]
+  ],
+  "thumbnail": {
+    "shorts": "No text at all (Sherif 2026-12-04). The thumbnail is a strong frame from the clip itself.",
+    "frame": [
+      "the cat is big, 50-70% of the frame",
+      "one clear emotion on the face; scared, sad or shocked beats smiling",
+      "the threat or glowing object is visible",
+      "warm saturated colour, dark glowing background"
+    ],
+    "long_compilations": "One or two words at most, yellow then white, thick black outline, never over the face, never touching an edge.",
+    "source": "competitor sweep 2026-12-04: top cat-story Shorts are mostly textless, a small scared cat beside something big"
+  }
 }

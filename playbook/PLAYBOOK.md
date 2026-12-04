@@ -30,6 +30,13 @@ Two lessons from the lantern clip (Flow, 2026-12-04):
 
 **The ending** names the cost of the choice, and the comment question is short enough to answer in three words. No tease for tomorrow.
 
+## Thumbnails
+
+- Shorts: no text at all (Sherif, 2026-12-04). The thumbnail is a frame from the clip: `pipeline/gen_thumbnail.py` takes scene 1, the surprise frame, unless the episode names a `beat_scene`, and lifts saturation slightly.
+- Pick for: the cat big (50-70% of the frame), one clear emotion on her face (scared, sad or shocked beats smiling), the threat or glowing object visible, warm saturated colour on a dark glowing background.
+- Long compilations are the exception: one or two words, yellow then white, thick black outline, never over the face, never touching an edge.
+- Source: the competitor sweep of 2026-12-04, where the biggest cat-story Shorts are mostly textless.
+
 ## Cast and style lock
 
 - Exactly one orange cat. Any other cat is pale cream, grey or black, and never wears the scarf.
