@@ -55,8 +55,9 @@ def main() -> None:
         except Exception as e:
             warns.append(f"STORY UNCHECKED: report unreadable: {e}")
 
+    hard = []
     if "للأطفال" in text:
-        fails.append("contains للأطفال (never frame it as for children)")
+        hard.append("contains للأطفال (never frame it as for children)")
 
     title = (ep.get("title") or "").strip()
     if len(title) > 70:
@@ -92,10 +93,15 @@ def main() -> None:
 
     for w in warns:
         print("CHECKLIST WARN:", w)
+    if hard:
+        for f in hard:
+            print("CHECKLIST HARD FAIL:", f)
+        print("CHECKLIST: hard fail - the episode is not uploaded")
+        sys.exit(2)
     if fails:
         for f in fails:
-            print("CHECKLIST FAIL:", f)
-        print(f"CHECKLIST: {len(fails)} problem(s) - parking the slot")
+            print("CHECKLIST FLAG:", f)
+        print(f"CHECKLIST: {len(fails)} flag(s) - publishing anyway, review after (Sherif 2026-12-05)")
         sys.exit(1)
     print(f"CHECKLIST: pass ({'standalone' if standalone else 'arc'}, {dur:.1f}s, place: {places[0] if places else '-'})")
 

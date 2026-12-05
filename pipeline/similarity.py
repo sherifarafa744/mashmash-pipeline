@@ -96,11 +96,11 @@ def main() -> None:
     style = ep.get("art_style_idx")
     stype = ep.get("story_type", "")
 
-    matched, detail = [], {}
+    matched, detail, warned = [], {}, []
     prev_rows = [r for r in last if r.get("arc") != ep.get("arc") or r.get("part") != ep.get("part")]
     for r in last:
         if r.get("title") and title_sig(r["title"]) == title_sig(title):
-            matched.append("title structure")
+            warned.append("title structure")
             detail["title structure"] = f"same shape as '{r['title']}' (part {r.get('part')})"
             break
     for r in last:
@@ -125,12 +125,12 @@ def main() -> None:
             break
     same_style_prev = bool(last) and style is not None and last[-1].get("art_style_idx") == style
     if same_style_prev:
-        matched.append("art style (identical to previous episode)")
+        warned.append("art style (identical to previous episode)")
         detail["art style"] = f"style {style} = previous episode's style"
     else:
         for r in last:
             if style is not None and r.get("art_style_idx") == style:
-                matched.append("art style")
+                warned.append("art style")
                 detail["art style"] = f"style {style} seen at part {r.get('part')}"
                 break
     for r in last:
@@ -141,18 +141,20 @@ def main() -> None:
             detail["story type"] = f"'{stype}' same as part {r.get('part')}"
             break
 
-    stop = same_style_prev or len(matched) > 1
+    stop = len(matched) > 1  # title structure and art style are warnings only (Sherif 2026-12-05)
     blocks = caption_blocks(ep)
     bad_blocks = [b for b in blocks if b["block_height_px"] > 700]
     if bad_blocks:
         stop = True
     report = {"episode_title": title, "part": ep.get("part"), "stop": stop,
-              "matched_axes": matched, "detail": detail,
+              "matched_axes": matched, "warnings": warned, "detail": detail,
               "caption_layout": {"checked": len(blocks), "problems": bad_blocks},
               "compared_against": [{"part": r.get("part"), "title": r.get("title")} for r in last]}
     (ROOT / "similarity_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     (ROOT / "similarity_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("SIMILARITY:", "STOP" if stop else "OK", "-", len(matched), "axis match(es):", matched)
+    if warned:
+        print("SIMILARITY WARN (not blocking):", warned)
     for k, v in detail.items():
         print(f"  {k}: {v}")
     print(f"CAPTION LAYOUT: {len(blocks)} caption block(s) checked,"

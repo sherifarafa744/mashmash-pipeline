@@ -41,7 +41,11 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "") -> None:
                 out = json.load(r)
             break
         except urllib.error.HTTPError as e:
-            print(f"scene {i} attempt {attempt + 1}: HTTP {e.code} {e.read().decode()[:300]}", flush=True)
+            body_txt = e.read().decode()
+            print(f"scene {i} attempt {attempt + 1}: HTTP {e.code} {body_txt[:300]}", flush=True)
+            if e.code == 429 and "daily free allocation" in body_txt:
+                print("IMAGE QUOTA OUT: Cloudflare daily allocation used up, failing fast (no point waiting)", flush=True)
+                raise SystemExit(1)
             if e.code not in (429, 500, 502, 503, 504):
                 raise
             time.sleep(min(60 * (attempt + 1), 300))
@@ -75,7 +79,7 @@ def main() -> None:
     except Exception as e:
         print("image check skipped:", e)
         return
-    for rnd in range(3):
+    for rnd in range(1):  # one regeneration pass only (Sherif 2026-12-05: save the image quota, then publish with a flag)
         imgs = [(i, ROOT / "scenes" / f"scene{i}.png")
                 for i in range(1, len(ep["scenes"]) + 1)
                 if (ROOT / "scenes" / f"scene{i}.png").exists()]
@@ -94,8 +98,12 @@ def main() -> None:
             if sn == 1 and surprise:
                 extra += (" IMPORTANT: the impossible thing dominates the frame - " + surprise +
                           " - huge and filling the picture, with Basbusa small beside it.")
-            gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
-    print("image check: still not clean after 3 rounds - the pre-publish gate decides")
+            try:
+                gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
+            except SystemExit:  # quota out during the redraw: keep the images we have
+                print("redraw skipped (image quota out): keeping the existing scene image", flush=True)
+                break
+    print("image check: not clean after the one regeneration pass - publishing with a flag, review after")
 
 
 if __name__ == "__main__":
