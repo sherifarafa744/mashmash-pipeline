@@ -57,6 +57,10 @@ def caption_blocks(ep):
     for i, s in enumerate(ep.get("scenes") or []):
         ar = (s.get("narration") or "").strip()
         en = (s.get("narration_en") or "").strip()
+        if not ar and (s.get("caption") or "").strip():
+            # Silent standalone: the story is told by one caption per scene
+            # (caption / caption_en), up to 10 Arabic words. Check those too.
+            ar, en = s["caption"].strip(), (s.get("caption_en") or "").strip()
         ar_s = [x for x in SENT_SPLIT.split(ar) if x]
         en_s = [x for x in SENT_SPLIT.split(en) if x]
         if not ar_s:
