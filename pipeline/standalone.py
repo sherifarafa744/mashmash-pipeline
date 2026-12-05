@@ -56,7 +56,7 @@ Return STRICT JSON only:
 {"story_sentence": "...", "story_sentence_en": "...", "want": "...", "problem": "...",
  "turn": "...", "ending": "...", "clues": ["...", "..."], "open_end": "...", "shock_scene": 3,
  "title": "...", "title_en": "...", "surprise": "...", "surprise_en": "...",
- "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "...", "shot": "wide", "rival": false, "speaker": "(long episode only)", "narration": "(long episode only: the line spoken)"}, ...],
+ "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "...", "shot": "wide", "rival": false, "hold": false, "speaker": "(long episode only)", "narration": "(long episode only: the line spoken)"}, ...],
  "end_question": "...", "end_question_en": "...", "story_type": "silent_twist"}
 
 Rules:
@@ -115,6 +115,17 @@ Rules:
   given in the user message (TITLE SHAPE) and rotates every episode; never use the
   pattern "بسبوسة و<something> في <place>" unless the shape says so. title_en: a short
   English version in the same shape.
+- SHOT PLAN FOR THE LONG EPISODE (reel analysis, 10 shots): (a) at least 3 PROP INSERT shots
+  ("shot": "detail"): a close picture of a clue object (the key, a footprint, a torn feather,
+  the stopped clock) with no character in it, large and sharp, placed right when a line
+  mentions it; (b) SHOT / REVERSE-SHOT for the dialogue: when the speaker changes, the next
+  picture is the other character (over-shoulder or close-up), so the viewer sees who is talking
+  and who reacts; (c) at least 2 "reaction" close-ups of a shocked face; (d) exactly TWO HELD
+  BEATS, the two biggest moments (the twist and the final cliffhanger): each is TWO consecutive
+  scenes both marked "hold": true that show the SAME framing, same camera and same background,
+  with only the expression or pose changed (the artist uses one seed for the pair), so the
+  picture dissolves softly and slowly pushes in for about 8 seconds while two lines are spoken.
+  Every other scene has "hold": false.
 - ACTION IN PROGRESS (Sherif 2026-12-05): when a caption or line states an action (pulling
   the wood, blaming her, apologising, running), that scene's image_prompt shows the action
   happening mid-motion (a paw gripping and pulling the wedge, a cat pointing at her, cats
@@ -176,7 +187,7 @@ def title_shape():
     return TITLE_SHAPES[n % len(TITLE_SHAPES)]
 
 
-SOFT_WORDS = ("over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
+SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
               "caption_en over", "end_question too long", "title opens with the same word")
 
 
@@ -216,9 +227,19 @@ def problems(ep):
             out.append(f"title must contain 'الجزء {pn}' (this is part {pn} of a two-part mystery)")
         if f"Part {pn}" not in (ep.get("title_en") or ""):
             out.append(f"title_en must contain 'Part {pn}'")
+    if mode.is_long():  # shot plan (soft: published with a flag, never costs a slot)
+        shots_l = [(sc.get("shot") or "").lower() for sc in scenes]
+        if shots_l.count("detail") < 3:
+            out.append("needs at least 3 detail (prop insert) shots (soft)")
+        if shots_l.count("reaction") < 2:
+            out.append("needs at least 2 reaction close-ups (soft)")
+        holds = [i for i, sc in enumerate(scenes) if sc.get("hold")]
+        if not (len(holds) == 4 and holds[1] == holds[0] + 1 and holds[3] == holds[2] + 1):
+            out.append("needs exactly two held beats of two consecutive 'hold' scenes (soft)")
+    hold_flags = [bool(sc.get("hold")) for sc in scenes]
     shots = [(sc.get("shot") or "").lower() for sc in scenes]
-    if any(not x for x in shots) or any(a == b for a, b in zip(shots, shots[1:])):
-        out.append("every scene needs a shot, never the same shot twice in a row")
+    if any(not x for x in shots) or any(a == b and not (hold_flags[k] and hold_flags[k + 1]) for k, (a, b) in enumerate(zip(shots, shots[1:]))):
+        out.append("every scene needs a shot, never the same shot twice in a row (soft)")
     for k in ("story_sentence", "story_sentence_en", "want", "problem", "turn", "ending"):
         if not (ep.get(k) or "").strip():
             out.append(f"missing {k} (every episode has a want, an obstacle (problem), a turn and an ending)")

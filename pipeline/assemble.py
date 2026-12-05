@@ -125,13 +125,21 @@ def main() -> None:
         k = 1 if d < 3.4 and i != 1 else (3 if d >= 7.4 else 2)
         if i == 1:
             k = 2
+        _sc = ep["scenes"][i - 1] if i - 1 < len(ep["scenes"]) else {}
+        _hold = bool(_sc.get("hold"))
+        _hold_second = _hold and i >= 2 and bool(ep["scenes"][i - 2].get("hold")) and not ep["scenes"][i - 2].get("_second")
+        if _hold:
+            k = 1  # held beat: no inner cuts, one slow push-in carried across the pair
         cuts = [int(total_frames * j / k) for j in range(k + 1)]
         chains, labels = [], []
         for j in range(k):
             fr = max(8, cuts[j + 1] - cuts[j])
             shock_i = int(ep.get("shock_scene") or 3)
             shot_i = ((ep["scenes"][i - 1].get("shot") or "") if i - 1 < len(ep["scenes"]) else "").lower()
-            if i == shock_i and j == 0:
+            if _hold and not (i == shock_i and j == 0):
+                zoom = (f"z='min(1.12+0.12*on/{fr - 1},1.24)':x='iw/2-(iw/zoom/2)'" if _hold_second
+                        else f"z='min(1+0.12*on/{fr - 1},1.12)':x='iw/2-(iw/zoom/2)'")
+            elif i == shock_i and j == 0:
                 zoom = f"z='min(1.15+0.5*on/{fr - 1},1.65)':x='iw/2-(iw/zoom/2)'"        # hard push-in on the face at the shock beat
             elif i == 1 and j == 0:
                 zoom = f"z='min(1.12+0.14*on/{fr - 1},1.26)':x='iw/2-(iw/zoom/2)'"       # punch-in

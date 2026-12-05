@@ -26,11 +26,14 @@ ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten,
            "duplicate of Basbusa, no other orange animal anywhere in the frame.")
 
 
-def gen_one(i: int, scene: dict, style_idx: int, extra: str = "") -> None:
+def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> None:
     prompt = image_prompt(scene_description(scene), style_idx)
     if extra:
         prompt = prompt + " " + extra
-    body = json.dumps({"prompt": prompt, "steps": 4}).encode()
+    payload = {"prompt": prompt, "steps": 4}
+    if seed is not None:
+        payload["seed"] = int(seed)  # hold pairs share a seed: same framing, only the pose changes
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell",
         data=body, headers={"Authorization": f"Bearer {TOKEN}",
@@ -69,8 +72,13 @@ def main() -> None:
     (ROOT / "scenes").mkdir(exist_ok=True)
     for old in (ROOT / "scenes").glob("scene*.png"):  # never reuse a stale image from an earlier build
         old.unlink()
+    hold_n = 0
     for i, scene in enumerate(ep["scenes"], 1):
-        gen_one(i, scene, style_idx)
+        seed = None
+        if scene.get("hold"):
+            seed = 7000 + (hold_n // 2) * 131 + len(ep.get("title") or "")
+            hold_n += 1
+        gen_one(i, scene, style_idx, seed=seed)
 
     surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
     if os.environ.get("IMAGE_CHECK", "1") != "1":
