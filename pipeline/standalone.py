@@ -84,9 +84,11 @@ Rules:
 - The story still resolves: scenes 2-5 show the consequence and the fix, and the last
   caption closes it with a feeling. No cliffhanger, no "انتظروا", no next part, no
   الجزء, no part number anywhere in the title or captions.
-- Title: the surprise first (بسبوسة + the impossible thing), under 70 characters, 1-2
-  emojis, and it names the Egyptian place where it happens. title_en: a short English
-  version.
+- Title: under 70 characters, 1-2 emojis, names the Egyptian place where it happens, and
+  tells the want or the trouble so a stranger wants to know how it ends. Its SHAPE is
+  given in the user message (TITLE SHAPE) and rotates every episode; never use the
+  pattern "بسبوسة و<something> في <place>" unless the shape says so. title_en: a short
+  English version in the same shape.
 - image_prompt: English visual description, no text in the image. Exactly ONE orange
   cat (Basbusa) in every scene, always wearing her blue scarf; every other cat is
   cream, grey or black and never wears the scarf. Never two orange cats in one scene.
@@ -126,9 +128,32 @@ def recent_episodes(n=5):
              "setting": r.get("setting")} for r in rows[-n:]]
 
 
+TITLE_SHAPES = [
+    ("question", "a question a viewer wants answered, e.g. مين هينقذ ... في <place>؟"),
+    ("exclamation", "an exclamation about the trouble, e.g. الحقوا! ... في <place> 😱"),
+    ("statement", "a short plain statement of what Basbusa does, starting with a verb, e.g. بسبوسة بتنقذ ... في <place>"),
+    ("contrast", "a contrast or stakes line, e.g. ... بس ... في <place>"),
+    ("countdown", "a ticking-clock line, e.g. ... قبل ما ... في <place>"),
+]
+
+
+def title_shape():
+    try:
+        n = sum(1 for _ in open(ROOT / "episode_log.jsonl", encoding="utf-8"))
+    except Exception:
+        n = 0
+    return TITLE_SHAPES[n % len(TITLE_SHAPES)]
+
+
 def problems(ep):
     out = []
     title = ep.get("title") or ""
+    try:  # never two titles in a row that open the same way (bakery/Ferris wheel both: "بسبوسة و...")
+        prev = [r.get("title") or "" for r in recent_episodes(2)]
+        if prev and title.split() and prev[-1].split() and title.split()[0].lstrip("و") == prev[-1].split()[0].lstrip("و"):
+            out.append("title opens with the same word as the previous episode's title: change the shape")
+    except Exception:
+        pass
     scenes = ep.get("scenes") or []
     if not (5 <= len(scenes) <= 6):
         out.append(f"{len(scenes)} scenes (need 5 or 6)")
@@ -214,7 +239,9 @@ def extract_json(txt: str):
 
 def main() -> None:
     premise, data, path = pick_premise()
+    shp = title_shape()
     user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
+            f"TITLE SHAPE for this episode: {shp[0]} - {shp[1]}. Do not open the title with \"بسبوسة و\".\n"
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"
             "RECENT EPISODES (do not reuse their setting, title shape, first-frame idea or "
             "kind of surprise): " + json.dumps(recent_episodes(), ensure_ascii=False) + "\n"

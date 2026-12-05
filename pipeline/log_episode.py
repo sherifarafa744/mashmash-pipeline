@@ -25,6 +25,12 @@ if ep.get("standalone"):
         row["story_check_reason"] = "no report"
     if ep.get("reworked"):
         row["story_reworked"] = True
+try:
+    _gf = json.loads((ROOT / "gate_flags.json").read_text(encoding="utf-8")).get("flags") or []
+    if _gf:
+        row["gate_flags"] = _gf
+except Exception:
+    pass
 with open(ROOT / "episode_log.jsonl", "a") as f:
     f.write(json.dumps(row, ensure_ascii=False) + "\n")
 print("logged:", row)

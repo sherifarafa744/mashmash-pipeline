@@ -10,7 +10,7 @@ for step in STEPS:
     if step == "assemble.py" and os.environ.get("STANDALONE") == "1":
         # Story check (Sherif 2026-12-04): want, obstacle, turn, ending visible in the
         # frames. One rework (rewrite the scenes, redraw) on a fail; a second fail is left
-        # in story_check_report.json and checklist.py parks the slot.
+        # in story_check_report.json and checklist.py flags it (never parks).
         sc = subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
         if sc.returncode != 0:
             print("== story rework (once)", flush=True)
@@ -28,7 +28,25 @@ for step in STEPS:
         # Pre-publish checklist (playbook/PLAYBOOK.md): the agreed format rules, checked
         # on the built episode. A failure parks the slot exactly like a gate stop.
         cl = subprocess.run([sys.executable, str(HERE / "checklist.py")], check=False)
-        if sim.returncode != 0 or chk.returncode != 0 or cl.returncode != 0 or os.environ.get("GATE") == "1":
+        # Sherif 2026-12-05: continuity beats strict review. Nobody answers a go/nogo tag,
+        # so a gate stop NEVER parks a slot: the stops become flags in the log and in the
+        # run output, the episode publishes, and review happens after. Only a hard rule
+        # (checklist exit 2, e.g. framing it as for children) keeps an episode off. GATE=1
+        # (an explicit manual dispatch) still pauses for a go/nogo tag.
+        import json as _json
+        flags = []
+        if sim.returncode != 0:
+            flags.append("similarity")
+        if chk.returncode != 0:
+            flags.append("character")
+        if cl.returncode == 2:
+            raise SystemExit("hard checklist rule broken: the episode is not uploaded")
+        if cl.returncode != 0:
+            flags.append("checklist")
+        pathlib.Path("gate_flags.json").write_text(_json.dumps({"flags": flags}), encoding="utf-8")
+        if flags:
+            print("GATE FLAGS (publishing anyway, review after):", ", ".join(flags), flush=True)
+        if os.environ.get("GATE") == "1":
             subprocess.run([sys.executable, str(HERE / "gate.py")], check=True)
     if step == "gen_thumbnail.py":
         # Report-only ffmpeg checks (black frames, silence, loudness, frozen video).
