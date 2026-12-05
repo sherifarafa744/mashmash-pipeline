@@ -17,6 +17,8 @@ episode.json says "standalone": true).
 Runs standalone too: python pipeline/standalone.py
 """
 import json, os, pathlib, sys, time, urllib.request
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mode
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -182,12 +184,11 @@ def problems(ep):
     title = ep.get("title") or ""
     try:  # never two titles in a row that open the same way (bakery/Ferris wheel both: "بسبوسة و...")
         prev = [r.get("title") or "" for r in recent_episodes(2)]
-        if prev and title.split() and prev[-1].split() and title.split()[0].lstrip("و") == prev[-1].split()[0].lstrip("و"):
+        if mode.long_part() != 2 and prev and title.split() and prev[-1].split() and title.split()[0].lstrip("و") == prev[-1].split()[0].lstrip("و"):
             out.append("title opens with the same word as the previous episode's title: change the shape")
     except Exception:
         pass
     scenes = ep.get("scenes") or []
-    import mode
     lo_n, hi_n = (12, 12) if mode.is_long() else (5, 6)
     if not (lo_n <= len(scenes) <= hi_n):
         out.append(f"{len(scenes)} scenes (need {lo_n}" + (f"-{hi_n})" if hi_n != lo_n else ")"))
@@ -200,10 +201,16 @@ def problems(ep):
             out.append("shock_scene must be a scene number")
     except Exception:
         out.append("shock_scene must be a number")
-    if mode.is_long():
+    if mode.is_speaking():
         spk = [sc.get("speaker") for sc in scenes]
-        if "Basbusa" not in spk or spk.count("Ghorab") < 2:
+        if "Basbusa" not in spk or spk.count("Ghorab") < (2 if mode.is_long() else 1):
             out.append("both speakers must talk (Basbusa and Ghorab, Ghorab at least twice)")
+    pn = mode.long_part()
+    if pn:
+        if f"الجزء {pn}" not in title:
+            out.append(f"title must contain 'الجزء {pn}' (this is part {pn} of a two-part mystery)")
+        if f"Part {pn}" not in (ep.get("title_en") or ""):
+            out.append(f"title_en must contain 'Part {pn}'")
     shots = [(sc.get("shot") or "").lower() for sc in scenes]
     if any(not x for x in shots) or any(a == b for a, b in zip(shots, shots[1:])):
         out.append("every scene needs a shot, never the same shot twice in a row")
@@ -221,7 +228,7 @@ def problems(ep):
         out.append("missing surprise")
     if not (ep.get("surprise_en") or "").strip():
         out.append("missing surprise_en (the English description the image is drawn from)")
-    if "الجزء" in (title or ""):
+    if "الجزء" in (title or "") and not mode.long_part():
         out.append("title contains الجزء")
     if "انتظروا" in json.dumps(ep, ensure_ascii=False):
         out.append("contains انتظروا (continuation hook)")
@@ -231,11 +238,11 @@ def problems(ep):
         out.append("missing title_en")
     for i, sc in enumerate(scenes, 1):
         cap = (sc.get("caption") or "").strip()
-        if mode.is_long():
+        if mode.is_speaking():
             nar = (sc.get("narration") or "").strip()
             if not nar:
                 out.append(f"scene {i} missing narration (long episodes have a voiceover)")
-            elif len(nar.split()) > 9:
+            elif len(nar.split()) > (9 if mode.is_long() else 6):
                 out.append(f"scene {i} narration too long")
             if (sc.get("speaker") or "") not in ("Basbusa", "Ghorab"):
                 out.append(f"scene {i} speaker must be Basbusa or Ghorab")
@@ -250,7 +257,7 @@ def problems(ep):
             out.append(f"scene {i} caption_en over 8 words")
         if not sc.get("image_prompt"):
             out.append(f"scene {i} missing image_prompt")
-        if sc.get("narration") and not mode.is_long():
+        if sc.get("narration") and not mode.is_speaking():
             out.append(f"scene {i} has narration (silent format has no voice)")
     q = (ep.get("end_question") or "").strip()
     if not q:
@@ -297,14 +304,36 @@ def extract_json(txt: str):
 
 
 def main() -> None:
-    premise, data, path = pick_premise()
+    if mode.long_part() == 2 and (mode.last_long_row() or {}).get("mystery"):
+        _m = mode.last_long_row()["mystery"]
+        premise, data, path = {"id": _m.get("premise_id") or "part1", "continues": _m}, None, None
+    else:
+        premise, data, path = pick_premise()
     shp = title_shape()
-    import mode
-    mode_note = ("LONG EPISODE: exactly 12 scenes (12 shots), about 43 seconds, captions at most 6 Arabic words; "
-                 "the best story of the day: 3 clues, a real twist, the open last beat. The CHARACTERS SPEAK: every scene has a \"speaker\" (Basbusa or Ghorab, both speak) and a \"narration\" "
-                 "field with the exact line (at most 7 Arabic words, 70-85 words in total) as a tense back-and-forth dialogue; "
-                 "that line is also the on-screen caption." if mode.is_long()
-                 else "NORMAL EPISODE: 5 or 6 scenes, 15-22 seconds.")
+    pn = mode.long_part()
+    if mode.is_long():
+        mode_note = ("LONG EPISODE: exactly 12 scenes (12 shots), about 43 seconds. The CHARACTERS SPEAK: every scene has a "
+                     "\"speaker\" (Basbusa or Ghorab, both speak, Ghorab at least twice) and a \"narration\" field with the exact "
+                     "line (at most 7 Arabic words, 70-85 words in total) as a tense back-and-forth dialogue; that line is also "
+                     "the on-screen caption. The best story of the day: 3 clues, a real twist.")
+        if pn == 1:
+            mode_note += (" THIS IS PART 1 OF A TWO-PART MYSTERY: it ends on a CLIFFHANGER (the last line or clue raises the "
+                          "big question, open_end says exactly what Part 2 must answer). The title contains 'الجزء 1' (for "
+                          "example '... | الجزء 1') and title_en contains 'Part 1'. The question card asks viewers who "
+                          "they suspect, not about a next part.")
+        elif pn == 2:
+            lr = mode.last_long_row() or {}
+            mode_note += (" THIS IS PART 2: continue the SAME mystery with the same setting, Basbusa and Ghorab, picking up "
+                          "exactly at the open_end of Part 1, using its clues, and SOLVE it with a payoff and a warm ending. "
+                          "The title contains 'الجزء 2' and title_en 'Part 2'. PART 1 (do not contradict it): "
+                          + json.dumps(lr.get("mystery"), ensure_ascii=False))
+    elif mode.is_speaking():
+        mode_note = ("NORMAL EPISODE WITH A SHORT TWO-VOICE EXCHANGE: 5 or 6 scenes, 15-22 seconds. Every scene has a "
+                     "\"speaker\" (Basbusa or Ghorab, Ghorab at least once) and a \"narration\" field with the exact short "
+                     "line spoken (at most 5 Arabic words, 20-28 words in total), a quick tense exchange; it is also the "
+                     "on-screen caption.")
+    else:
+        mode_note = "NORMAL EPISODE: 5 or 6 scenes, 15-22 seconds."
     user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
             f"TITLE SHAPE for this episode: {shp[0]} - {shp[1]}. Do not open the title with \"بسبوسة و\".\n"
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"
@@ -350,9 +379,13 @@ def main() -> None:
               "first shot: " + se)
     ep["standalone"] = True
     ep["silent"] = True
-    if mode.is_long():
+    if mode.is_speaking():
         ep["silent"] = False
         ep["narrated"] = True
+        if mode.is_long():
+            ep["mystery_slot"] = True
+            if mode.long_part():
+                ep["part_no"] = mode.long_part()
         for sc in ep["scenes"]:
             sc["caption"] = sc["narration"].strip()
         try:
@@ -368,8 +401,9 @@ def main() -> None:
     (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Premise spent: never hand it to a second episode.
-    premise["used_at"] = os.environ.get("PUBLISH_AT") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if path is not None:
+        premise["used_at"] = os.environ.get("PUBLISH_AT") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     st_path = ROOT / os.environ.get("STORY_STATE", "story_state_standalone.json")
     try:

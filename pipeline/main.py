@@ -8,7 +8,7 @@ if os.environ.get("STANDALONE") == "1":
               "gen_silence.py" if s == "gen_voice.py" else s) for s in STEPS if s != "vote.py"]
 sys.path.insert(0, str(HERE))
 import mode as _mode
-if os.environ.get("STANDALONE") == "1" and _mode.is_long():
+if os.environ.get("STANDALONE") == "1" and _mode.is_speaking():
     # Long mystery slot (Sherif 2026-12-05): Arabic voiceover (Gemini TTS, no weaker fallback).
     STEPS = [("gen_voice.py" if s == "gen_silence.py" else s) for s in STEPS]
 for step in STEPS:

@@ -53,8 +53,11 @@ def main() -> None:
     elif ep.get("standalone"):
         # Self-contained story (Sherif 2026-12-03): no part number anywhere, no arc
         # playlist, no cliffhanger line in the description.
-        base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
-        base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
+        if ep.get("part_no"):  # two-part mystery: the part number stays in the title
+            base = ep["title"].strip()
+        else:
+            base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
+            base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         en = (ep.get("title_en") or "").strip()
         title = base
         if en:

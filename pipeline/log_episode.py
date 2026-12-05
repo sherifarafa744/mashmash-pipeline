@@ -25,6 +25,16 @@ if ep.get("standalone"):
         row["story_check_reason"] = "no report"
     if ep.get("reworked"):
         row["story_reworked"] = True
+if ep.get("narrated") and ep.get("mystery_slot"):
+    row["long"] = True
+    row["part_no"] = ep.get("part_no")
+    row["mystery"] = {"story_sentence_en": ep.get("story_sentence_en"), "want": ep.get("want"),
+                      "problem": ep.get("problem"), "turn": ep.get("turn"), "clues": ep.get("clues"),
+                      "open_end": ep.get("open_end"), "title": ep.get("title"), "premise_id": ep.get("premise_id"),
+                      "beats_en": [sc.get("caption_en") for sc in ep.get("scenes") or []],
+                      "image_cast": "Basbusa (orange cat, blue scarf) and Ghorab (black crow)"}
+if ep.get("narrated"):
+    row["speaking"] = True
 try:
     _gf = json.loads((ROOT / "gate_flags.json").read_text(encoding="utf-8")).get("flags") or []
     if _gf:

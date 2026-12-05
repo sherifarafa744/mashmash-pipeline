@@ -19,3 +19,50 @@ def is_long() -> bool:
         return int(pa[11:13]) in LONG_HOURS_UTC
     except Exception:
         return False
+
+
+def is_speaking() -> bool:
+    """The characters talk (two-voice dialogue): always on the long slot; on the other slots
+    when config.json has "speak_all": true (turned on after the long slot's first dialogue worked)."""
+    if is_long():
+        return True
+    if os.environ.get("SPEAK") in ("0", "1"):
+        return os.environ["SPEAK"] == "1"
+    try:
+        import json, pathlib
+        cfg = json.loads((pathlib.Path(__file__).resolve().parent.parent / "config.json").read_text(encoding="utf-8"))
+        return bool(cfg.get("speak_all"))
+    except Exception:
+        return False
+
+
+def _log_rows():
+    import json, pathlib
+    rows = []
+    try:
+        for line in (pathlib.Path(__file__).resolve().parent.parent / "episode_log.jsonl").read_text(encoding="utf-8").splitlines():
+            try:
+                rows.append(json.loads(line))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return rows
+
+
+def last_long_row():
+    for r in reversed(_log_rows()):
+        if r.get("long"):
+            return r
+    return None
+
+
+def long_part() -> int:
+    """Long slot two-part mystery (Sherif 2026-12-05): 1 = new mystery ending on a cliffhanger,
+    2 = continue and solve the last long episode's mystery. 0 on the other slots."""
+    if not is_long():
+        return 0
+    if os.environ.get("TWO_PART") == "0":
+        return 0
+    last = last_long_row()
+    return 2 if (last and last.get("part_no") == 1 and last.get("mystery")) else 1
