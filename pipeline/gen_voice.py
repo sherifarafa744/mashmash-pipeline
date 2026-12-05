@@ -32,6 +32,29 @@ def synthesize(text: str) -> bytes:
     return base64.b64decode(out["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
 
+def synthesize_dialogue(lines) -> bytes:
+    """Gemini multi-speaker TTS (max 2 speakers): Basbusa and Ghorab, each with their own voice."""
+    voices = {"Basbusa": os.environ.get("BASBUSA_VOICE", "Leda"), "Ghorab": os.environ.get("GHORAB_VOICE", VOICE)}
+    text = ("اقرأ هذا الحوار كحكاية لغز مشوقة، كل شخصية بصوتها، إيقاع سريع، توتر يزيد، "
+            "وقفة قصيرة قبل الكشف، وابدأ فوراً بدون مقدمة:\n"
+            + "\n".join(f"{sp}: {t}" for sp, t in lines))
+    body = json.dumps({
+        "contents": [{"parts": [{"text": text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+                {"speaker": sp, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}
+                for sp, v in voices.items()]}},
+        },
+    }).encode()
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={API_KEY}",
+        data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        out = json.load(r)
+    return base64.b64decode(out["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+
+
 def main() -> None:
     ep = json.loads((ROOT / "episode.json").read_text())
     beat = ep.get("beat_scene")  # 1-based scene holding the shock/twist beat
@@ -40,19 +63,31 @@ def main() -> None:
         # A short dramatic beat right before the shock line (TTS honors "..." and line breaks).
         lines.append(sc["narration"])
     full = "\n".join(lines)
-    prefix = ("اقرأ بصوت فرحان ومحتفل، طاقة عيد من أول كلمة، وقفة قصيرة بين كل جملة:\n"
+    suspense = ("اقرأ كحكوتي لغز مشوق بصوت منخفض متوتر، ابدأ فوراً بأول جملة، إيقاع سريع، "
+                "وقفة قصيرة قبل كل كشف، وارفع الحماس عند المفاجأة:\n")
+    prefix = suspense if ep.get("narrated") else ("اقرأ بصوت فرحان ومحتفل، طاقة عيد من أول كلمة، وقفة قصيرة بين كل جملة:\n"
               if ep.get("celebration") else
               "ابدأ فوراً بأول جملة بدون أي مقدمة أو تردد، اقرأ كحكوتي بحماس عالي من أول كلمة، وقفة قصيرة بين كل جملة:\n")
-    ep["voice_style"] = "v1_plain_original"
-    ep["voice_name"] = VOICE
+    if not ep.get("narrated"):
+        ep["voice_style"] = "v1_plain_original"
+        ep["voice_name"] = VOICE
     (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     import retry
     pcm = None
     try:
         # Retry Gemini TTS over a long window; leave ~15 min for images + assembly.
+        dialogue = ep.get("narrated") and len({sc.get("speaker") for sc in ep["scenes"]} & {"Basbusa", "Ghorab"}) == 2
+        if dialogue:
+            ep["voice_style"] = "v2_dialogue_2voices"
+            ep["voice_name"] = "Leda+" + VOICE
+            (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
+            dl = [(sc["speaker"], sc["narration"]) for sc in ep["scenes"]]
+            synth = lambda: synthesize_dialogue(dl)
+        else:
+            synth = lambda: synthesize(prefix + full)
         pcm = None if os.environ.get("FORCE_TTS_FALLBACK") else retry.call(
-            lambda: synthesize(prefix + full), "voice", reserve_s=900, cap_s=7200, spacing_s=240)
+            synth, "voice", reserve_s=900, cap_s=7200, spacing_s=240)
     except SystemExit:
         if os.environ.get("ALLOW_WEAK_FALLBACK") != "1":
             raise
@@ -90,6 +125,19 @@ def main() -> None:
     # than a short episode, so length alone never aborts a build (only logged).
     # Pitch-preserving atempo, bounded to 0.95-1.15 so the voice stays natural.
     # Out of bounds: leave the voice alone and let the format issue below flag it.
+    if ep.get("narrated"):
+        # Long mystery: target about 40s of voice (band 34-44); never aborts the slot.
+        want = d0 / 41.0 if (d0 > 44 or d0 < 34) else None
+        if want is not None and 0.9 <= want <= 1.2:
+            tempo = want
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "voice_clean.wav", "-af", f"atempo={tempo:.3f}", "voice_fast.wav"],
+                           cwd=ROOT, check=True)
+            (ROOT / "voice_fast.wav").replace(ROOT / "voice_clean.wav")
+        ep["voice_tempo"] = round(tempo, 3)
+        ep["voice_s"] = round(dur(ROOT / "voice_clean.wav"), 1)
+        (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
+        print("narrated voice ready:", ep["voice_s"], "s")
+        return
     if not ep.get("celebration"):
         want = None
         if d0 > 34.6:

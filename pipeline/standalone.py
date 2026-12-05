@@ -54,7 +54,7 @@ Return STRICT JSON only:
 {"story_sentence": "...", "story_sentence_en": "...", "want": "...", "problem": "...",
  "turn": "...", "ending": "...", "clues": ["...", "..."], "open_end": "...", "shock_scene": 3,
  "title": "...", "title_en": "...", "surprise": "...", "surprise_en": "...",
- "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "...", "shot": "wide", "rival": false}, ...],
+ "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "...", "shot": "wide", "rival": false, "speaker": "(long episode only)", "narration": "(long episode only: the line spoken)"}, ...],
  "end_question": "...", "end_question_en": "...", "story_type": "silent_twist"}
 
 Rules:
@@ -97,6 +97,15 @@ Rules:
 - SHOTS: give every scene a "shot", varied, never the same shot twice in a row: one of
   close-up, low-angle, wide, reaction, over-shoulder, detail. Use "reaction" (her shocked
   face) at the twist. "shock_scene" is the 1-based scene number of the twist/reveal.
+- LONG EPISODE ONLY (the user message says so): the CHARACTERS SPEAK, like in a cartoon
+  mystery (Sherif 2026-12-05): no narrator. Give every scene a "speaker" ("Basbusa" or
+  "Ghorab", the only two voices; both must speak, Ghorab at least twice) and a "narration"
+  field holding the exact line that character says, in Egyptian Arabic, at most 7 words,
+  70-85 words in all. Basbusa is curious and brave, Ghorab sly and evasive, and the lines
+  answer each other as a back-and-forth dialogue with tension rising to the twist ("إنت
+  عارف حاجة يا غراب؟"). The scene picture shows the character who is speaking. Other
+  characters stay silent. The spoken line is also the on-screen caption. Keep "caption_en":
+  a short English gloss.
 - CAPTIONS ARE READ 1-3 WORDS AT A TIME in big letters, ONE language only (Arabic is
   shown; caption_en is kept for checks). Write short, punchy Arabic captions, at most 7 words.
 - Title: under 70 characters, 1-2 emojis, names the Egyptian place where it happens, and
@@ -191,6 +200,10 @@ def problems(ep):
             out.append("shock_scene must be a scene number")
     except Exception:
         out.append("shock_scene must be a number")
+    if mode.is_long():
+        spk = [sc.get("speaker") for sc in scenes]
+        if "Basbusa" not in spk or spk.count("Ghorab") < 2:
+            out.append("both speakers must talk (Basbusa and Ghorab, Ghorab at least twice)")
     shots = [(sc.get("shot") or "").lower() for sc in scenes]
     if any(not x for x in shots) or any(a == b for a, b in zip(shots, shots[1:])):
         out.append("every scene needs a shot, never the same shot twice in a row")
@@ -218,6 +231,15 @@ def problems(ep):
         out.append("missing title_en")
     for i, sc in enumerate(scenes, 1):
         cap = (sc.get("caption") or "").strip()
+        if mode.is_long():
+            nar = (sc.get("narration") or "").strip()
+            if not nar:
+                out.append(f"scene {i} missing narration (long episodes have a voiceover)")
+            elif len(nar.split()) > 9:
+                out.append(f"scene {i} narration too long")
+            if (sc.get("speaker") or "") not in ("Basbusa", "Ghorab"):
+                out.append(f"scene {i} speaker must be Basbusa or Ghorab")
+            cap = nar or cap
         if not cap:
             out.append(f"scene {i} missing caption")
         elif len(cap.split()) > (6 if mode.is_long() else 10):
@@ -228,7 +250,7 @@ def problems(ep):
             out.append(f"scene {i} caption_en over 8 words")
         if not sc.get("image_prompt"):
             out.append(f"scene {i} missing image_prompt")
-        if sc.get("narration"):
+        if sc.get("narration") and not mode.is_long():
             out.append(f"scene {i} has narration (silent format has no voice)")
     q = (ep.get("end_question") or "").strip()
     if not q:
@@ -279,7 +301,9 @@ def main() -> None:
     shp = title_shape()
     import mode
     mode_note = ("LONG EPISODE: exactly 12 scenes (12 shots), about 43 seconds, captions at most 6 Arabic words; "
-                 "the best story of the day: 3 clues, a real twist, the open last beat." if mode.is_long()
+                 "the best story of the day: 3 clues, a real twist, the open last beat. The CHARACTERS SPEAK: every scene has a \"speaker\" (Basbusa or Ghorab, both speak) and a \"narration\" "
+                 "field with the exact line (at most 7 Arabic words, 70-85 words in total) as a tense back-and-forth dialogue; "
+                 "that line is also the on-screen caption." if mode.is_long()
                  else "NORMAL EPISODE: 5 or 6 scenes, 15-22 seconds.")
     user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
             f"TITLE SHAPE for this episode: {shp[0]} - {shp[1]}. Do not open the title with \"بسبوسة و\".\n"
@@ -326,6 +350,16 @@ def main() -> None:
               "first shot: " + se)
     ep["standalone"] = True
     ep["silent"] = True
+    if mode.is_long():
+        ep["silent"] = False
+        ep["narrated"] = True
+        for sc in ep["scenes"]:
+            sc["caption"] = sc["narration"].strip()
+        try:
+            if int(ep.get("shock_scene") or 0) >= 2:
+                ep["beat_scene"] = int(ep["shock_scene"])
+        except Exception:
+            pass
     ep["part"] = 0
     ep["cliffhanger"] = ""
     ep["premise_id"] = premise["id"]

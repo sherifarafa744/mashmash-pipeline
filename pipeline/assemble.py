@@ -91,6 +91,21 @@ def main() -> None:
         target = voice_dur + tail
         rest = max(3.5, (target - seg1 + (n - 1) * fade) / (n - 1))
         durs = [seg1] + [rest] * (n - 1)
+    if ep.get("narrated") and voice_dur and n > 1:
+        # Mystery with voiceover (Sherif 2026-12-05): each scene starts on its first spoken
+        # word, so the picture matches what is being said.
+        try:
+            import captions as _cw
+            wt = _cw.word_times(ep, voice, voice_dur)
+            starts, before = [0.0], 0
+            for sc in ep["scenes"][:-1]:
+                before += len([w for w in (_cw.STRIP.sub("", x) for x in (sc.get("narration") or "").split()) if w])
+                starts.append(max(starts[-1] + 1.4, wt[before][1] - 0.15) if before < len(wt) else starts[-1] + 1.4)
+            total_t = voice_dur + tail
+            durs = [(starts[k + 1] - starts[k]) + fade for k in range(n - 1)] + [max(1.6, total_t - starts[-1])]
+            ep["scene_starts_s"] = [round(x, 2) for x in starts]
+        except Exception as e:
+            print("narrated scene timing failed, even spread:", e)
     base = sum(durs) - (n - 1) * fade
     last_extra = max(0.0, voice_dur + tail - base)  # outro hold (1.2s default, 0.35s with tight_cut)
     for i, img in enumerate(scenes, 1):
@@ -144,6 +159,8 @@ def main() -> None:
         cap_mode = json.loads((ROOT / "config.json").read_text()).get("captions", "sentence")
     except Exception:
         cap_mode = "sentence"
+    if ep.get("narrated"):
+        cap_mode = "karaoke"  # words highlighted in step with the voice, 3 at a time
     if ep.get("silent"):
         # Silent episode: captions are the story beats, one per scene (no voice to time to).
         import captions as _cap_s
