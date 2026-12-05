@@ -233,6 +233,64 @@ def scene_caption_events(ep, durs, fade: float, until: float = None) -> list:
     return ev
 
 
+_WH_CACHE = {}
+
+
+def _whisper_words(wav):
+    """Real word timing from faster-whisper (free, local). None when unavailable."""
+    key = str(wav)
+    if key in _WH_CACHE:
+        return _WH_CACHE[key]
+    out = None
+    try:
+        try:
+            import faster_whisper  # noqa: F401
+        except ImportError:
+            import sys
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "faster-whisper"], check=True, timeout=240)
+        from faster_whisper import WhisperModel
+        m = WhisperModel("base", device="cpu", compute_type="int8")
+        segs, _ = m.transcribe(str(wav), language="ar", word_timestamps=True, vad_filter=False)
+        out = [(w.start, w.end) for sg in segs for w in (sg.words or [])]
+    except Exception as e:
+        print("whisper alignment unavailable:", e)
+    _WH_CACHE[key] = out
+    return out
+
+
+def aligned_word_times(ep, wav, dur):
+    """(word, start, end) for every script word. Timing comes from the voice itself (faster-whisper
+    word timestamps, mapped onto the script words by position); falls back to the letter-count
+    estimate from word_times() when whisper is missing or hears far fewer words than the script."""
+    base = word_times(ep, wav, dur)
+    wt = _whisper_words(wav)
+    if not wt or len(wt) < 0.6 * len(base) or len(base) == 0:
+        print("word timing: pause/letter estimate (no usable whisper result)")
+        return base
+    n, m = len(base), len(wt)
+    out = []
+    for i, (w, _a, _b) in enumerate(base):
+        j = min(m - 1, int(round(i * (m - 1) / max(1, n - 1))))
+        a = wt[j][0]
+        out.append([w, a, wt[j][1]])
+    for i in range(n - 1):  # a word lasts until the next one starts (capped)
+        out[i][2] = min(out[i][2] + 0.25, max(out[i][1] + 0.12, out[i + 1][1]))
+    print(f"word timing: whisper ({m} heard / {n} script words)")
+    return [tuple(x) for x in out]
+
+
+def one_word_events(ep, wav, dur) -> list:
+    """Mystery format (reel analysis): ONE word at a time, white with a black stroke, at ~77% of
+    the frame height, shown while it is spoken."""
+    wt = aligned_word_times(ep, wav, dur)
+    ev = []
+    for i, (w, a, b) in enumerate(wt):
+        end = wt[i + 1][1] if i + 1 < len(wt) else min(dur, b + 0.5)
+        end = min(end, a + 1.2)
+        ev.append(f"Dialogue: 0,{ts(a)},{ts(max(end, a + 0.18))},CapOne,,0,0,0,,{{\\an5\\pos(540,1478)}}{RLM}{w}{RLM}")
+    return ev
+
+
 def chunk_caption_events(ep, durs, fade: float, until: float = None) -> list:
     """Mystery format (Sherif 2026-12-05): 1-3 BIG words at a time, centred low, ONE language
     per video (Arabic). Each scene's caption is split into chunks of at most 3 words that

@@ -118,6 +118,24 @@ def main() -> None:
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                            capture_output=True, text=True, cwd=ROOT)
         return float(r.stdout.strip())
+    if ep.get("narrated") and isinstance(ep.get("beat_scene"), int) and 2 <= ep["beat_scene"] <= len(ep["scenes"]):
+        # Silence before the twist (reel analysis): 0.7s of nothing, then the twist line and the hit.
+        try:
+            import captions as _cp
+            d_pre = dur(ROOT / "voice_clean.wav")
+            wt = _cp.word_times(ep, str(ROOT / "voice_clean.wav"), d_pre)
+            nb = sum(len([w for w in (_cp.STRIP.sub("", x) for x in (sc.get("narration") or "").split()) if w])
+                     for sc in ep["scenes"][:ep["beat_scene"] - 1])
+            t_cut = max(0.5, wt[nb][1] - 0.08)
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "voice_clean.wav", "-f", "lavfi", "-t", "0.7",
+                            "-i", "anullsrc=r=24000:cl=mono", "-filter_complex",
+                            f"[0:a]atrim=0:{t_cut:.3f},asetpts=PTS-STARTPTS[a];[0:a]atrim={t_cut:.3f},asetpts=PTS-STARTPTS[b];"
+                            "[a][1:a][b]concat=n=3:v=0:a=1[o]", "-map", "[o]", "voice_gap.wav"], cwd=ROOT, check=True)
+            (ROOT / "voice_gap.wav").replace(ROOT / "voice_clean.wav")
+            ep["twist_silence_s"] = 0.7
+            print(f"twist silence inserted at {t_cut:.2f}s")
+        except Exception as e:
+            print("twist silence skipped:", e)
     d0 = dur(ROOT / "voice_clean.wav")
     tempo = 1.0
     # Final video is voice + ~0.4s; accepted band 18-35s final (voice 17.6-34.6s).

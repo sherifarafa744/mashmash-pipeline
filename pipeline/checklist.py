@@ -40,7 +40,7 @@ def main() -> None:
         lo, hi = lo - 0.5, hi + 0.5
         import mode
         if mode.is_long():
-            lo, hi = 42.0, 48.5
+            lo, hi = 34.0, 50.0
     else:
         lo, hi = 17.5, 35.5
 

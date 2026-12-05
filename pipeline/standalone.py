@@ -103,7 +103,7 @@ Rules:
   mystery (Sherif 2026-12-05): no narrator. Give every scene a "speaker" ("Basbusa" or
   "Ghorab", the only two voices; both must speak, Ghorab at least twice) and a "narration"
   field holding the exact line that character says, in Egyptian Arabic, at most 7 words,
-  70-85 words in all. Basbusa is curious and brave, Ghorab sly and evasive, and the lines
+  55-70 words in all. Basbusa is curious and brave, Ghorab sly and evasive, and the lines
   answer each other as a back-and-forth dialogue with tension rising to the twist ("إنت
   عارف حاجة يا غراب؟"). The scene picture shows the character who is speaking. Other
   characters stay silent. The spoken line is also the on-screen caption. Keep "caption_en":
@@ -194,7 +194,7 @@ def problems(ep):
     except Exception:
         pass
     scenes = ep.get("scenes") or []
-    lo_n, hi_n = (12, 12) if mode.is_long() else (5, 6)
+    lo_n, hi_n = (10, 10) if mode.is_long() else (5, 5)
     if not (lo_n <= len(scenes) <= hi_n):
         out.append(f"{len(scenes)} scenes (need {lo_n}" + (f"-{hi_n})" if hi_n != lo_n else ")"))
     if not (2 <= len(ep.get("clues") or []) <= 3):
@@ -317,9 +317,9 @@ def main() -> None:
     shp = title_shape()
     pn = mode.long_part()
     if mode.is_long():
-        mode_note = ("LONG EPISODE: exactly 12 scenes (12 shots), about 43 seconds. The CHARACTERS SPEAK: every scene has a "
+        mode_note = ("LONG EPISODE: exactly 10 scenes (10 shots), about 43 seconds. The CHARACTERS SPEAK: every scene has a "
                      "\"speaker\" (Basbusa or Ghorab, both speak, Ghorab at least twice) and a \"narration\" field with the exact "
-                     "line (at most 7 Arabic words, 70-85 words in total) as a tense back-and-forth dialogue; that line is also "
+                     "line (at most 7 Arabic words, 55-70 words in total) as a tense back-and-forth dialogue; that line is also "
                      "the on-screen caption. The best story of the day: 3 clues, a real twist.")
         if pn == 1:
             mode_note += (" THIS IS PART 1 OF A TWO-PART MYSTERY: it ends on a CLIFFHANGER (the last line or clue raises the "
@@ -333,12 +333,12 @@ def main() -> None:
                           "The title contains 'الجزء 2' and title_en 'Part 2'. PART 1 (do not contradict it): "
                           + json.dumps(lr.get("mystery"), ensure_ascii=False))
     elif mode.is_speaking():
-        mode_note = ("NORMAL EPISODE WITH A SHORT TWO-VOICE EXCHANGE: 5 or 6 scenes, 15-22 seconds. Every scene has a "
+        mode_note = ("NORMAL EPISODE WITH A SHORT TWO-VOICE EXCHANGE: exactly 5 scenes, 15-22 seconds. Every scene has a "
                      "\"speaker\" (Basbusa or Ghorab, Ghorab at least once) and a \"narration\" field with the exact short "
                      "line spoken (at most 5 Arabic words, 20-28 words in total), a quick tense exchange; it is also the "
                      "on-screen caption.")
     else:
-        mode_note = "NORMAL EPISODE: 5 or 6 scenes, 15-22 seconds."
+        mode_note = "NORMAL EPISODE: exactly 5 scenes, 15-22 seconds."
     user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
             f"TITLE SHAPE for this episode: {shp[0]} - {shp[1]}. Do not open the title with \"بسبوسة و\".\n"
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"

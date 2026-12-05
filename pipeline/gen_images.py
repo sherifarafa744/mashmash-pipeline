@@ -80,7 +80,8 @@ def main() -> None:
     except Exception as e:
         print("image check skipped:", e)
         return
-    for rnd in range(0 if mode.is_long() else 1):  # long episodes: no redraw pass (quota)  # one regeneration pass only (Sherif 2026-12-05: save the image quota, then publish with a flag)
+    for rnd in range(0):  # NO redraw passes (Sherif 2026-12-05: redraws were ~half of the daily image quota); the flag stays in the log
+        #  # long episodes: no redraw pass (quota)  # one regeneration pass only (Sherif 2026-12-05: save the image quota, then publish with a flag)
         imgs = [(i, ROOT / "scenes" / f"scene{i}.png")
                 for i in range(1, len(ep["scenes"]) + 1)
                 if (ROOT / "scenes" / f"scene{i}.png").exists()]

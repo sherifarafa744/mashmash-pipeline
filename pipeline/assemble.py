@@ -30,6 +30,13 @@ CAPLINE_EN_STYLE = ("CapLineEn,Noto Sans,56,&H00E0E0E0,&H000000FF,&H00141414,&H9
 CAPBIG_STYLE = ("CapBig,Noto Naskh Arabic,112,&H00FFFFFF,&H000000FF,&H00141414,&H96000000,"
                 "1,0,0,0,100,100,0,0,1,9,2,2,0,0,0,1")
 
+CAPONE_STYLE = ("CapOne,Noto Naskh Arabic,132,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,"
+                "1,0,0,0,100,100,0,0,1,10,0,5,0,0,0,1")
+PARTCARD_STYLE = ("PartCard,Noto Sans,190,&H0037AFD4,&H000000FF,&H00141414,&H96000000,"
+                  "1,0,0,0,100,100,0,0,1,8,3,5,0,0,0,1")
+PARTCARDAR_STYLE = ("PartCardAr,Noto Naskh Arabic,110,&H0037AFD4,&H000000FF,&H00141414,&H96000000,"
+                    "1,0,0,0,100,100,0,0,1,7,2,5,0,0,0,1")
+
 def ts(sec: float) -> str:
     m, s = divmod(sec, 60)
     return f"0:{int(m):02d}:{s:05.2f}"
@@ -65,6 +72,8 @@ def main() -> None:
     tail = TAIL
     if endq:
         tail = 2.0
+        if ep.get("part_no") == 1:
+            tail = 3.6  # question card, then the gold PART 2 end card
         vd = wav_duration(ROOT / "voice_clean.wav") if (ROOT / "voice_clean.wav").exists() else 0.0
         import mode as _mode
         if vd and vd + tail > 34.5 and not _mode.is_long():  # keep the final Short inside the 18-35s gate
@@ -96,7 +105,7 @@ def main() -> None:
         # word, so the picture matches what is being said.
         try:
             import captions as _cw
-            wt = _cw.word_times(ep, voice, voice_dur)
+            wt = _cw.aligned_word_times(ep, voice, voice_dur)
             starts, before = [0.0], 0
             for sc in ep["scenes"][:-1]:
                 before += len([w for w in (_cw.STRIP.sub("", x) for x in (sc.get("narration") or "").split()) if w])
@@ -173,11 +182,14 @@ def main() -> None:
             sys.path.insert(0, str(pathlib.Path(__file__).parent))
             import captions
             if cap_mode == "karaoke":
-                cap_events = captions.build_events(ep, voice, voice_dur)
+                if ep.get("narrated"):
+                    cap_events = captions.one_word_events(ep, voice, voice_dur)
+                else:
+                    cap_events = captions.build_events(ep, voice, voice_dur)
                 nwords = sum(len(x) for x in captions.sentences(ep))
                 if not cap_events or len(cap_events) < nwords:
                     raise RuntimeError(f"caption events {len(cap_events)} < words {nwords}")
-                ep["caption_style"] = "v2_karaoke_3w"
+                ep["caption_style"] = "v5_one_word" if ep.get("narrated") else "v2_karaoke_3w"
             else:
                 cap_events, sb = captions.sentence_events(ep, voice, voice_dur)
                 if not cap_events:
@@ -193,9 +205,16 @@ def main() -> None:
         try:
             import captions as _cap
             end_events = _cap.end_card_events(endq, "" if ep.get("silent") else (ep.get("end_question_en") or "").strip(),
-                                              voice_dur + 0.25, total)
+                                              voice_dur + 0.25, (total - 2.0) if ep.get("part_no") == 1 else total)
         except Exception as e:
             print("end card skipped:", e)
+    if ep.get("part_no") == 1 and endq:
+        # Gold PART 2 end card (reel analysis, Sherif 2026-12-05): dim the frame, gold "PART 2".
+        g0, g1 = ts(max(0.0, total - 1.9)), ts(total)
+        end_events = list(end_events or [])
+        end_events.append(f"Dialogue: 3,{g0},{g1},PartCard,,0,0,0,,{{\\an7\\pos(0,0)\\1c&H000000&\\1a&H70&\\bord0\\p1}}m 0 0 l 1080 0 1080 1920 0 1920{{\\p0}}")
+        end_events.append(f"Dialogue: 4,{g0},{g1},PartCard,,0,0,0,,{{\\an5\\pos(540,900)\\fad(200,0)}}PART 2")
+        end_events.append(f"Dialogue: 4,{g0},{g1},PartCardAr,,0,0,0,,{{\\an5\\pos(540,1060)\\fad(300,0)}}{{\\rtl}}الجزء التاني")
     subs = build_ass(ep, durs, fade, cap_events, end_events)
     _fv = f",fade=t=out:st={total - FADE_V:.2f}:d={FADE_V}" if FADE_V > 0 else ""
     fx.append(f"[{prev}]subtitles={subs}:fontsdir={FONTDIR}{_fv}[vout]")
@@ -227,7 +246,7 @@ def main() -> None:
             mix_sfx = ""
             last = "[vo2][mduck]amix=inputs=2:duration=longest:normalize=0:weights=1 1[mx]"  # music keeps playing to the very end (no silent tail)
             if beat is not None:
-                ms = max(0, int((beat - 0.3) * 1000))
+                ms = max(0, int((beat - (0.04 if ep.get("narrated") else 0.3)) * 1000))
                 last += f";[{n+2}:a]adelay={ms}|{ms},volume=0.4[sx];[mx][sx]amix=inputs=2:duration=first:normalize=0:weights=1 1[mx2]"
                 mx = "[mx2]"
                 ep["sfx_at_s"] = round(beat, 2)
@@ -281,7 +300,7 @@ def build_ass(ep, durs, fade, cap_events=None, end_events=None) -> str:
     lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
              "[V4+ Styles]",
              "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-             f"Style: Default,{STYLE}", f"Style: Hook,{HOOK_STYLE}", f"Style: {CAP_STYLE}", f"Style: {CAP_EN_STYLE}", f"Style: {CAPLINE_AR_STYLE}", f"Style: {CAPLINE_EN_STYLE}", f"Style: {CAPBIG_STYLE}", "",
+             f"Style: Default,{STYLE}", f"Style: Hook,{HOOK_STYLE}", f"Style: {CAP_STYLE}", f"Style: {CAP_EN_STYLE}", f"Style: {CAPLINE_AR_STYLE}", f"Style: {CAPLINE_EN_STYLE}", f"Style: {CAPBIG_STYLE}", f"Style: {CAPONE_STYLE}", f"Style: {PARTCARD_STYLE}", f"Style: {PARTCARDAR_STYLE}", "",
              "[Events]",
              "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     hook = ep.get("hook_text")

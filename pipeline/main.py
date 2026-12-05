@@ -17,7 +17,7 @@ for step in STEPS:
         # frames. One rework (rewrite the scenes, redraw) on a fail; a second fail is left
         # in story_check_report.json and checklist.py flags it (never parks).
         sc = subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
-        if sc.returncode != 0:
+        if sc.returncode != 0 and os.environ.get("STORY_REWORK") == "1":  # off by default: a rework redraws every image (quota); a story fail is a flag
             print("== story rework (once)", flush=True)
             rw = subprocess.run([sys.executable, str(HERE / "standalone.py"), "rework"], check=False)
             if rw.returncode == 0:
