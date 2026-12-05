@@ -1,0 +1,66 @@
+{
+  "story_sentence": "بسبوسة عايزه تثبت براءتها، بس قطط السوق اتهموها بكسر الساعة، فسلّكت الترس المعطل وشغلتها قبل ما السوق يفتح.",
+  "story_sentence_en": "Basbusa wants to prove her innocence, but cats blame her for the broken market clock, so she clears the jammed gear to restart it before opening.",
+  "want": "تثبت براءتها وتشغل ساعة السوق قبل الافتتاح",
+  "problem": "الساعة مكسورة وقطط العتبة شاكين إنها المتسببة",
+  "turn": "لقيت وتد صندوق خشب محشور بين التروس وشدته بره",
+  "ending": "الساعة اشتغلت ورنت والقطط اعتذروا وقدمولها تفاحة",
+  "title": "بسبوسة وساعة سوق العتبة العملاقة! ⏰🍊",
+  "title_en": "Basbusa and the Giant Market Clock",
+  "surprise": "ساعة حائط خشبية عملاقة بحجم عربية مكسورة في نص سوق العتبة.",
+  "surprise_en": "A giant antique wooden wall clock the size of a minivan, lying cracked in the middle of Ataba market with brass gears spilling onto fruit crates.",
+  "scenes": [
+    {
+      "caption": "ساعة سوق العتبة العملاقة وقعت واتكسرت فجأة.",
+      "caption_en": "The giant market clock crashed and shattered.",
+      "image_prompt": "Eye-level wide shot in 2D cartoon style with vibrant painted backgrounds. In the narrow cobblestone alley of Cairo's Ataba market lined with fruit stalls, a giant antique wooden wall clock the size of a minivan lies cracked open in the center, with oversized brass gears spilled over crates of oranges. Basbusa, a small orange cartoon cat wearing a blue scarf, stands right in front of the giant cracked clock face, eyes wide and jaw open in shock. No humans, exactly one orange cat. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant antique wooden wall clock the size of a minivan, lying cracked in the middle of Ataba market with brass gears spilling onto fruit crates."
+    },
+    {
+      "caption": "قطط السوق فاكرين بسبوسة هي اللي كسرتها.",
+      "caption_en": "The market cats blame Basbusa for it.",
+      "image_prompt": "Medium shot, camera pushes in slightly. Three neighborhood cartoon cats—one sleek grey cat, one fluffy black cat, and one pale cream cat—stand in a semicircle pointing accusatory paws toward Basbusa. Basbusa leans back against a giant fallen brass gear, her ears pressed back in worry and her front paw placed on her chest to protest innocence. Colorful fruit crates background, 2D cartoon style, exactly one orange cat wearing a blue scarf."
+    },
+    {
+      "caption": "بسبوسة لقت خشبة تقيلة محشورة بين التروس.",
+      "caption_en": "Basbusa finds a heavy wedge jamming gears.",
+      "image_prompt": "Close-up angled shot inside the giant clock's broken wooden frame. Basbusa, the small orange cat in her blue scarf, leans forward with determined eyes, pointing her paw directly at a thick splintered fruit-crate wooden wedge wedged tightly between two massive interlocking brass teeth. The grey cat peers over her shoulder in the background, surprised. 2D cartoon style, exactly one orange cat."
+    },
+    {
+      "caption": "شدت الخشبة بكل قوتها والتروس لفت تاني!",
+      "caption_en": "She pulls the wedge and gears spin!",
+      "image_prompt": "Dynamic action shot, camera pans with the movement. Basbusa plants her back paws firmly against an orange crate and heaves backward with all her strength, popping the thick wooden wedge out of the giant brass mechanism. Golden motion lines and cartoon sparks show the enormous brass gears beginning to spin into motion. Basbusa grins triumphantly, wearing her blue scarf, 2D cartoon style, exactly one orange cat."
+    },
+    {
+      "caption": "الساعة دقت وقطط العتبة اعتذروا لبسبوسة.",
+      "caption_en": "The clock chimed and cats apologized.",
+      "image_prompt": "Warm medium-wide shot. The giant wooden clock stands upright against the colorful market stall, its brass pendulum swinging steadily with cheerful chime sound-rings above. The grey, black, and cream cats smile apologetically, with the cream cat respectfully rolling a shiny red apple toward Basbusa. Basbusa stands proudly with her ears perked and a happy smile, wearing her blue scarf. 2D cartoon style, no humans, exactly one orange cat."
+    }
+  ],
+  "end_question": "تفتكر مين اللي وقع الخشبة في التروس؟",
+  "end_question_en": "Who do you think dropped the wedge?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "cairo-market-clock",
+  "opening_line": "ساعة سوق العتبة العملاقة وقعت واتكسرت فجأة.",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.643,
+  "loop_luma_diff": 11.5,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.9,
+  "loop_ok": false
+}

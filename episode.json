@@ -1,53 +1,53 @@
 {
-  "story_sentence": "بسبوسة عاوزة تطمن قطة صغيرة محبوسة فوق الساقية، بس الهوا بيهز العربية والكهربا قطعت، فربطت وشاحها شراع لحد ما الساقية لفت ونزلوا بسلام.",
-  "story_sentence_en": "Basbusa wants to calm a frightened kitten on a stalled Ferris wheel, but harsh sea wind tilts their cart, so she unfurls her scarf to steer them down safely.",
-  "want": "بسبوسة عاوزة تحمي وتطمن القطة الصغيرة المحبوسة معاها فوق الساقية",
-  "problem": "الكهربا قطعت في ملاهي إسكندرية ورياح البحر قلبت الكبينة على ارتفاع عالي",
-  "turn": "بسبوسة فكت وشاحها الأزرق وربطته شراع في تروس الطوارئ ليحركها الهوا",
-  "ending": "الساقية لفت بوزن الرياح ونزلت للأرض بأمان لكن الوشاح طار في البحر",
-  "title": "بسبوسة وترام الساقية على كورنيش إسكندرية 🎡🌊",
-  "title_en": "Basbusa and the Tram Ferris Wheel on Alexandria Corniche",
-  "surprise": "عربية ترام إسكندرية صفرا كاملة متعلقة ككبينة في قمة الساقية فوق البحر",
-  "surprise_en": "a full-size vintage yellow Alexandria tram car serving as the top cabin of a massive Ferris wheel over the dark sea",
+  "story_sentence": "بسبوسة عايزه تثبت براءتها، بس قطط السوق اتهموها بكسر الساعة، فسلّكت الترس المعطل وشغلتها قبل ما السوق يفتح.",
+  "story_sentence_en": "Basbusa wants to prove her innocence, but cats blame her for the broken market clock, so she clears the jammed gear to restart it before opening.",
+  "want": "تثبت براءتها وتشغل ساعة السوق قبل الافتتاح",
+  "problem": "الساعة مكسورة وقطط العتبة شاكين إنها المتسببة",
+  "turn": "لقيت وتد صندوق خشب محشور بين التروس وشدته بره",
+  "ending": "الساعة اشتغلت ورنت والقطط اعتذروا وقدمولها تفاحة",
+  "title": "بسبوسة وساعة سوق العتبة العملاقة! ⏰🍊",
+  "title_en": "Basbusa and the Giant Market Clock",
+  "surprise": "ساعة حائط خشبية عملاقة بحجم عربية مكسورة في نص سوق العتبة.",
+  "surprise_en": "A giant antique wooden wall clock the size of a minivan, lying cracked in the middle of Ataba market with brass gears spilling onto fruit crates.",
   "scenes": [
     {
-      "caption": "عربية ترام متعلقة في أعلى الساقية وبسبوسة محبوسة فوق",
-      "caption_en": "A yellow tram cabin hangs atop the wheel.",
-      "image_prompt": "2D cartoon style, painted background. A gigantic glowing Ferris wheel towering over the dark Alexandria seaside corniche at night. Central and large, the very top cabin of the wheel is an impossible, full-sized vintage yellow Alexandria tram car swaying high above the churning sea waves. Inside the open tram window, Basbusa, a small orange cat wearing a blue scarf, sits next to a tiny frightened cream kitten. Basbusa's eyes are wide with shock, ears standing tall. Slow push in. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a full-size vintage yellow Alexandria tram car serving as the top cabin of a massive Ferris wheel over the dark sea"
+      "caption": "ساعة سوق العتبة العملاقة وقعت واتكسرت فجأة.",
+      "caption_en": "The giant market clock crashed and shattered.",
+      "image_prompt": "Eye-level wide shot in 2D cartoon style with vibrant painted backgrounds. In the narrow cobblestone alley of Cairo's Ataba market lined with fruit stalls, a giant antique wooden wall clock the size of a minivan lies cracked open in the center, with oversized brass gears spilled over crates of oranges. Basbusa, a small orange cartoon cat wearing a blue scarf, stands right in front of the giant cracked clock face, eyes wide and jaw open in shock. No humans, exactly one orange cat. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant antique wooden wall clock the size of a minivan, lying cracked in the middle of Ataba market with brass gears spilling onto fruit crates."
     },
     {
-      "caption": "الكهربا قطعت فجأة والهوا قلب العربية فوق البحر",
-      "caption_en": "The power cuts and sea wind strikes.",
-      "image_prompt": "2D cartoon style. Night shot inside the tilted yellow tram cabin. All carnival lights suddenly black out, leaving only deep moonlight and splashing white ocean waves below. Violent sea winds tilt the cabin sharply. The tiny cream kitten cowers under a wooden bench, shivering. Basbusa, the only orange cat, braces both paws against the brass handrail, her blue scarf whipping frantically in the gale, jaw dropped in deep worry. Low angle, dynamic tilt."
+      "caption": "قطط السوق فاكرين بسبوسة هي اللي كسرتها.",
+      "caption_en": "The market cats blame Basbusa for it.",
+      "image_prompt": "Medium shot, camera pushes in slightly. Three neighborhood cartoon cats—one sleek grey cat, one fluffy black cat, and one pale cream cat—stand in a semicircle pointing accusatory paws toward Basbusa. Basbusa leans back against a giant fallen brass gear, her ears pressed back in worry and her front paw placed on her chest to protest innocence. Colorful fruit crates background, 2D cartoon style, exactly one orange cat wearing a blue scarf."
     },
     {
-      "caption": "بسبوسة بتحاول تحمي القطة الصغيرة والعربية بتفلت",
-      "caption_en": "Basbusa shields the terrified kitten from falling.",
-      "image_prompt": "2D cartoon style. Medium close-up inside the swaying tram cabin. Basbusa reaches out and pulls the tiny shivering cream kitten firmly against her chest, protecting it as the cabin floor tilts toward the open night air. Basbusa's ears are pinned back in fierce determination, eyes fixed on the heavy iron emergency lever outside the window frame. Quick pan with the cabin's sudden shudder."
+      "caption": "بسبوسة لقت خشبة تقيلة محشورة بين التروس.",
+      "caption_en": "Basbusa finds a heavy wedge jamming gears.",
+      "image_prompt": "Close-up angled shot inside the giant clock's broken wooden frame. Basbusa, the small orange cat in her blue scarf, leans forward with determined eyes, pointing her paw directly at a thick splintered fruit-crate wooden wedge wedged tightly between two massive interlocking brass teeth. The grey cat peers over her shoulder in the background, surprised. 2D cartoon style, exactly one orange cat."
     },
     {
-      "caption": "بسبوسة ربطت وشاحها الأزرق شراع يزق التروس",
-      "caption_en": "Basbusa rigs her scarf as a sail.",
-      "image_prompt": "2D cartoon style. Dynamic action beat. Basbusa unties her long blue scarf and lashes it firmly across the external iron gear lever, stretching the blue fabric wide open against the howling sea wind like a taut sail. The fabric catches the gust, forcing the massive rusted cogwheels of the Ferris wheel to creak and turn downward. Basbusa strains with all her weight, gripping the frame. Camera tracks the gear's sudden movement."
+      "caption": "شدت الخشبة بكل قوتها والتروس لفت تاني!",
+      "caption_en": "She pulls the wedge and gears spin!",
+      "image_prompt": "Dynamic action shot, camera pans with the movement. Basbusa plants her back paws firmly against an orange crate and heaves backward with all her strength, popping the thick wooden wedge out of the giant brass mechanism. Golden motion lines and cartoon sparks show the enormous brass gears beginning to spin into motion. Basbusa grins triumphantly, wearing her blue scarf, 2D cartoon style, exactly one orange cat."
     },
     {
-      "caption": "الساقية لفت ونزلتهم، بس الوشاح طار في البحر",
-      "caption_en": "They land safely, but her scarf flies away.",
-      "image_prompt": "2D cartoon style. Ground level on the wet stone Alexandria corniche beneath the giant Ferris wheel. The yellow tram cabin rests safely on the wooden landing platform. The little cream kitten trots happily onto solid ground. Basbusa, the orange cat now without her scarf, stands on the stone looking up as her blue scarf flutters freely into the dark stormy sea breeze, her face showing quiet relief and loss. Slow pull back."
+      "caption": "الساعة دقت وقطط العتبة اعتذروا لبسبوسة.",
+      "caption_en": "The clock chimed and cats apologized.",
+      "image_prompt": "Warm medium-wide shot. The giant wooden clock stands upright against the colorful market stall, its brass pendulum swinging steadily with cheerful chime sound-rings above. The grey, black, and cream cats smile apologetically, with the cream cat respectfully rolling a shiny red apple toward Basbusa. Basbusa stands proudly with her ears perked and a happy smile, wearing her blue scarf. 2D cartoon style, no humans, exactly one orange cat."
     }
   ],
-  "end_question": "لو مكان بسبوسة، تسيب الوشاح يطير؟",
-  "end_question_en": "Would you let your scarf fly away?",
+  "end_question": "تفتكر مين اللي وقع الخشبة في التروس؟",
+  "end_question_en": "Who do you think dropped the wedge?",
   "story_type": "silent_twist",
   "standalone": true,
   "silent": true,
   "part": 0,
   "cliffhanger": "",
-  "premise_id": "alex-corniche-wheel",
-  "opening_line": "عربية ترام متعلقة في أعلى الساقية وبسبوسة محبوسة فوق",
+  "premise_id": "cairo-market-clock",
+  "opening_line": "ساعة سوق العتبة العملاقة وقعت واتكسرت فجأة.",
   "voice_s": 0,
   "target_s": 15.8,
-  "art_style_idx": 1,
+  "art_style_idx": 2,
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v4_scene_silent",
   "music": "Curse of the Scarab",
@@ -58,9 +58,9 @@
   "loop_end": true,
   "loop_reuse_first": true,
   "duration_s": 17.8,
-  "loop_ssim": 0.802,
-  "loop_luma_diff": 10.8,
+  "loop_ssim": 0.643,
+  "loop_luma_diff": 11.5,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -13.6,
+  "loop_audio_start_db": -13.9,
   "loop_ok": false
 }
