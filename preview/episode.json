@@ -1,0 +1,66 @@
+{
+  "story_sentence": "بسبوسة تريد إثبات براءتها من كسر ساعة السوق قبل الافتتاح، وتتهمها القطط، فتصلح التروس بقطع الخشب وتبرئ نفسها.",
+  "story_sentence_en": "Basbusa wants to prove she didn't break the giant market clock, so she reassembles its cracked gears with wooden pegs before opening, clearing her name.",
+  "want": "بسبوسة تريد إثبات براءتها قبل افتتاح سوق العتبة.",
+  "problem": "ساعة السوق الضخمة وقعت مكسورة والقطط تظن أن بسبوسة هي الفاعلة.",
+  "turn": "بسبوسة تجمع التروس المبعثرة وتصلح الحركة بقطع خشبية متينة من أقفاص الفاكهة.",
+  "ending": "تدق الساعة معلنة موعد الافتتاح وتعتذر القطط لبسبوسة في جو من الفرح.",
+  "title": "بسبوسة وساعة العتبة العملاقة في القاهرة ⏰🍊",
+  "title_en": "Basbusa and the Giant Attaba Clock",
+  "surprise": "ساعة حائط نحاسية بحجم عربية نقل مكسورة وسط حارة سوق العتبة",
+  "surprise_en": "An antique brass wall clock the size of a truck lying cracked open across a narrow Attaba market alley.",
+  "scenes": [
+    {
+      "caption": "ساعة سوق العتبة الضخمة وقعت واتكسرت قبل الافتتاح.",
+      "caption_en": "The giant market clock broke before opening.",
+      "image_prompt": "2D vibrant cartoon animation style, painted background of a dawn-lit narrow Attaba market alley in Cairo with stacked wooden fruit crates. An impossible visual surprise fills the center: an antique brass wall clock the size of a delivery truck lies cracked open on the stone ground, its massive golden cogs and springs spilling out. In the foreground, Basbusa, a small ginger orange cartoon cat wearing a bright blue scarf, stares at the enormous fallen clock with wide shocked eyes and open jaw. No other cats, no humans, no text. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: An antique brass wall clock the size of a truck lying cracked open across a narrow Attaba market alley."
+    },
+    {
+      "caption": "قطط السوق اتهمت بسبوسة ظلماً بكسر الساعة.",
+      "caption_en": "The market cats falsely blamed Basbusa.",
+      "image_prompt": "2D cartoon animation style. Slow pan across the alley. A semicircle of three suspicious market cats—one sleek grey cat, one fluffy black cat, and one pale cream cat—glare and point their paws accusingly. At the center, Basbusa, the only orange cat with her blue scarf, pulls her ears back in worry, holding both front paws up in a defensive gesture beside the massive cracked clock. No humans, no text."
+    },
+    {
+      "caption": "بسبوسة دورت على التروس الضايعة وسط القفاص.",
+      "caption_en": "Basbusa searched the crates for missing cogs.",
+      "image_prompt": "2D cartoon animation style. Close-up action shot. Basbusa, the small orange cat in her blue scarf, leans determinedly into a wooden fruit crate, lifting out fallen brass cogs and sturdy carved wooden pegs with her paws. Her expression is focused and resolute. The giant cracked brass clock face looms behind her. No other orange cats, no humans, no text."
+    },
+    {
+      "caption": "بسبوسة صلحت التروس بقطع خشب من القفاص.",
+      "caption_en": "Basbusa repaired gears using wooden crate pegs.",
+      "image_prompt": "2D cartoon animation style. Action shot inside the giant clock mechanism. Basbusa, the small orange cat wearing her blue scarf, reaches high with both paws, tightly wedging a notched wooden peg between two huge interlocking brass wheels to make them turn smoothly. Sparks of golden polish glint from the gears. Basbusa grins with fierce determination. No humans, no text."
+    },
+    {
+      "caption": "الساعة دقت في ميعادها وظهرت براءة بسبوسة.",
+      "caption_en": "The clock struck, proving Basbusa innocent.",
+      "image_prompt": "2D cartoon animation style. Wide celebratory shot in the morning sunlight of Attaba market. The giant brass clock is upright and ticking, its giant hands pointing straight to 6:00. The grey cat, black cat, and cream cat bow apologetically and cheer around Basbusa. Basbusa, the single orange cat, stands proud in her blue scarf, smiling warmly with paws on her hips. No humans, no text."
+    }
+  ],
+  "end_question": "لو مكان قطط العتبة، هتعتذر لبسبوسة إزاي؟",
+  "end_question_en": "How would you apologize to Basbusa?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "cairo-market-clock",
+  "opening_line": "ساعة سوق العتبة الضخمة وقعت واتكسرت قبل الافتتاح.",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.765,
+  "loop_luma_diff": 17.2,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.0,
+  "loop_ok": false
+}

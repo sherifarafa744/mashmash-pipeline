@@ -1,0 +1,39 @@
+{
+  "episode_title": "بسبوسة وساعة العتبة العملاقة في القاهرة ⏰🍊",
+  "part": 0,
+  "stop": true,
+  "matched_axes": [
+    "title structure",
+    "art style"
+  ],
+  "detail": {
+    "title structure": "same shape as 'بسبوسة ومركب العجين في حارة المنصورة 🥖🌊' (part 0)",
+    "art style": "style 2 seen at part 0"
+  },
+  "caption_layout": {
+    "checked": 5,
+    "problems": []
+  },
+  "compared_against": [
+    {
+      "part": 3,
+      "title": "متاهة بسبوسة المظلمة.. الحارس مسك الوشاح؟! 🪞"
+    },
+    {
+      "part": 4,
+      "title": "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼"
+    },
+    {
+      "part": 0,
+      "title": "بسبوسة ومركب العجين في حارة المنصورة 🥖🌊"
+    },
+    {
+      "part": 0,
+      "title": "الفوانيس طلعت تطير! 😱"
+    },
+    {
+      "part": 0,
+      "title": "بسبوسة وترام الساقية على كورنيش إسكندرية 🎡🌊"
+    }
+  ]
+}
