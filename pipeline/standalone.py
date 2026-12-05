@@ -115,6 +115,11 @@ Rules:
   given in the user message (TITLE SHAPE) and rotates every episode; never use the
   pattern "بسبوسة و<something> في <place>" unless the shape says so. title_en: a short
   English version in the same shape.
+- ACTION IN PROGRESS (Sherif 2026-12-05): when a caption or line states an action (pulling
+  the wood, blaming her, apologising, running), that scene's image_prompt shows the action
+  happening mid-motion (a paw gripping and pulling the wedge, a cat pointing at her, cats
+  bowing their heads), never a static pose. The LAST scene always has its own new picture
+  that shows the resolution or the final clue, never a repeat of scene 1.
 - image_prompt: English visual description, no text in the image. Exactly ONE orange
   cat (Basbusa) in every scene, always wearing her blue scarf; every other cat is
   cream, grey or black and never wears the scarf. Never two orange cats in one scene.

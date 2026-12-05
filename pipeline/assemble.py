@@ -75,7 +75,7 @@ def main() -> None:
         ep["finale"] = True
     scenes = [ROOT / "scenes" / f"scene{i}.png" for i in range(1, len(ep["scenes"]) + 1)]  # exactly the episode's scenes, never stale extras
     assert all(x.exists() for x in scenes), "missing scene image"
-    if LOOP_REUSE and len(scenes) > 2:
+    if LOOP_REUSE and len(scenes) > 2 and not ep.get("standalone"):  # story slots: the last scene gets its own image showing the resolution (Sherif 2026-12-05)
         scenes[-1] = scenes[0]  # loop: the last shot is the opening shot again (same composition as frame 1)
     n = len(scenes)
     # Retention: scene 1 is SHORTER with a fast punch-in zoom - the first 3
