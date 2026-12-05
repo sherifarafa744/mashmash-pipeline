@@ -1,0 +1,66 @@
+{
+  "story_sentence": "بسبوسة عاوزة تطمن قطة صغيرة محبوسة فوق الساقية، بس الهوا بيهز العربية والكهربا قطعت، فربطت وشاحها شراع لحد ما الساقية لفت ونزلوا بسلام.",
+  "story_sentence_en": "Basbusa wants to calm a frightened kitten on a stalled Ferris wheel, but harsh sea wind tilts their cart, so she unfurls her scarf to steer them down safely.",
+  "want": "بسبوسة عاوزة تحمي وتطمن القطة الصغيرة المحبوسة معاها فوق الساقية",
+  "problem": "الكهربا قطعت في ملاهي إسكندرية ورياح البحر قلبت الكبينة على ارتفاع عالي",
+  "turn": "بسبوسة فكت وشاحها الأزرق وربطته شراع في تروس الطوارئ ليحركها الهوا",
+  "ending": "الساقية لفت بوزن الرياح ونزلت للأرض بأمان لكن الوشاح طار في البحر",
+  "title": "بسبوسة وترام الساقية على كورنيش إسكندرية 🎡🌊",
+  "title_en": "Basbusa and the Tram Ferris Wheel on Alexandria Corniche",
+  "surprise": "عربية ترام إسكندرية صفرا كاملة متعلقة ككبينة في قمة الساقية فوق البحر",
+  "surprise_en": "a full-size vintage yellow Alexandria tram car serving as the top cabin of a massive Ferris wheel over the dark sea",
+  "scenes": [
+    {
+      "caption": "عربية ترام متعلقة في أعلى الساقية وبسبوسة محبوسة فوق",
+      "caption_en": "A yellow tram cabin hangs atop the wheel.",
+      "image_prompt": "2D cartoon style, painted background. A gigantic glowing Ferris wheel towering over the dark Alexandria seaside corniche at night. Central and large, the very top cabin of the wheel is an impossible, full-sized vintage yellow Alexandria tram car swaying high above the churning sea waves. Inside the open tram window, Basbusa, a small orange cat wearing a blue scarf, sits next to a tiny frightened cream kitten. Basbusa's eyes are wide with shock, ears standing tall. Slow push in. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a full-size vintage yellow Alexandria tram car serving as the top cabin of a massive Ferris wheel over the dark sea"
+    },
+    {
+      "caption": "الكهربا قطعت فجأة والهوا قلب العربية فوق البحر",
+      "caption_en": "The power cuts and sea wind strikes.",
+      "image_prompt": "2D cartoon style. Night shot inside the tilted yellow tram cabin. All carnival lights suddenly black out, leaving only deep moonlight and splashing white ocean waves below. Violent sea winds tilt the cabin sharply. The tiny cream kitten cowers under a wooden bench, shivering. Basbusa, the only orange cat, braces both paws against the brass handrail, her blue scarf whipping frantically in the gale, jaw dropped in deep worry. Low angle, dynamic tilt."
+    },
+    {
+      "caption": "بسبوسة بتحاول تحمي القطة الصغيرة والعربية بتفلت",
+      "caption_en": "Basbusa shields the terrified kitten from falling.",
+      "image_prompt": "2D cartoon style. Medium close-up inside the swaying tram cabin. Basbusa reaches out and pulls the tiny shivering cream kitten firmly against her chest, protecting it as the cabin floor tilts toward the open night air. Basbusa's ears are pinned back in fierce determination, eyes fixed on the heavy iron emergency lever outside the window frame. Quick pan with the cabin's sudden shudder."
+    },
+    {
+      "caption": "بسبوسة ربطت وشاحها الأزرق شراع يزق التروس",
+      "caption_en": "Basbusa rigs her scarf as a sail.",
+      "image_prompt": "2D cartoon style. Dynamic action beat. Basbusa unties her long blue scarf and lashes it firmly across the external iron gear lever, stretching the blue fabric wide open against the howling sea wind like a taut sail. The fabric catches the gust, forcing the massive rusted cogwheels of the Ferris wheel to creak and turn downward. Basbusa strains with all her weight, gripping the frame. Camera tracks the gear's sudden movement."
+    },
+    {
+      "caption": "الساقية لفت ونزلتهم، بس الوشاح طار في البحر",
+      "caption_en": "They land safely, but her scarf flies away.",
+      "image_prompt": "2D cartoon style. Ground level on the wet stone Alexandria corniche beneath the giant Ferris wheel. The yellow tram cabin rests safely on the wooden landing platform. The little cream kitten trots happily onto solid ground. Basbusa, the orange cat now without her scarf, stands on the stone looking up as her blue scarf flutters freely into the dark stormy sea breeze, her face showing quiet relief and loss. Slow pull back."
+    }
+  ],
+  "end_question": "لو مكان بسبوسة، تسيب الوشاح يطير؟",
+  "end_question_en": "Would you let your scarf fly away?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "alex-corniche-wheel",
+  "opening_line": "عربية ترام متعلقة في أعلى الساقية وبسبوسة محبوسة فوق",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 1,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.802,
+  "loop_luma_diff": 10.8,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.6,
+  "loop_ok": false
+}

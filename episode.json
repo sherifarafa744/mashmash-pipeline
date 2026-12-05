@@ -1,129 +1,66 @@
 {
-  "title": "متاهة بسبوسة المظلمة.. الحارس مسك الوشاح؟! 🪞",
-  "opening_line": "الحارس ظهر جوه المرايا فجأة",
-  "beat_scene": 4,
-  "hook_text": "الحارس ظهر جوه المرايا فجأة",
-  "hook_style": "action",
+  "story_sentence": "بسبوسة عاوزة تطمن قطة صغيرة محبوسة فوق الساقية، بس الهوا بيهز العربية والكهربا قطعت، فربطت وشاحها شراع لحد ما الساقية لفت ونزلوا بسلام.",
+  "story_sentence_en": "Basbusa wants to calm a frightened kitten on a stalled Ferris wheel, but harsh sea wind tilts their cart, so she unfurls her scarf to steer them down safely.",
+  "want": "بسبوسة عاوزة تحمي وتطمن القطة الصغيرة المحبوسة معاها فوق الساقية",
+  "problem": "الكهربا قطعت في ملاهي إسكندرية ورياح البحر قلبت الكبينة على ارتفاع عالي",
+  "turn": "بسبوسة فكت وشاحها الأزرق وربطته شراع في تروس الطوارئ ليحركها الهوا",
+  "ending": "الساقية لفت بوزن الرياح ونزلت للأرض بأمان لكن الوشاح طار في البحر",
+  "title": "بسبوسة وترام الساقية على كورنيش إسكندرية 🎡🌊",
+  "title_en": "Basbusa and the Tram Ferris Wheel on Alexandria Corniche",
+  "surprise": "عربية ترام إسكندرية صفرا كاملة متعلقة ككبينة في قمة الساقية فوق البحر",
+  "surprise_en": "a full-size vintage yellow Alexandria tram car serving as the top cabin of a massive Ferris wheel over the dark sea",
   "scenes": [
     {
-      "narration": "الحارس ظهر جوه المرايا فجأة. بعد ما الوشاح اتسحب جوه المتاهة، الحارس المجهول قطع عليها طريق النجاة.",
-      "image_prompt": "A close-up shot of Basbusa, a small orange cat with a blue scarf, trapped inside a dark, eerie mirror maze with glowing neon reflections. Right behind the glass, the tall ticket booth guardian with a dark coat looms menacingly. In the same frame, companion nوجا, a small pale cream cat (explicitly NOT orange, not ginger, no orange fur anywhere) with a chipped black top hat, red bow tie, and a brass ticket punch, hides behind Basbusa."
+      "caption": "عربية ترام متعلقة في أعلى الساقية وبسبوسة محبوسة فوق",
+      "caption_en": "A yellow tram cabin hangs atop the wheel.",
+      "image_prompt": "2D cartoon style, painted background. A gigantic glowing Ferris wheel towering over the dark Alexandria seaside corniche at night. Central and large, the very top cabin of the wheel is an impossible, full-sized vintage yellow Alexandria tram car swaying high above the churning sea waves. Inside the open tram window, Basbusa, a small orange cat wearing a blue scarf, sits next to a tiny frightened cream kitten. Basbusa's eyes are wide with shock, ears standing tall. Slow push in. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a full-size vintage yellow Alexandria tram car serving as the top cabin of a massive Ferris wheel over the dark sea"
     },
     {
-      "narration": "المرايا بتعكس صور كتير لبسبوسة وهي تايهة ومش عارفة تخرج.",
-      "image_prompt": "Basbusa, the small orange cat with a blue scarf, running through endless corridors of cracked mirrors reflecting distorted versions of her. In the background, companion نوجا, a small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat and a red bow tie, points frantically toward a glowing exit sign."
+      "caption": "الكهربا قطعت فجأة والهوا قلب العربية فوق البحر",
+      "caption_en": "The power cuts and sea wind strikes.",
+      "image_prompt": "2D cartoon style. Night shot inside the tilted yellow tram cabin. All carnival lights suddenly black out, leaving only deep moonlight and splashing white ocean waves below. Violent sea winds tilt the cabin sharply. The tiny cream kitten cowers under a wooden bench, shivering. Basbusa, the only orange cat, braces both paws against the brass handrail, her blue scarf whipping frantically in the gale, jaw dropped in deep worry. Low angle, dynamic tilt."
     },
     {
-      "narration": "نوجا ضرب التذكرة النحاسية وفتح باب سري جوه الحيطة.",
-      "image_prompt": "Companion نوجا, a small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat, red bow tie, and a brass ticket punch, striking a glowing brass door inside the mirror maze. Basbusa, the small orange cat with a blue scarf, watches with wide eyes as the wall clicks open."
+      "caption": "بسبوسة بتحاول تحمي القطة الصغيرة والعربية بتفلت",
+      "caption_en": "Basbusa shields the terrified kitten from falling.",
+      "image_prompt": "2D cartoon style. Medium close-up inside the swaying tram cabin. Basbusa reaches out and pulls the tiny shivering cream kitten firmly against her chest, protecting it as the cabin floor tilts toward the open night air. Basbusa's ears are pinned back in fierce determination, eyes fixed on the heavy iron emergency lever outside the window frame. Quick pan with the cabin's sudden shudder."
     },
     {
-      "narration": "الوشاح الأزرق ظهر متعلق فوق فخ الحارس المخيف!",
-      "image_prompt": "Basbusa, the small orange cat with a blue scarf, spotting her blue scarf hanging over a dangerous mechanical trap in the center of the mirror maze floor. Companion نوجا, the small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat and a red bow tie, tries to pull her back."
+      "caption": "بسبوسة ربطت وشاحها الأزرق شراع يزق التروس",
+      "caption_en": "Basbusa rigs her scarf as a sail.",
+      "image_prompt": "2D cartoon style. Dynamic action beat. Basbusa unties her long blue scarf and lashes it firmly across the external iron gear lever, stretching the blue fabric wide open against the howling sea wind like a taut sail. The fabric catches the gust, forcing the massive rusted cogwheels of the Ferris wheel to creak and turn downward. Basbusa strains with all her weight, gripping the frame. Camera tracks the gear's sudden movement."
     },
     {
-      "narration": "تدخل بسبوسة متاهة المرايا المظلمة وتخسر، ولا تسلم الوشاح للحارس وتعدي؟ انتظروا الجزء الرابع!",
-      "image_prompt": "Wide angle establishing shot of Basbusa, the small orange cat with a blue scarf, standing trapped between the dark mirror maze and the looming ticket booth guardian at night, identical camera framing and lighting to the first scene. In the background, companion نوجا, the small pale cream cat (explicitly NOT orange, not ginger) with a chipped black top hat and a red bow tie, watches nervously."
+      "caption": "الساقية لفت ونزلتهم، بس الوشاح طار في البحر",
+      "caption_en": "They land safely, but her scarf flies away.",
+      "image_prompt": "2D cartoon style. Ground level on the wet stone Alexandria corniche beneath the giant Ferris wheel. The yellow tram cabin rests safely on the wooden landing platform. The little cream kitten trots happily onto solid ground. Basbusa, the orange cat now without her scarf, stands on the stone looking up as her blue scarf flutters freely into the dark stormy sea breeze, her face showing quiet relief and loss. Slow pull back."
     }
   ],
-  "cliffhanger": "تدخل بسبوسة متاهة المرايا المظلمة وتخسر، ولا تسلم الوشاح للحارس وتعدي؟",
-  "story_type": "mystery",
-  "state": {
-    "location": "مدينة ألعاب مهجورة على طرف البلد بالليل",
-    "goal": "تطلع من المدينة قبل الفجر وتعرف سر الكاروسيل اللي مش بيقف",
-    "danger": "حارس شباك التذاكر المجهول ومتاهة المرايا",
-    "story": "مدينة الألعاب المهجورة",
-    "setting": "abandoned amusement park at night, rusted carousel, mirror maze, ferris wheel, ticket booth, string lights",
-    "conflict_type": "bargain",
-    "ending_structure": "choice forced",
-    "companion": {
-      "name": "الريس سلطان",
-      "role": "rival",
-      "description": "a big muscular grey-black tabby cat with one torn ear, a gold earring, a red captain's cap and a scar over the left eye, twice the size of Basbusa, no scarf"
-    },
-    "used": {
-      "settings": [
-        "رصيف الميناء القديم في إسكندرية بالليل"
-      ],
-      "conflicts": [
-        "mystery",
-        "rescue",
-        "bargain"
-      ],
-      "endings": [
-        "danger_revealed",
-        "choice forced"
-      ],
-      "types": [
-        "action-chase",
-        "rival-conflict"
-      ],
-      "hook_styles": [
-        "shocking_question",
-        "action"
-      ]
-    },
-    "recent_openings": [
-      "ليه حارس المعبد بيهجم على بسبوسة",
-      "ليه حارس المعبد الصخري بيهجم على بسبوسة وبندق؟! 🗿😱",
-      "دخان أزرق مرعب بيطلع فجأة من المصباح القديم اللي بسبوسة لقته في العلية",
-      "مصباح بسبوسة السحري.. مين هيطلع منه؟! 🧞",
-      "الشرار بيطلع من عين زيكو السحرية",
-      "بسبوسة ضد القط زيكو.. سر المصباح المرعب! 🧞😱",
-      "أنقذوني",
-      "بسبوسة والدوامة السحرية.. مين هينقذ الحارة؟! 🌀😱",
-      "العقرب الذهبي يهاجم بسبوسة بقوة في النفق",
-      "العقرب الذهبي يهاجم بسبوسة والصندوق يتفتح! 🦂🗝️",
-      "ليه بسبوسة بتجري من الظل المرعب ده",
-      "مين فتح صندوق بسبوسة المسحور؟! 📦",
-      "ليه زيكو بيصرخ قدام المصباح دلوقتي",
-      "بسبوسة والسر الأخير في المصباح.. الخاتمة 🧞✨",
-      "ليه الريس سلطان بيجري ورا بسبوسة",
-      "بسبوسة وعصابة قطط الميناء.. سر الصندوق المغلق! ⚓🐟",
-      "الريس سلطان قفل طريق الميناء بسرعة",
-      "بسبوسة والريس سلطان.. مين هيقدر يهرب؟! ⚓🙀",
-      "الريس سلطان قطع طريق بسبوسة فجأة",
-      "بسبوسة والريس سلطان في رصيف الميناء.. سر الصندوق؟! ⚓😼",
-      "الكاروسيل المسحور بيتحرك بسرعة مرعبة",
-      "بسبوسة ومدينة الألعاب المرعبة.. مين يهرب؟! 🎡😱",
-      "وشاح بسبوسة اتسحب جوه الكاروسيل",
-      "بسبوسة تحارب تروس الكاروسيل لإنقاذ الوشاح! 🎠⚡"
-    ]
-  },
-  "format_issues": [
-    "title shape (dots/question/exclamation pattern) repeats 2+ of the last 4 titles; use a different title shape"
-  ],
-  "build_tag": "full_flags_part7_2026-11-28",
-  "danger_first": true,
-  "loop_end": true,
-  "hook_mode": "default",
-  "part": 3,
-  "voice_style": "v1_plain_original",
-  "voice_name": "Charon",
-  "voice_tempo": 1.0,
-  "voice_s": 32.0,
+  "end_question": "لو مكان بسبوسة، تسيب الوشاح يطير؟",
+  "end_question_en": "Would you let your scarf fly away?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "alex-corniche-wheel",
+  "opening_line": "عربية ترام متعلقة في أعلى الساقية وبسبوسة محبوسة فوق",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 1,
   "motion_style": "v2_cuts_pan_sfx",
-  "caption_style": "v3_sentence_timed",
-  "caption_sentence_starts": [
-    0.0,
-    3.0,
-    9.46,
-    14.7,
-    19.7,
-    24.02,
-    30.39
-  ],
+  "caption_style": "v4_scene_silent",
   "music": "Curse of the Scarab",
-  "sfx_at_s": 19.7,
+  "sfx_at_s": 0.35,
   "opening_sfx": true,
-  "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
+  "loop_end": true,
   "loop_reuse_first": true,
-  "duration_s": 32.4,
-  "loop_ssim": 0.342,
-  "loop_luma_diff": 11.6,
+  "duration_s": 17.8,
+  "loop_ssim": 0.802,
+  "loop_luma_diff": 10.8,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -17.6,
+  "loop_audio_start_db": -13.6,
   "loop_ok": false
 }
