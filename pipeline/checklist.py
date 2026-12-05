@@ -44,13 +44,16 @@ def main() -> None:
     if standalone:
         try:
             sr = json.loads((ROOT / "story_check_report.json").read_text(encoding="utf-8"))
-            if sr.get("pass") is False:
+            status = sr.get("status") or ("pass" if sr.get("pass") else "fail")
+            if status == "fail":
                 fails.append("story check failed after the one rework: " + ", ".join(sr.get("fails") or [])
                              + " | viewer saw: " + str(sr.get("viewer_sentence")))
+            elif status == "not_checked":
+                warns.append("STORY UNCHECKED: " + str(sr.get("reason")) + " (publishing, labelled story unchecked)")
         except FileNotFoundError:
-            warns.append("no story check report (vision outage or check skipped)")
+            warns.append("STORY UNCHECKED: no story check report (publishing, labelled story unchecked)")
         except Exception as e:
-            warns.append(f"story check report unreadable: {e}")
+            warns.append(f"STORY UNCHECKED: report unreadable: {e}")
 
     if "للأطفال" in text:
         fails.append("contains للأطفال (never frame it as for children)")

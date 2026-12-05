@@ -12,6 +12,19 @@ row = {"logged_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
        "publish_hour_utc": int(at[11:13]) if at else None,
        "publish_hour_cairo": (int(at[11:13]) + 2) % 24 if at else None,
        "hook_mode": ep.get("hook_mode", "default"), "build_tag": ep.get("build_tag"), "art_style_idx": ep.get("art_style_idx"), "title_en": ep.get("title_en"), "opening_sfx": ep.get("opening_sfx", False), "tight_cut": ep.get("tight_cut", False), "no_top_hook": ep.get("no_top_hook", False), "danger_first": bool(ep.get("danger_first")), "loop_end": ep.get("loop_end", False), "music_gap": ep.get("music_gap", False), "music": ep.get("music"), "loop_ok": ep.get("loop_ok"), "loop_ssim": ep.get("loop_ssim"), "loop_luma_diff": ep.get("loop_luma_diff"), "format_issues": ep.get("format_issues", [])}
+if ep.get("standalone"):
+    try:
+        _sr = json.loads((ROOT / "story_check_report.json").read_text(encoding="utf-8"))
+        row["story_check"] = _sr.get("status") or ("pass" if _sr.get("pass") else "fail")
+        if row["story_check"] == "not_checked":
+            row["story_unchecked"] = True
+            row["story_check_reason"] = _sr.get("reason")
+    except Exception:
+        row["story_check"] = "not_checked"
+        row["story_unchecked"] = True
+        row["story_check_reason"] = "no report"
+    if ep.get("reworked"):
+        row["story_reworked"] = True
 with open(ROOT / "episode_log.jsonl", "a") as f:
     f.write(json.dumps(row, ensure_ascii=False) + "\n")
 print("logged:", row)

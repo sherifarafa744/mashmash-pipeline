@@ -7,9 +7,11 @@ viewer would see, then whether the want, the problem and the result are visible.
 
   python pipeline/storycheck.py   -> writes story_check_report.json, exit 1 on a fail
 
-A vision outage warns and passes (an API outage must not cost a slot). main.py runs one
-rework (standalone.py rework + new images) on a fail; a second fail parks the slot
-through checklist.py.
+status in story_check_report.json is pass / fail / not_checked. A vision outage or an
+incomplete verdict is NOT CHECKED: exit 0 so the slot still publishes (continuity over
+strict review), no rework and no extra images, and the episode is labelled story
+unchecked in the log. Only a genuine fail (exit 1) triggers main.py's one rework
+(standalone.py rework + new images); a second fail parks the slot through checklist.py.
 """
 import base64, json, pathlib, sys, time
 
@@ -40,12 +42,28 @@ Reply STRICT JSON only:
  "result_visible": true, "understandable": true, "matches_intended": true}"""
 
 
-def main() -> int:
+REQUIRED = ("want_visible", "problem_visible", "turn_visible", "result_visible", "understandable")
+
+
+def write_report(status, **kw):
+    """status is one of pass / fail / not_checked. Never write "pass" for anything the
+    model did not actually answer (Sherif: continuity over strict review, but an
+    unavailable verdict is recorded as not checked, never as a pass)."""
+    rep = {"status": status, "pass": status == "pass"}
+    rep.update(kw)
+    (ROOT / "story_check_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2),
+                                                  encoding="utf-8")
+    return rep
+
+
+def check() -> int:
     ep = json.loads((ROOT / "episode.json").read_text(encoding="utf-8"))
     intended = (ep.get("story_sentence_en") or "").strip()
     imgs = charcheck.scene_images()
-    if not charcheck.API_KEY or not imgs:
-        print("STORY CHECK: skipped (no key or no images) - WARN, continuing")
+    if not charcheck.API_KEY or not imgs or not intended:
+        why = "no API key" if not charcheck.API_KEY else ("no scene images" if not imgs else "no story sentence")
+        write_report("not_checked", reason=why)
+        print(f"STORY CHECK: NOT CHECKED ({why}) - publish continues, episode labelled story unchecked")
         return 0
     parts = [{"text": PROMPT + "\nINTENDED: " + intended}]
     for i, p in imgs:
@@ -67,27 +85,48 @@ def main() -> int:
         if text:
             break
     if not text:
-        print(f"STORY CHECK: vision call failed ({last}) - WARN, continuing")
+        write_report("not_checked", reason=f"vision call failed: {last}")
+        print(f"STORY CHECK: NOT CHECKED (vision call failed: {last}) - publish continues, labelled story unchecked")
         return 0
     try:
-        s = text.strip()
-        row = json.loads(s[s.find("{"): s.rfind("}") + 1])
+        t = text.strip()
+        row = json.loads(t[t.find("{"): t.rfind("}") + 1])
+        if not isinstance(row, dict):
+            raise ValueError("not a JSON object")
     except Exception as e:
-        print(f"STORY CHECK: unparseable answer ({e}) - WARN, continuing")
+        write_report("not_checked", reason=f"unreadable answer: {e}")
+        print(f"STORY CHECK: NOT CHECKED (unreadable answer: {e}) - publish continues, labelled story unchecked")
         return 0
-    fails = [k for k in ("want_visible", "problem_visible", "turn_visible", "result_visible", "understandable")
-             if row.get(k) is False]
-    report = {"intended": intended, "want": ep.get("want"), "problem": ep.get("problem"),
-              "viewer_sentence": row.get("viewer_sentence"), "answers": row, "fails": fails,
-              "pass": not fails}
-    (ROOT / "story_check_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
-                                                  encoding="utf-8")
+    missing = [k for k in REQUIRED if not isinstance(row.get(k), bool)]
+    if missing:
+        write_report("not_checked", reason="incomplete verdict, missing/non-boolean: " + ", ".join(missing),
+                     viewer_sentence=row.get("viewer_sentence"))
+        print("STORY CHECK: NOT CHECKED (incomplete verdict: " + ", ".join(missing) +
+              ") - publish continues, labelled story unchecked")
+        return 0
+    fails = [k for k in REQUIRED if row.get(k) is False]
+    write_report("fail" if fails else "pass", intended=intended, want=ep.get("want"),
+                 problem=ep.get("problem"), viewer_sentence=row.get("viewer_sentence"),
+                 answers=row, fails=fails)
     print("STORY CHECK viewer sentence:", row.get("viewer_sentence"))
     if fails:
         print("STORY CHECK: FAIL -", ", ".join(fails))
         return 1
     print("STORY CHECK: pass")
     return 0
+
+
+def main() -> int:
+    try:
+        (ROOT / "story_check_report.json").unlink()
+    except FileNotFoundError:
+        pass
+    try:
+        return check()
+    except Exception as e:  # a crash is "not checked", never a pass and never a rework
+        write_report("not_checked", reason=f"checker error: {e}")
+        print(f"STORY CHECK: NOT CHECKED (checker error: {e}) - publish continues, labelled story unchecked")
+        return 0
 
 
 if __name__ == "__main__":
