@@ -82,14 +82,16 @@
         "scene 2-3: the obstacle shown in the picture, not only in a caption",
         "scene 4: the turn, a visible action or change",
         "last scene: the ending, with a feeling",
-        "every caption is one beat of that sentence"
+        "every caption is one beat of that sentence",
+        "the key event in each caption is visible in that scene's picture and never contradicts another scene (an item lost in a caption is gone from the frame)"
       ],
       "must_not": [
         "no striking image without a want, an obstacle and an ending",
         "no story that needs the script to be understood"
       ],
       "lessons": [
-        "2026-12-04 bakery flood (Sherif): 'I did not understand the story at all.' Striking image, no stated want or problem. He wants gripping and understandable, not surprises. Build every episode from its one-sentence story first."
+        "2026-12-04 bakery flood (Sherif): 'I did not understand the story at all.' Striking image, no stated want or problem. He wants gripping and understandable, not surprises. Build every episode from its one-sentence story first.",
+        "2026-12-05 Ferris wheel episode: the caption said her scarf flew away while she still wore it, and the wheel was called الساقية (a water wheel). Use عجلة for a Ferris wheel; make captions match the frame."
       ]
     }
   },

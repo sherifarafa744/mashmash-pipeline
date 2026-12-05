@@ -72,6 +72,15 @@ Rules:
   صاحب الفرن بأول عيش الصبح", "ماسورة المية انفجرت والعجين غرق"). Each caption is one beat
   of the story sentence: want, obstacle, turn, ending. No dialogue, no question.
   caption_en: the same sentence in plain English, at most 8 words.
+- CAPTION MUST MATCH THE FRAME (Sherif 2026-12-05): the key event in a caption has to be
+  visible in that scene's picture. If a caption says something is lost, flying away or
+  broken, that scene's image_prompt shows it gone or in the air, and Basbusa no longer
+  has it; if she uses an object, she holds or wears it in the frame. Never let one scene
+  contradict another (a scarf that is lost in scene 5 is not worn in scene 5). Name each
+  key object in the image_prompt so the artist draws it.
+- WORDS: a Ferris wheel is "عجلة" or "عجلة الملاهي", never "الساقية" (that is a water
+  wheel) and never "ترام" unless a tram is in the story. Check every Egyptian word names
+  the real thing.
 - The story still resolves: scenes 2-5 show the consequence and the fix, and the last
   caption closes it with a feeling. No cliffhanger, no "انتظروا", no next part, no
   الجزء, no part number anywhere in the title or captions.
@@ -126,6 +135,11 @@ def problems(ep):
     for k in ("story_sentence", "story_sentence_en", "want", "problem", "turn", "ending"):
         if not (ep.get(k) or "").strip():
             out.append(f"missing {k} (every episode has a want, an obstacle (problem), a turn and an ending)")
+    blob = json.dumps(ep, ensure_ascii=False)
+    if ("ساقية" in blob or "الساقية" in blob) and any(w in blob.lower() for w in ("ferris", "عجلة")):
+        out.append("uses ساقية (a water wheel) in a Ferris wheel story: say عجلة / عجلة الملاهي")
+    if "ترام" in blob and "tram" not in blob.lower().replace("trampoline", ""):
+        out.append("uses ترام but no tram is in the story")
     if len((ep.get("story_sentence_en") or "").split()) > 30:
         out.append("story_sentence_en over 30 words: it must be one plain sentence")
     if not (ep.get("surprise") or "").strip():

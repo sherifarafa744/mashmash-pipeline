@@ -34,12 +34,16 @@ each with its on-screen caption. Judge ONLY from the pictures and captions.
 4. result_visible: true only if the last frames show how it turned out.
 5. understandable: true only if a stranger could follow the whole story with no
    explanation (an impressive image alone is NOT a story).
+5b. caption_mismatch_frames: a list of the frame numbers whose caption states a key event
+   (an item lost, flying away, broken, used) that the picture does NOT show, or that
+   contradicts the picture (e.g. "her scarf flies away" while she still wears it).
+   Empty list [] if every caption matches its frame.
 6. matches_intended: true if viewer_sentence says roughly the same thing as the
    INTENDED sentence below.
 
 Reply STRICT JSON only:
 {"viewer_sentence": "...", "want_visible": true, "problem_visible": true, "turn_visible": true,
- "result_visible": true, "understandable": true, "matches_intended": true}"""
+ "result_visible": true, "understandable": true, "caption_mismatch_frames": [], "matches_intended": true}"""
 
 
 REQUIRED = ("want_visible", "problem_visible", "turn_visible", "result_visible", "understandable")
@@ -105,6 +109,9 @@ def check() -> int:
               ") - publish continues, labelled story unchecked")
         return 0
     fails = [k for k in REQUIRED if row.get(k) is False]
+    mism = row.get("caption_mismatch_frames")
+    if isinstance(mism, list) and mism:
+        fails.append("caption_mismatch_frames=" + ",".join(str(x) for x in mism))
     write_report("fail" if fails else "pass", intended=intended, want=ep.get("want"),
                  problem=ep.get("problem"), viewer_sentence=row.get("viewer_sentence"),
                  answers=row, fails=fails)
