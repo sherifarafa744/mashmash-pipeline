@@ -38,6 +38,9 @@ def main() -> None:
         fails += sa.problems(ep)
         lo, hi = (fmt.get("duration_s") or [15, 22])
         lo, hi = lo - 0.5, hi + 0.5
+        import mode
+        if mode.is_long():
+            lo, hi = 42.0, 48.5
     else:
         lo, hi = 17.5, 35.5
 

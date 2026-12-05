@@ -52,9 +52,9 @@ story. A striking image with no want, no obstacle and no ending is a failed epis
 
 Return STRICT JSON only:
 {"story_sentence": "...", "story_sentence_en": "...", "want": "...", "problem": "...",
- "turn": "...", "ending": "...",
+ "turn": "...", "ending": "...", "clues": ["...", "..."], "open_end": "...", "shock_scene": 3,
  "title": "...", "title_en": "...", "surprise": "...", "surprise_en": "...",
- "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "..."}, ...],
+ "scenes": [{"caption": "...", "caption_en": "...", "image_prompt": "...", "shot": "wide", "rival": false}, ...],
  "end_question": "...", "end_question_en": "...", "story_type": "silent_twist"}
 
 Rules:
@@ -81,9 +81,24 @@ Rules:
 - WORDS: a Ferris wheel is "عجلة" or "عجلة الملاهي", never "الساقية" (that is a water
   wheel) and never "ترام" unless a tram is in the story. Check every Egyptian word names
   the real thing.
-- The story still resolves: scenes 2-5 show the consequence and the fix, and the last
-  caption closes it with a feeling. No cliffhanger, no "انتظروا", no next part, no
-  الجزء, no part number anywhere in the title or captions.
+- MYSTERY FORMAT (Sherif 2026-12-05, after his reference reel: a mystery with a clue every
+  few seconds, a cliffhanger and "Part 2" comments got 30K likes in 20 hours). Every
+  episode is a small mystery: line 1 (scene 1's caption) states the LOSS or the PROBLEM
+  ("someone stole the market clock's key"), scenes 2.. show 2-3 visible CLUES (an object or
+  mark the viewer can see in the picture and point at; list them in "clues"; name each one
+  in that scene's image_prompt), a TWIST (the turn: the clue points somewhere unexpected),
+  and an OPEN last beat: the final scene lands the twist or a new clue and leaves ONE
+  question unanswered ("open_end", one sentence). A cliffhanger or open clue is allowed.
+  Do not write "انتظروا", الجزء or a part number: viewers ask for part 2 by themselves.
+  The title still stands alone (a stranger gets the whole trouble from it).
+- RIVAL: a recurring rival, Ghorab (a sly black crow, never a cat), may be the suspect or
+  the red herring. Set "rival": true on every scene where he appears; the artist draws him
+  the same way each time. Basbusa stays the only cat in the frame.
+- SHOTS: give every scene a "shot", varied, never the same shot twice in a row: one of
+  close-up, low-angle, wide, reaction, over-shoulder, detail. Use "reaction" (her shocked
+  face) at the twist. "shock_scene" is the 1-based scene number of the twist/reveal.
+- CAPTIONS ARE READ 1-3 WORDS AT A TIME in big letters, ONE language only (Arabic is
+  shown; caption_en is kept for checks). Write short, punchy Arabic captions, at most 7 words.
 - Title: under 70 characters, 1-2 emojis, names the Egyptian place where it happens, and
   tells the want or the trouble so a stranger wants to know how it ends. Its SHAPE is
   given in the user message (TITLE SHAPE) and rotates every episode; never use the
@@ -155,8 +170,22 @@ def problems(ep):
     except Exception:
         pass
     scenes = ep.get("scenes") or []
-    if not (5 <= len(scenes) <= 6):
-        out.append(f"{len(scenes)} scenes (need 5 or 6)")
+    import mode
+    lo_n, hi_n = (12, 12) if mode.is_long() else (5, 6)
+    if not (lo_n <= len(scenes) <= hi_n):
+        out.append(f"{len(scenes)} scenes (need {lo_n}" + (f"-{hi_n})" if hi_n != lo_n else ")"))
+    if not (2 <= len(ep.get("clues") or []) <= 3):
+        out.append("need 2-3 visible clues in 'clues'")
+    if not (ep.get("open_end") or "").strip():
+        out.append("missing open_end (the unanswered last question)")
+    try:
+        if not (1 <= int(ep.get("shock_scene") or 0) <= len(scenes)):
+            out.append("shock_scene must be a scene number")
+    except Exception:
+        out.append("shock_scene must be a number")
+    shots = [(sc.get("shot") or "").lower() for sc in scenes]
+    if any(not x for x in shots) or any(a == b for a, b in zip(shots, shots[1:])):
+        out.append("every scene needs a shot, never the same shot twice in a row")
     for k in ("story_sentence", "story_sentence_en", "want", "problem", "turn", "ending"):
         if not (ep.get(k) or "").strip():
             out.append(f"missing {k} (every episode has a want, an obstacle (problem), a turn and an ending)")
@@ -183,8 +212,8 @@ def problems(ep):
         cap = (sc.get("caption") or "").strip()
         if not cap:
             out.append(f"scene {i} missing caption")
-        elif len(cap.split()) > 10:
-            out.append(f"scene {i} caption over 10 words")
+        elif len(cap.split()) > (6 if mode.is_long() else 10):
+            out.append(f"scene {i} caption too long")
         if not (sc.get("caption_en") or "").strip():
             out.append(f"scene {i} missing caption_en")
         elif len(sc["caption_en"].split()) > 8:
@@ -240,16 +269,20 @@ def extract_json(txt: str):
 def main() -> None:
     premise, data, path = pick_premise()
     shp = title_shape()
+    import mode
+    mode_note = ("LONG EPISODE: exactly 12 scenes (12 shots), about 43 seconds, captions at most 6 Arabic words; "
+                 "the best story of the day: 3 clues, a real twist, the open last beat." if mode.is_long()
+                 else "NORMAL EPISODE: 5 or 6 scenes, 15-22 seconds.")
     user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
             f"TITLE SHAPE for this episode: {shp[0]} - {shp[1]}. Do not open the title with \"بسبوسة و\".\n"
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"
             "RECENT EPISODES (do not reuse their setting, title shape, first-frame idea or "
             "kind of surprise): " + json.dumps(recent_episodes(), ensure_ascii=False) + "\n"
-            "Remember: first write the one-sentence story (want, obstacle, turn, ending), "
+            "Remember: this is a MYSTERY (loss in line 1, 2-3 visible clues, a twist, an open last beat, Ghorab the crow as suspect or red herring, varied shots). First write the one-sentence story (want, obstacle, turn, ending), "
             "and make the pictures show all four. No voiceover, no spoken narration, 15-22 seconds, ONE visual surprise "
             "that is unmistakable in the first frame, short beat captions in Arabic with the "
             "English under them, the Egyptian place, exactly one orange cat, no part number, "
-            "no cliffhanger, no continuation hook.")
+            "no part number, no continuation hook words. " + mode_note)
     ep, errs = None, None
     for attempt in range(3):
         txt = one_pass(user if attempt == 0 else

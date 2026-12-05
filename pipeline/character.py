@@ -31,3 +31,29 @@ DISTINCT = (
 
 def image_prompt(scene_description: str, style_idx: int = 0) -> str:
     return f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. {STYLES[style_idx % len(STYLES)]}."
+
+
+# Recurring rival (Sherif 2026-12-05, mystery format): a NON-cat species so the
+# one-orange-cat rule and the character check are never confused by him.
+RIVAL = ("Ghorab, a sly glossy black crow with a chipped gold ring on one leg and one white "
+         "feather in his wing, always looking pleased with himself")
+
+SHOTS = {
+    "close-up": "extreme close-up on the face, eyes large, background blurred",
+    "low-angle": "dramatic low-angle shot looking up, the subject towering",
+    "wide": "wide establishing shot, the whole place visible, characters small in the frame",
+    "reaction": "tight reaction shot on Basbusa's shocked face, eyes wide open, mouth open",
+    "over-shoulder": "over-the-shoulder shot looking at what she sees",
+    "detail": "close detail shot of the key object, large and sharp in the centre",
+}
+
+
+def scene_description(scene: dict) -> str:
+    """image_prompt plus the shot type and the rival when the scene has him."""
+    d = (scene.get("image_prompt") or "").strip().rstrip(".")
+    shot = SHOTS.get((scene.get("shot") or "").strip().lower())
+    if shot:
+        d = f"{shot}. {d}"
+    if scene.get("rival"):
+        d += f". Also in the frame, same look in every scene: {RIVAL}"
+    return d

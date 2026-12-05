@@ -15,7 +15,8 @@ charcheck.py gate still runs before publish.
 import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import character
-from character import image_prompt
+from character import image_prompt, scene_description
+import mode
 
 ACCOUNT = os.environ["CF_ACCOUNT_ID"]
 TOKEN = os.environ["CF_API_TOKEN"]
@@ -26,7 +27,7 @@ ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten,
 
 
 def gen_one(i: int, scene: dict, style_idx: int, extra: str = "") -> None:
-    prompt = image_prompt(scene["image_prompt"], style_idx)
+    prompt = image_prompt(scene_description(scene), style_idx)
     if extra:
         prompt = prompt + " " + extra
     body = json.dumps({"prompt": prompt, "steps": 4}).encode()
@@ -79,7 +80,7 @@ def main() -> None:
     except Exception as e:
         print("image check skipped:", e)
         return
-    for rnd in range(1):  # one regeneration pass only (Sherif 2026-12-05: save the image quota, then publish with a flag)
+    for rnd in range(0 if mode.is_long() else 1):  # long episodes: no redraw pass (quota)  # one regeneration pass only (Sherif 2026-12-05: save the image quota, then publish with a flag)
         imgs = [(i, ROOT / "scenes" / f"scene{i}.png")
                 for i in range(1, len(ep["scenes"]) + 1)
                 if (ROOT / "scenes" / f"scene{i}.png").exists()]

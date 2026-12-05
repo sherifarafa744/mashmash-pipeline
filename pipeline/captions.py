@@ -233,6 +233,34 @@ def scene_caption_events(ep, durs, fade: float, until: float = None) -> list:
     return ev
 
 
+def chunk_caption_events(ep, durs, fade: float, until: float = None) -> list:
+    """Mystery format (Sherif 2026-12-05): 1-3 BIG words at a time, centred low, ONE language
+    per video (Arabic). Each scene's caption is split into chunks of at most 3 words that
+    follow one another across the scene's window."""
+    ev = []
+    start = 0.0
+    for i, sc in enumerate(ep.get("scenes") or []):
+        end = start + durs[i] - (fade if i < len(durs) - 1 else 0.0)
+        ar = (sc.get("caption") or "").strip()
+        if until is not None:
+            end = min(end, until)
+        words = [STRIP.sub("", w) for w in ar.split()]
+        words = [w for w in words if w]
+        if ar.endswith("؟") and words:
+            words[-1] += "؟"
+        n_ch = max(1, -(-len(words) // 3))
+        per = -(-len(words) // n_ch) if words else 1
+        chunks = [" ".join(words[k:k + per]) for k in range(0, len(words), per)] or [""]
+        t0, span = start + 0.1, max(0.6, end - start - 0.2)
+        step = span / len(chunks)
+        for k, ch in enumerate(chunks):
+            if ch:
+                a, b = ts(t0 + k * step), ts(t0 + (k + 1) * step - 0.03)
+                ev.append(f"Dialogue: 0,{a},{b},CapBig,,0,0,0,,{{\\an2\\pos(540,1560)}}{RLM}{ch}{RLM}")
+        start = end
+    return ev
+
+
 def end_card_events(ar: str, en: str, start: float, end: float) -> list:
     """Comment question card (Sherif 2026-12-03: ask viewers to comment). Arabic
     question with the English underneath, in the caption block position, shown AFTER

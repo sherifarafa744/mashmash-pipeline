@@ -22,6 +22,9 @@ def main() -> None:
     # 5 scenes -> 16.2s, 6 -> 19.4s: scene 1 gets a beat longer so the surprise lands.
     want = 3.0 + max(1, n - 1) * 3.2
     target = min(MAX_S, max(MIN_S, want))
+    import mode
+    if mode.is_long():
+        target = 43.0  # + 2s comment card = ~45s, 12 shots (Sherif 2026-12-05 length test)
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
                     "-i", f"anullsrc=r=44100:cl=mono", "-t", f"{target:.2f}",
                     str(ROOT / "voice_clean.wav")], check=True)

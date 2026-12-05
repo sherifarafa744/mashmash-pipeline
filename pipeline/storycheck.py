@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 import charcheck  # noqa: E402
 
 PROMPT = """You are a viewer who has never seen this cartoon. Below are the frames of a
-silent 15-22 second Short about Basbusa, a small orange cat with a blue scarf, in order,
+silent Short (15-45 seconds, a mystery that may end on an open clue) about Basbusa, a small orange cat with a blue scarf, in order,
 each with its on-screen caption. Judge ONLY from the pictures and captions.
 
 1. viewer_sentence: in ONE plain English sentence, say who wants what and what goes
@@ -46,7 +46,8 @@ Reply STRICT JSON only:
  "result_visible": true, "understandable": true, "caption_mismatch_frames": [], "matches_intended": true}"""
 
 
-REQUIRED = ("want_visible", "problem_visible", "turn_visible", "result_visible", "understandable")
+# result_visible is not required: the mystery format may end on an open clue (Sherif 2026-12-05)
+REQUIRED = ("want_visible", "problem_visible", "turn_visible", "understandable")
 
 
 def write_report(status, **kw):

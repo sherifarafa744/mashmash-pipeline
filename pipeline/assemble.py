@@ -26,6 +26,10 @@ CAPLINE_AR_STYLE = ("CapLineAr,Noto Naskh Arabic,92,&H00FFFFFF,&H000000FF,&H0014
 CAPLINE_EN_STYLE = ("CapLineEn,Noto Sans,56,&H00E0E0E0,&H000000FF,&H00141414,&H96000000,"
                     "0,0,0,0,100,100,0,0,1,4,1,2,0,0,0,1")
 
+# Mystery format captions: 1-3 big words, centred low (captions.chunk_caption_events).
+CAPBIG_STYLE = ("CapBig,Noto Naskh Arabic,112,&H00FFFFFF,&H000000FF,&H00141414,&H96000000,"
+                "1,0,0,0,100,100,0,0,1,9,2,2,0,0,0,1")
+
 def ts(sec: float) -> str:
     m, s = divmod(sec, 60)
     return f"0:{int(m):02d}:{s:05.2f}"
@@ -62,7 +66,8 @@ def main() -> None:
     if endq:
         tail = 2.0
         vd = wav_duration(ROOT / "voice_clean.wav") if (ROOT / "voice_clean.wav").exists() else 0.0
-        if vd and vd + tail > 34.5:  # keep the final Short inside the 18-35s gate
+        import mode as _mode
+        if vd and vd + tail > 34.5 and not _mode.is_long():  # keep the final Short inside the 18-35s gate
             tail = max(1.2, 34.5 - vd)
     if _FIN and _FIN == ep.get("part"):
         LOOP_END = LOOP_REUSE = False
@@ -100,14 +105,24 @@ def main() -> None:
         chains, labels = [], []
         for j in range(k):
             fr = max(8, cuts[j + 1] - cuts[j])
-            if i == 1 and j == 0:
+            shock_i = int(ep.get("shock_scene") or 3)
+            shot_i = ((ep["scenes"][i - 1].get("shot") or "") if i - 1 < len(ep["scenes"]) else "").lower()
+            if i == shock_i and j == 0:
+                zoom = f"z='min(1.15+0.5*on/{fr - 1},1.65)':x='iw/2-(iw/zoom/2)'"        # hard push-in on the face at the shock beat
+            elif i == 1 and j == 0:
                 zoom = f"z='min(1.12+0.14*on/{fr - 1},1.26)':x='iw/2-(iw/zoom/2)'"       # punch-in
+            elif shot_i in ("close-up", "reaction") and j == 0:
+                zoom = f"z='min(1.1+0.3*on/{fr - 1},1.4)':x='iw/2-(iw/zoom/2)'"          # slow push on faces
             elif (j + i) % 2 == 0:
                 zoom = f"z='min(1+0.12*on/{fr - 1},1.12)':x='iw/2-(iw/zoom/2)'"          # slow zoom-in
             else:
                 frac = f"on/{fr - 1}" if i % 2 else f"(1-on/{fr - 1})"
                 zoom = f"z=1.22:x='(iw-iw/zoom)*{frac}'"                                  # side pan
-            chains.append(f"[s{j}]zoompan={zoom}:y='ih/2-(ih/zoom/2)':d={fr}:s=1080x1920:fps=30,format=yuv420p[c{j}]")
+            fxs = ""
+            if i == shock_i and j == 0:  # shake that dies out in ~1s + a white flash on the reveal
+                fxs = (",scale=1123:1996,crop=1080:1920:x='21+22*exp(-4*t)*sin(70*t)':y='38+22*exp(-4*t)*cos(57*t)'"
+                       ",fade=t=in:st=0:d=0.12:color=white")
+            chains.append(f"[s{j}]zoompan={zoom}:y='ih/2-(ih/zoom/2)':d={fr}:s=1080x1920:fps=30{fxs},format=yuv420p[c{j}]")
             labels.append(f"[c{j}]")
         fc = (f"[0:v]scale=3840:3840:force_original_aspect_ratio=increase,crop=2160:3840,split={k}"
               + "".join(f"[s{j}]" for j in range(k)) + ";" + ";".join(chains) + ";"
@@ -132,7 +147,7 @@ def main() -> None:
     if ep.get("silent"):
         # Silent episode: captions are the story beats, one per scene (no voice to time to).
         import captions as _cap_s
-        cap_events = _cap_s.scene_caption_events(
+        cap_events = _cap_s.chunk_caption_events(
             ep, durs, fade, until=(voice_dur + 0.2) if endq else None)
         cap_mode = "scene_silent"
         ep["caption_style"] = "v4_scene_silent"
@@ -160,7 +175,7 @@ def main() -> None:
     if endq:
         try:
             import captions as _cap
-            end_events = _cap.end_card_events(endq, (ep.get("end_question_en") or "").strip(),
+            end_events = _cap.end_card_events(endq, "" if ep.get("silent") else (ep.get("end_question_en") or "").strip(),
                                               voice_dur + 0.25, total)
         except Exception as e:
             print("end card skipped:", e)
@@ -249,7 +264,7 @@ def build_ass(ep, durs, fade, cap_events=None, end_events=None) -> str:
     lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
              "[V4+ Styles]",
              "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-             f"Style: Default,{STYLE}", f"Style: Hook,{HOOK_STYLE}", f"Style: {CAP_STYLE}", f"Style: {CAP_EN_STYLE}", f"Style: {CAPLINE_AR_STYLE}", f"Style: {CAPLINE_EN_STYLE}", "",
+             f"Style: Default,{STYLE}", f"Style: Hook,{HOOK_STYLE}", f"Style: {CAP_STYLE}", f"Style: {CAP_EN_STYLE}", f"Style: {CAPLINE_AR_STYLE}", f"Style: {CAPLINE_EN_STYLE}", f"Style: {CAPBIG_STYLE}", "",
              "[Events]",
              "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     hook = ep.get("hook_text")
