@@ -35,6 +35,12 @@ if ep.get("narrated") and ep.get("mystery_slot"):
                       "image_cast": "Basbusa (orange cat, blue scarf) and Ghorab (black crow)"}
 if ep.get("narrated"):
     row["speaking"] = True
+if ep.get("art_source"):
+    row["art_source"] = ep["art_source"]
+if ep.get("art_fallback"):
+    row["art_fallback"] = True
+    row["art_model"] = ep.get("art_model")
+    row["art_size"] = ep.get("art_size")
 try:
     _gf = json.loads((ROOT / "gate_flags.json").read_text(encoding="utf-8")).get("flags") or []
     if _gf:

@@ -59,6 +59,9 @@ def main() -> None:
             warns.append(f"STORY UNCHECKED: report unreadable: {e}")
 
     hard = []
+    if ep.get("art_fallback"):
+        warns.append(f"ART FROM THE LOW-RES FALLBACK ({ep.get('art_model')} at {ep.get('art_size')}, "
+                     "AI Horde, upscaled): review the look before it becomes normal")
     if "للأطفال" in text:
         hard.append("contains للأطفال (never frame it as for children)")
 

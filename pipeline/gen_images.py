@@ -26,6 +26,10 @@ ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten,
            "duplicate of Basbusa, no other orange animal anywhere in the frame.")
 
 
+class QuotaOut(Exception):
+    """Cloudflare's daily image allocation is gone (handled in main: fallback or drop)."""
+
+
 def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> None:
     prompt = image_prompt(scene_description(scene), style_idx)
     if extra:
@@ -49,7 +53,7 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
             print(f"scene {i} attempt {attempt + 1}: HTTP {e.code} {body_txt[:300]}", flush=True)
             if e.code == 429 and "daily free allocation" in body_txt:
                 print("IMAGE QUOTA OUT: Cloudflare daily allocation used up, failing fast (no point waiting)", flush=True)
-                raise SystemExit(1)
+                raise QuotaOut()
             if e.code not in (429, 500, 502, 503, 504):
                 raise
             time.sleep(min(60 * (attempt + 1), 300))
@@ -72,13 +76,24 @@ def main() -> None:
     (ROOT / "scenes").mkdir(exist_ok=True)
     for old in (ROOT / "scenes").glob("scene*.png"):  # never reuse a stale image from an earlier build
         old.unlink()
-    hold_n = 0
-    for i, scene in enumerate(ep["scenes"], 1):
-        seed = None
-        if scene.get("hold"):
-            seed = 7000 + (hold_n // 2) * 131 + len(ep.get("title") or "")
-            hold_n += 1
-        gen_one(i, scene, style_idx, seed=seed)
+    hold_n, drawn = 0, 0
+    try:
+        for i, scene in enumerate(ep["scenes"], 1):
+            seed = None
+            if scene.get("hold"):
+                seed = 7000 + (hold_n // 2) * 131 + len(ep.get("title") or "")
+                hold_n += 1
+            gen_one(i, scene, style_idx, seed=seed)
+            drawn += 1
+    except QuotaOut:
+        # Sherif 2026-12-06: the fallback runs only when the FIRST image fails (nothing of
+        # this episode exists yet), never as a normal source and never after a partial draw.
+        if drawn == 0 and os.environ.get("IMAGE_FALLBACK") == "horde":
+            print("IMAGE FALLBACK: drawing this episode from AI Horde instead", flush=True)
+            import gen_images_horde
+            gen_images_horde.generate_all(ep, style_idx)
+            return
+        raise SystemExit("image quota out: the slot is dropped")
 
     surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
     if os.environ.get("IMAGE_CHECK", "1") != "1":
