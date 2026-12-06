@@ -1,13 +1,14 @@
 name: daily-episode
 on:
   schedule:
-    # Episodes are BUILT ahead and scheduled on YouTube (publishAt) for the
-    # 11:00, 14:00, 17:00, 20:00 Africa/Cairo slots (= 9,12,15,18 UTC).
-    # Build fires start 4h before each slot (05/08/11/14 UTC), so Gemini can
-    # be retried for hours; it never ships a weaker episode to hit a slot
+    # TWO slots a day (Sherif 2026-12-06): 11:00 Cairo (09 UTC, short mystery) and
+    # 20:00 Cairo (18 UTC, the long two-part mystery). The 12Z and 15Z slots are
+    # retired so the day's Cloudflare image quota goes to the long slot.
+    # Build fires start 4h before each slot (05 and 14 UTC) so Gemini can be
+    # retried for hours; it never ships a weaker episode to hit a slot
     # (see pipeline/retry.py). GitHub delays fires up to ~40 min.
     # 4 fires per slot; pipeline/slot.py guard lets only the first through.
-    - cron: '7,22,37,52 5,8,11,14 * * *'
+    - cron: '7,22,37,52 5,14 * * *'
   workflow_dispatch:
     inputs:
       arc:
