@@ -154,7 +154,7 @@ def main() -> None:
             if i == shock_i and j == 0:  # shake that dies out in ~1s + a white flash on the reveal
                 fxs = (",scale=1123:1996,crop=1080:1920:x='21+22*exp(-4*t)*sin(70*t)':y='38+22*exp(-4*t)*cos(57*t)'"
                        ",fade=t=in:st=0:d=0.12:color=white")
-            chains.append(f"[s{j}]zoompan={zoom}:y='ih/2-(ih/zoom/2)':d={fr}:s=1080x1920:fps=30{fxs},format=yuv420p[c{j}]")
+            chains.append(f"[s{j}]zoompan={zoom}:y='ih/2-(ih/zoom/2)':d={fr}:s=1080x1920:fps=30{fxs},format=yuv420p,setsar=1[c{j}]")
             labels.append(f"[c{j}]")
         fc = (f"[0:v]scale=3840:3840:force_original_aspect_ratio=increase,crop=2160:3840,split={k}"
               + "".join(f"[s{j}]" for j in range(k)) + ";" + ";".join(chains) + ";"
