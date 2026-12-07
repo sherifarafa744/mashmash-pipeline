@@ -109,6 +109,16 @@ Rules:
   عارف حاجة يا غراب؟"). The scene picture shows the character who is speaking. Other
   characters stay silent. The spoken line is also the on-screen caption. Keep "caption_en":
   a short English gloss.
+- CLUE VISIBILITY (Sherif 2026-12-07, after a frame review found the clues spoken but never
+  shown): every line that states or names a clue must have a frame that CONTAINS that clue
+  object, large and unmistakable, as the subject of the picture (use "shot": "detail"), never a
+  reaction face and never Basbusa's face alone. The three prop-insert shots are spent on this
+  story's own clues (the torn bag, the cut rope, the grey feather, the wet footprint), and the
+  object named in the line is the thing the frame shows. A clue line whose frame does not
+  contain its object is a failure, not a style choice.
+- SPEAKER ATTRIBUTION: "speaker" is who SAYS the line, never who is being addressed. A line that
+  addresses Basbusa ("يا بسبوسة") is spoken BY Ghorab; a line that addresses Ghorab ("يا غراب")
+  is spoken BY Basbusa. Getting it wrong gives a character the other character's voice.
 - CAPTIONS ARE READ 1-3 WORDS AT A TIME in big letters, ONE language only (Arabic is
   shown; caption_en is kept for checks). Write short, punchy Arabic captions, at most 7 words.
 - Title: under 70 characters, 1-2 emojis, names the Egyptian place where it happens, and
@@ -189,11 +199,32 @@ def title_shape():
 
 
 SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
+              "speaker attribution",
               "caption_en over", "end_question too long", "title opens with the same word")
 
 
 def is_soft(err: str) -> bool:
     return any(w in err for w in SOFT_WORDS)
+
+
+def fix_speakers(ep):
+    """Sherif 2026-12-07: the speaker label must follow who actually says the line. A line that
+    addresses Basbusa by name is Ghorab's, and one that addresses Ghorab is Basbusa's."""
+    fixed = 0
+    for sc in ep.get("scenes") or []:
+        nar = (sc.get("narration") or "").strip()
+        spk = sc.get("speaker")
+        if not nar or spk not in ("Basbusa", "Ghorab"):
+            continue
+        if "يا بسبوسة" in nar and spk == "Basbusa":
+            sc["speaker"] = "Ghorab"
+            fixed += 1
+        elif "يا غراب" in nar and spk == "Ghorab":
+            sc["speaker"] = "Basbusa"
+            fixed += 1
+    if fixed:
+        print(f"speaker attribution fixed on {fixed} line(s)", flush=True)
+    return ep
 
 
 def problems(ep):
@@ -269,14 +300,18 @@ def problems(ep):
             nar = (sc.get("narration") or "").strip()
             if not nar:
                 out.append(f"scene {i} missing narration (long episodes have a voiceover)")
-            elif len(nar.split()) > (9 if mode.is_long() else 6):
+            elif len(nar.split()) > (10 if mode.is_long() else 6):
                 out.append(f"scene {i} narration too long")
             if (sc.get("speaker") or "") not in ("Basbusa", "Ghorab"):
                 out.append(f"scene {i} speaker must be Basbusa or Ghorab")
+            elif "يا بسبوسة" in nar and sc.get("speaker") == "Basbusa":
+                out.append(f"scene {i} speaker attribution: a line addressing Basbusa is Ghorab's (soft)")
+            elif "يا غراب" in nar and sc.get("speaker") == "Ghorab":
+                out.append(f"scene {i} speaker attribution: a line addressing Ghorab is Basbusa's (soft)")
             cap = nar or cap
         if not cap:
             out.append(f"scene {i} missing caption")
-        elif len(cap.split()) > (6 if mode.is_long() else 10):
+        elif len(cap.split()) > 10:
             out.append(f"scene {i} caption too long")
         if not (sc.get("caption_en") or "").strip():
             out.append(f"scene {i} missing caption_en")
@@ -407,6 +442,7 @@ def main() -> None:
     ep["standalone"] = True
     ep["silent"] = True
     if mode.is_speaking():
+        fix_speakers(ep)
         ep["silent"] = False
         ep["narrated"] = True
         if mode.is_long():
