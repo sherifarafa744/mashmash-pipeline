@@ -35,8 +35,8 @@ def synthesize(text: str) -> bytes:
 def synthesize_dialogue(lines) -> bytes:
     """Gemini multi-speaker TTS (max 2 speakers): Basbusa and Ghorab, each with their own voice."""
     voices = {"Basbusa": os.environ.get("BASBUSA_VOICE", "Leda"), "Ghorab": os.environ.get("GHORAB_VOICE", VOICE)}
-    text = ("اقرأ هذا الحوار كحكاية لغز مشوقة، كل شخصية بصوتها، إيقاع سريع، توتر يزيد، "
-            "وقفة قصيرة قبل الكشف، وابدأ فوراً بدون مقدمة:\n"
+    text = ("اقرأ هذا الحوار كحكاية لغز مشوقة، كل شخصية بصوتها، إيقاع هادي وواضح بدون عجلة، "
+            "وقفة محسوسة بين كل سطر، توتر يزيد، وقفة قصيرة قبل الكشف، وابدأ فوراً بدون مقدمة:\n"
             + "\n".join(f"{sp}: {t}" for sp, t in lines))
     body = json.dumps({
         "contents": [{"parts": [{"text": text}]}],
