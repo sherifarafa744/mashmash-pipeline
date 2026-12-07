@@ -154,8 +154,24 @@ def main() -> None:
                 time.sleep(10)
         if text:
             break
+    if not text and ("503" in str(last) or "Service Unavailable" in str(last)):
+        # Sherif 2026-12-07: a 503 is usually brief, so give it one more pass before
+        # writing the episode off as unchecked.
+        print("CHARACTER CHECK: vision 503, waiting 20s and retrying once", flush=True)
+        time.sleep(20)
+        for model in MODELS:
+            try:
+                text = ask(model, parts)
+                print("character check model:", model, flush=True)
+                break
+            except Exception as e:
+                last = e
+                print(f"{model} failed: {e}", flush=True)
     if not text:
-        print(f"CHARACTER CHECK: vision call failed ({last}) - WARN, publish continues")
+        (ROOT / "charcheck_report.json").write_text(json.dumps(
+            {"status": "not_checked", "reason": f"vision unavailable: {last}",
+             "scenes_checked": 0, "violations": [], "stop": False}, ensure_ascii=False, indent=2))
+        print(f"CHARACTER CHECK: NOT CHECKED (vision unavailable: {last}) - episode labelled character unchecked")
         return
     try:
         s = text.strip()
@@ -178,7 +194,7 @@ def main() -> None:
         if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
             bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame",
                         "surprise": surprise})
-    report = {"scenes_checked": len(rows), "violations": bad, "stop": bool(bad)}
+    report = {"status": "checked", "scenes_checked": len(rows), "violations": bad, "stop": bool(bad)}
     (ROOT / "charcheck_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("CHARACTER CHECK:", "STOP" if bad else "OK", f"- {len(rows)} scene(s) checked")
     for b in bad:
