@@ -38,6 +38,10 @@ each with its on-screen caption. Judge ONLY from the pictures and captions.
    (an item lost, flying away, broken, used) that the picture does NOT show, or that
    contradicts the picture (e.g. "her scarf flies away" while she still wears it).
    Empty list [] if every caption matches its frame.
+   A frame whose caption names or states a CLUE (the objects listed in CLUES below) but whose
+   picture does not contain that object is a mismatch too: a clue has to be VISIBLE in its
+   frame, not only said in the caption. A reaction face or Basbusa's face where the caption
+   names an object counts as a mismatch.
 6. matches_intended: true if viewer_sentence says roughly the same thing as the
    INTENDED sentence below.
 
@@ -70,7 +74,9 @@ def check() -> int:
         write_report("not_checked", reason=why)
         print(f"STORY CHECK: NOT CHECKED ({why}) - publish continues, episode labelled story unchecked")
         return 0
-    parts = [{"text": PROMPT + "\nINTENDED: " + intended}]
+    clues = [str(c).strip() for c in (ep.get("clues") or []) if str(c).strip()]
+    parts = [{"text": PROMPT + "\nINTENDED: " + intended
+              + ("\nCLUES: " + " | ".join(clues) if clues else "")}]
     for i, p in imgs:
         sc = (ep.get("scenes") or [])[i - 1] if i - 1 < len(ep.get("scenes") or []) else {}
         parts.append({"text": f"frame {i}, caption: {sc.get('caption', '')} / {sc.get('caption_en', '')}"})
