@@ -35,8 +35,9 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
     if extra:
         prompt = prompt + " " + extra
     payload = {"prompt": prompt, "steps": 4}
-    if seed is not None:
-        payload["seed"] = int(seed)  # hold pairs share a seed: same framing, only the pose changes
+    # Cloudflare's flux-1-schnell rejects unknown properties: sending `seed` returns HTTP 400
+    # "Additional or unevaluated properties '/seed'" (2026-12-07), so held pairs no longer
+    # share a seed. They still cut as one held beat; only the matching framing is lost.
     body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/ai/run/@cf/black-forest-labs/flux-1-schnell",
