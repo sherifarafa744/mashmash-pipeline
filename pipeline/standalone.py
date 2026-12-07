@@ -102,8 +102,9 @@ Rules:
 - LONG EPISODE ONLY (the user message says so): the CHARACTERS SPEAK, like in a cartoon
   mystery (Sherif 2026-12-05): no narrator. Give every scene a "speaker" ("Basbusa" or
   "Ghorab", the only two voices; both must speak, Ghorab at least twice) and a "narration"
-  field holding the exact line that character says, in Egyptian Arabic, at most 7 words,
-  55-70 words in all. Basbusa is curious and brave, Ghorab sly and evasive, and the lines
+  field holding the exact line that character says, in Egyptian Arabic, 8-9 words per line,
+  78-88 words in all, and the two HELD BEATS carry the longest lines (9 words) so those
+  holds run longest. Basbusa is curious and brave, Ghorab sly and evasive, and the lines
   answer each other as a back-and-forth dialogue with tension rising to the twist ("إنت
   عارف حاجة يا غراب؟"). The scene picture shows the character who is speaking. Other
   characters stay silent. The spoken line is also the on-screen caption. Keep "caption_en":
@@ -340,7 +341,7 @@ def main() -> None:
     if mode.is_long():
         mode_note = ("LONG EPISODE: exactly 10 scenes (10 shots), about 43 seconds. The CHARACTERS SPEAK: every scene has a "
                      "\"speaker\" (Basbusa or Ghorab, both speak, Ghorab at least twice) and a \"narration\" field with the exact "
-                     "line (at most 7 Arabic words, 55-70 words in total) as a tense back-and-forth dialogue; that line is also "
+                     "line (8-9 Arabic words per line, 78-88 words in total) as a tense back-and-forth dialogue; that line is also "
                      "the on-screen caption. The best story of the day: 3 clues, a real twist.")
         if pn == 1:
             mode_note += (" THIS IS PART 1 OF A TWO-PART MYSTERY: it ends on a CLIFFHANGER (the last line or clue raises the "
