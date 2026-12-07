@@ -1,0 +1,87 @@
+{
+  "story_sentence": "تريد بسبوسة إنقاذ قطة كريمي صغيرة محاصرة في سيل السيدة زينب، لكن ريشة غراب تضللها حتى تسمع مواءها فوق الميزاب وتنقذها وتكتشف مفتاحاً غامضاً.",
+  "story_sentence_en": "Basbusa wants to rescue a trapped cream kitten in flooded Sayeda Zeinab, but a crow feather misleads her until a tiny meow reveals the kitten up in a spout.",
+  "want": "إنقاذ القطة الكريمي الصغير من السيل قبل ما المية تغرق الشارع",
+  "problem": "القطة اختفت والمية بتعلى وريشة غراب أسود بتضلل المكان",
+  "turn": "بسبوسة تسمع مواء القطة العالي الصادر من داخل قادوس الفخار",
+  "ending": "بسبوسة تسحب القطة لبر الأمان وتلمح مفتاحاً ذهبياً مخفياً في الميزاب",
+  "clues": [
+    "بصمة مبلولة صغيرة فوق الجدار العالي",
+    "ريشة غراب أسود محشورة في حافة القادوس"
+  ],
+  "open_end": "من أخفى المفتاح الذهبي الناصع داخل ميزاب السيدة زينب؟",
+  "shock_scene": 4,
+  "title": "5 دقائق قبل ما السيل يغرق السيدة زينب! 🌧️🐱",
+  "title_en": "5 Minutes Before the Flood Drowns Sayeda Zeinab! 🌧️🐱",
+  "surprise": "قادوس فخاري عملاق يتدفق منه سيل مائي ويطوف كقارب في حارة السيدة زينب",
+  "surprise_en": "a giant clay water spout transformed into a floating rescue boat in the flooded narrow alley of Sayeda Zeinab",
+  "scenes": [
+    {
+      "caption": "السيل بيعلى والقطة الكريمي مفقودة",
+      "caption_en": "The flood rises and the kitten is missing.",
+      "image_prompt": "a giant clay water spout transformed into a floating rescue boat in the flooded narrow alley of Sayeda Zeinab. Basbusa, a small female orange cat wearing a blue scarf, stands on a high stone ledge looking down with wide worried eyes at the torrent. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a giant clay water spout transformed into a floating rescue boat in the flooded narrow alley of Sayeda Zeinab",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "أول خيط: بصمة مبلولة فوق الجدار",
+      "caption_en": "First clue: a tiny wet paw print.",
+      "image_prompt": "Extreme close-up detail of a tiny wet kitten paw print stamped on an old brick wall high above the floodwater, near a carved wooden balcony in Sayeda Zeinab.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب واقف بيراقب الميزاب بشبهة",
+      "caption_en": "Ghorab the crow watches the spout suspiciously.",
+      "image_prompt": "Over-the-shoulder view from behind Basbusa wearing her blue scarf, looking up at Ghorab, a sly black crow perched on a damp iron lantern, pointing his beak mysteriously toward a clay spout.",
+      "shot": "over-shoulder",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة سمعت الصوت العالي فوق!",
+      "caption_en": "Basbusa hears a tiny meow from above!",
+      "image_prompt": "Reaction close-up of Basbusa the orange cat wearing her blue scarf, her eyes wide with shock and sudden realization, looking straight up into the heavy rain.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": true
+    },
+    {
+      "caption": "القطة في حضنها.. بس فيه سر!",
+      "caption_en": "Kitten saved, but a mystery key glints!",
+      "image_prompt": "Low-angle shot looking up as Basbusa wearing her blue scarf cradles a pale cream kitten on a dry window ledge, while a shiny gold key glints inside the dark opening of the clay spout behind them.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": true
+    }
+  ],
+  "end_question": "مين تفتكر صاحب المفتاح الذهبي؟",
+  "end_question_en": "Who do you think owns the gold key?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "sayeda-zeinab-rain-kitten",
+  "opening_line": "السيل بيعلى والقطة الكريمي مفقودة",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 0,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.291,
+  "loop_luma_diff": 15.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.8,
+  "loop_ok": false
+}
