@@ -1,4 +1,4 @@
-import subprocess, sys, pathlib, os
+import shutil, subprocess, sys, pathlib, os
 HERE = pathlib.Path(__file__).parent
 STEPS = ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assemble.py",
          "loop_check.py", "gen_thumbnail.py", "upload.py"]
@@ -17,11 +17,34 @@ for step in STEPS:
         # frames. One rework (rewrite the scenes, redraw) on a fail; a second fail is left
         # in story_check_report.json and checklist.py flags it (never parks).
         sc = subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
-        if sc.returncode != 0 and os.environ.get("STORY_REWORK") == "1":  # off by default: a rework redraws every image (quota); a story fail is a flag
+        # Sherif 2026-12-07: a story-check fail (now including a clue line whose frame does not
+        # show its clue) spends the ONE rework attempt before publishing, then publishes with
+        # whatever flag remains. The rework is quota-safe: the first script and its frames are
+        # kept aside and only replaced when the whole new set arrived, so a quota wall in the
+        # middle of a rework still publishes tonight's episode instead of dropping the slot.
+        if sc.returncode != 0 and os.environ.get("STORY_REWORK", "1") != "0":
             print("== story rework (once)", flush=True)
+            ep_p, ep_bak = pathlib.Path("episode.json"), pathlib.Path("episode.pre_rework.json")
+            sc_p, sc_bak = pathlib.Path("scenes"), pathlib.Path("scenes.pre_rework")
+            shutil.copy2(ep_p, ep_bak)
+            shutil.rmtree(sc_bak, ignore_errors=True)
+            shutil.copytree(sc_p, sc_bak)
             rw = subprocess.run([sys.executable, str(HERE / "standalone.py"), "rework"], check=False)
+            gi = None
             if rw.returncode == 0:
-                subprocess.run([sys.executable, str(HERE / "gen_images.py")], check=False)
+                gi = subprocess.run([sys.executable, str(HERE / "gen_images.py")], check=False)
+            if rw.returncode == 0 and gi is not None and gi.returncode == 0:
+                print("== rework drew a new set, checking it again", flush=True)
+                subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
+                shutil.rmtree(sc_bak, ignore_errors=True)
+                ep_bak.unlink(missing_ok=True)
+            else:
+                print("== rework did not finish, publishing the first version with its flag", flush=True)
+                shutil.rmtree(sc_p, ignore_errors=True)
+                shutil.copytree(sc_bak, sc_p)
+                shutil.copy2(ep_bak, ep_p)
+                shutil.rmtree(sc_bak, ignore_errors=True)
+                ep_bak.unlink(missing_ok=True)
                 subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
     if step == "upload.py":
         # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped
