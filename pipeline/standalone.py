@@ -496,11 +496,16 @@ def rework() -> None:
         rep = json.loads((ROOT / "story_check_report.json").read_text(encoding="utf-8"))
     except Exception:
         pass
-    user = ("This silent Basbusa Short FAILED the story check: a viewer could not follow it from "
+    pn_rw = mode.long_part()
+    kind = "two-voice mystery Short (Basbusa and Ghorab speak every line)" if ep.get("narrated") else "silent Basbusa Short"
+    user = (f"This {kind} FAILED the story check: a viewer could not follow it from "
             "the pictures and captions alone.\nWHAT THE VIEWER SAW: " + json.dumps(rep, ensure_ascii=False) +
             "\nTHE EPISODE: " + json.dumps(ep, ensure_ascii=False) +
             "\nRewrite it, same premise and same place. Make ONE plain sentence (want, obstacle, turn, ending) and rebuild every scene so the want is visible, the obstacle is visible in "
-            "the picture, the turn is visible, and the last scene shows how it turned out. Keep the format rules.")
+            "the picture, the turn is visible, and the last scene shows how it turned out. Keep the format rules. "
+            "Every line that names a clue must have a frame that CONTAINS that clue object as the subject of the "
+            "picture (shot \"detail\"), never a reaction face: that is what failed the check. "
+            + (f"The title keeps 'الجزء {pn_rw}'. " if pn_rw else ""))
     errs, new = None, None
     for attempt in range(3):
         txt = one_pass(user if attempt == 0 else user + f"\nYour previous answer broke: {errs}. Fix it.")
@@ -520,8 +525,19 @@ def rework() -> None:
     if se and new.get("scenes"):
         new["scenes"][0]["image_prompt"] = ((new["scenes"][0].get("image_prompt") or "").strip()
             + " THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: " + se)
-    for k in ("standalone", "silent", "part", "cliffhanger", "premise_id"):
+    for k in ("standalone", "silent", "part", "cliffhanger", "premise_id", "narrated",
+              "mystery_slot", "part_no"):
         new[k] = ep.get(k, new.get(k))
+    if new.get("narrated"):  # a reworked dialogue episode keeps its voiceover, its part and its captions
+        for sc in new.get("scenes") or []:
+            if (sc.get("narration") or "").strip():
+                sc["caption"] = sc["narration"].strip()
+        try:
+            if int(new.get("shock_scene") or 0) >= 2:
+                new["beat_scene"] = int(new["shock_scene"])
+        except Exception:
+            pass
+        fix_speakers(new)
     new.setdefault("story_type", ep.get("story_type", "silent_twist"))
     new["opening_line"] = (new["scenes"][0].get("caption") or "").strip()
     new["reworked"] = True
