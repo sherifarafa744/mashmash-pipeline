@@ -132,6 +132,12 @@ def main() -> None:
         surprise = (json.loads(ep_path.read_text(encoding="utf-8")).get("surprise") or "").strip()
     except Exception:
         pass
+    shots = {}
+    try:
+        for i, sc in enumerate(json.loads(ep_path.read_text(encoding="utf-8")).get("scenes") or [], 1):
+            shots[i] = (sc.get("shot") or "").lower()
+    except Exception:
+        pass
     prompt = PROMPT
     if surprise:
         prompt += ("\nSURPRISE: " + surprise +
@@ -187,6 +193,12 @@ def main() -> None:
         except Exception:
             n = 1
         scarf = r.get("basbusa_has_blue_scarf", True)
+        # Sherif 2026-12-07: a detail/prop insert is the frame that SHOWS the clue. If a
+        # character is drawn into it, the clue stops being the subject (the frame review found
+        # Basbusa's face where the torn bag, the rope and the feathers should have been).
+        if shots.get(r.get("scene")) == "detail" and n > 0:
+            bad.append({"scene": r.get("scene"), "orange_cats": n,
+                        "problem": "a detail/prop insert drew a character instead of the clue object"})
         if n > 1 or scarf is False:
             bad.append({"scene": r.get("scene"), "orange_cats": n,
                         "basbusa_has_blue_scarf": scarf})
