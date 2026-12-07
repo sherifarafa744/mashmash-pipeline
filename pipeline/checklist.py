@@ -57,6 +57,14 @@ def main() -> None:
             warns.append("STORY UNCHECKED: no story check report (publishing, labelled story unchecked)")
         except Exception as e:
             warns.append(f"STORY UNCHECKED: report unreadable: {e}")
+        try:
+            cc = json.loads((ROOT / "charcheck_report.json").read_text(encoding="utf-8"))
+            if cc.get("status") == "not_checked":
+                warns.append("CHARACTER UNCHECKED: " + str(cc.get("reason") or "vision unavailable"))
+        except FileNotFoundError:
+            warns.append("CHARACTER UNCHECKED: no character report (the check did not run)")
+        except Exception as e:
+            warns.append(f"CHARACTER UNCHECKED: report unreadable: {e}")
 
     hard = []
     if ep.get("art_fallback"):
