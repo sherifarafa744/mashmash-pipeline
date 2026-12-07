@@ -5,6 +5,8 @@ long lines never clip the frame edges (scenes 1 and 6 clipped at 62/70).
 """
 import json, os, pathlib, subprocess, sys
 
+import mode as _mode  # long-slot duration governor (Sherif 2026-12-07)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTDIR = "/usr/share/fonts/truetype/noto"
 STYLE = ("Noto Naskh Arabic,72,&H00FFFFFF,&H000000FF,&H00141414,&H96000000,"
@@ -117,6 +119,15 @@ def main() -> None:
             print("narrated scene timing failed, even spread:", e)
     base = sum(durs) - (n - 1) * fade
     last_extra = max(0.0, voice_dur + tail - base)  # outro hold (1.2s default, 0.35s with tight_cut)
+    # Long slot duration governor (Sherif 2026-12-07): the two-part mystery must land at 40-45s.
+    # The beats themselves are lengthened by the script (longer lines, calmer read); this only
+    # tops up a short cut by holding the final picture, and trims an over-long tail.
+    if _mode.is_long():
+        _total = base + last_extra
+        if _total < 40.0:
+            last_extra += (41.0 - _total)
+        elif _total > 45.0:
+            last_extra = max(0.0, last_extra - (_total - 45.0))
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1
