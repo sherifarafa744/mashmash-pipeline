@@ -16,7 +16,7 @@ episode.json says "standalone": true).
 
 Runs standalone too: python pipeline/standalone.py
 """
-import json, os, pathlib, sys, time, urllib.request
+import json, os, pathlib, re, sys, time, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mode
 
@@ -106,7 +106,8 @@ Rules:
   78-88 words in all, and the two HELD BEATS carry the longest lines (9 words) so those
   holds run longest. Basbusa is curious and brave, Ghorab sly and evasive, and the lines
   answer each other as a back-and-forth dialogue with tension rising to the twist ("إنت
-  عارف حاجة يا غراب؟"). The scene picture shows the character who is speaking. Other
+  عارف حاجة يا غراب؟"). The scene picture shows the character who is speaking, except on a clue's detail insert,
+  where the picture is the clue object alone and the line is spoken over it. Other
   characters stay silent. The spoken line is also the on-screen caption. Keep "caption_en":
   a short English gloss.
 - CLUE VISIBILITY (Sherif 2026-12-07, after a frame review found the clues spoken but never
@@ -116,6 +117,13 @@ Rules:
   story's own clues (the torn bag, the cut rope, the grey feather, the wet footprint), and the
   object named in the line is the thing the frame shows. A clue line whose frame does not
   contain its object is a failure, not a style choice.
+- CLUE MAPPING (Sherif 2026-12-08, after a frame review found the clue spoken over a reaction
+  face while the insert showed a different beat): a clue line IS the detail shot. Build it that
+  way from the start: write the "clues" list first, then give each clue ONE scene whose
+  "shot" is "detail" and whose "narration" is the line that names that clue, so the object is
+  the subject of the picture and the line is spoken over it. One clue, one line, one detail
+  insert, one to one. No other scene's narration may name a clue. A detail insert has no
+  character in the picture: nobody is seen saying that line, it is spoken over the object.
 - SPEAKER ATTRIBUTION: "speaker" is who SAYS the line, never who is being addressed. A line that
   addresses Basbusa ("يا بسبوسة") is spoken BY Ghorab; a line that addresses Ghorab ("يا غراب")
   is spoken BY Basbusa. Getting it wrong gives a character the other character's voice.
@@ -199,7 +207,7 @@ def title_shape():
 
 
 SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
-              "speaker attribution",
+              "speaker attribution", "clue mapping", "face close-ups in a row",
               "caption_en over", "end_question too long", "title opens with the same word")
 
 
@@ -224,6 +232,79 @@ def fix_speakers(ep):
             fixed += 1
     if fixed:
         print(f"speaker attribution fixed on {fixed} line(s)", flush=True)
+    return ep
+
+
+def _clue_words(clue):
+    return [w for w in re.split(r"[^\w\u0600-\u06FF]+", clue or "") if len(w) > 2]
+
+
+def _clue_hits(clue, scenes):
+    """(score, scene_no) for every scene whose narration names this clue, best match first.
+
+    The loss line in scene 1 often mentions the object too ("السمك اختفى"), so a hit is scored
+    by how many of the clue's own words it carries and the best match wins; the earliest wins
+    a tie."""
+    words = _clue_words(clue)
+    if not words:
+        return []
+    need = max(1, (len(words) * 3 + 4) // 5)
+    hits = []
+    for i, sc in enumerate(scenes, 1):
+        nar = sc.get("narration") or ""
+        score = sum(1 for w in words if w in nar)
+        if score >= need:
+            hits.append((score, i))
+    hits.sort(key=lambda x: (-x[0], x[1]))
+    return hits
+
+
+def fix_clue_mapping(ep):
+    """Sherif 2026-12-08, after a frame review: a clue line must BE the detail insert.
+
+    The clues lived in dialogue lines paired with reaction shots, so the insert ended up
+    illustrating a different beat and the clue was spoken over a face. Here each clue's line
+    takes the detail shot and the scene that held it takes that line's old shot, so the shot
+    plan keeps its shape and the clue count does not change. One clue, one line, one insert."""
+    scenes = ep.get("scenes") or []
+    clues = [c for c in (ep.get("clues") or []) if (c or "").strip()]
+    if not scenes or not clues:
+        return ep
+    detail = [i for i, sc in enumerate(scenes, 1) if (sc.get("shot") or "").strip().lower() == "detail"]
+    moved = []
+    for clue in clues[:3]:
+        hits = _clue_hits(clue, scenes)
+        if not hits:
+            continue
+        target = hits[0][1]
+        if (scenes[target - 1].get("shot") or "").strip().lower() == "detail":
+            continue
+        # never steal a detail shot from a scene that names another clue itself
+        donor = None
+        for d in detail:
+            if d == target:
+                continue
+            if any(_clue_hits(c, [scenes[d - 1]]) for c in clues):
+                continue
+            donor = d
+            break
+        old_shot = (scenes[target - 1].get("shot") or "").strip() or "close-up"
+        scenes[target - 1]["shot"] = "detail"
+        if donor:
+            shots = [(sc.get("shot") or "").strip().lower() for sc in scenes]
+            repl = old_shot
+            prev_s = shots[donor - 2] if donor >= 2 else ""
+            next_s = shots[donor] if donor < len(scenes) else ""
+            if repl.lower() in (prev_s, next_s):
+                repl = "over-shoulder" if "over-shoulder" not in (prev_s, next_s) else "low-angle"
+            scenes[donor - 1]["shot"] = repl
+            detail[detail.index(donor)] = target
+        else:
+            detail.append(target)
+        moved.append((target, donor))
+    if moved:
+        print("clue mapping: clue line moved onto the detail insert at scene(s)",
+              [m[0] for m in moved], flush=True)
     return ep
 
 
@@ -268,10 +349,26 @@ def problems(ep):
         holds = [i for i, sc in enumerate(scenes) if sc.get("hold")]
         if not (len(holds) == 4 and holds[1] == holds[0] + 1 and holds[3] == holds[2] + 1):
             out.append("needs exactly two held beats of two consecutive 'hold' scenes (soft)")
+        for clue in [c for c in (ep.get("clues") or []) if (c or "").strip()][:3]:
+            hits = _clue_hits(clue, scenes)
+            if not hits:
+                out.append(f"clue mapping: clue '{clue}' is never named in a spoken line (soft)")
+                continue
+            best = hits[0][1]
+            if (scenes[best - 1].get("shot") or "").lower() != "detail":
+                out.append(f"clue mapping: clue '{clue}' is named in scene {best}, a "
+                           f"{(scenes[best - 1].get('shot') or '?')} shot - the line that names a "
+                           "clue must be the detail insert (soft)")
     hold_flags = [bool(sc.get("hold")) for sc in scenes]
     shots = [(sc.get("shot") or "").lower() for sc in scenes]
     if any(not x for x in shots) or any(a == b and not (hold_flags[k] and hold_flags[k + 1]) for k, (a, b) in enumerate(zip(shots, shots[1:]))):
         out.append("every scene needs a shot, never the same shot twice in a row (soft)")
+    run = worst = 0
+    for s in shots:
+        run = run + 1 if s in ("close-up", "reaction") else 0
+        worst = max(worst, run)
+    if worst >= 3:  # Sherif 2026-12-08: the middle of the long episode was all the same two faces
+        out.append("three face close-ups in a row: vary the shots so the middle is not the same two faces (soft)")
     for k in ("story_sentence", "story_sentence_en", "want", "problem", "turn", "ending"):
         if not (ep.get(k) or "").strip():
             out.append(f"missing {k} (every episode has a want, an obstacle (problem), a turn and an ending)")
@@ -443,6 +540,7 @@ def main() -> None:
     ep["silent"] = True
     if mode.is_speaking():
         fix_speakers(ep)
+        fix_clue_mapping(ep)
         ep["silent"] = False
         ep["narrated"] = True
         if mode.is_long():
@@ -538,6 +636,7 @@ def rework() -> None:
         except Exception:
             pass
         fix_speakers(new)
+        fix_clue_mapping(new)
     new.setdefault("story_type", ep.get("story_type", "silent_twist"))
     new["opening_line"] = (new["scenes"][0].get("caption") or "").strip()
     new["reworked"] = True
