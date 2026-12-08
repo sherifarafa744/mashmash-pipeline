@@ -31,7 +31,8 @@ class QuotaOut(Exception):
 
 
 def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> None:
-    prompt = image_prompt(scene_description(scene), style_idx)
+    still = (scene.get("shot") or "").strip().lower() == "detail"
+    prompt = image_prompt(scene_description(scene, still=still), style_idx, still=still)
     if extra:
         prompt = prompt + " " + extra
     payload = {"prompt": prompt, "steps": 4}
@@ -62,6 +63,52 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
         raise SystemExit(f"image generation kept failing for scene {i}")
     (ROOT / "scenes" / f"scene{i}.png").write_bytes(base64.b64decode(out["result"]["image"]))
     print("scene", i, "ok" + (" (retry)" if extra else ""))
+
+
+MAX_INSERT_REDRAW = 3
+
+
+def insert_fix(ep: dict, style_idx: int) -> None:
+    """A detail/prop insert shows the CLUE OBJECT, never a character (Sherif 2026-12-08).
+
+    The character check kept finding a cat inside inserts prompted "no characters". When the
+    vision check finds one, redraw ONLY the flagged inserts, once, at most three images, and
+    take whatever comes back. Cheapest fix first; the pre-publish charcheck still runs."""
+    import charcheck
+    shots = {i: (sc.get("shot") or "").strip().lower()
+             for i, sc in enumerate(ep.get("scenes") or [], 1)}
+    inserts = [i for i, s in shots.items() if s == "detail"]
+    if not inserts:
+        print("insert check: no detail inserts in this episode")
+        return
+    imgs = [(i, ROOT / "scenes" / f"scene{i}.png") for i in inserts
+            if (ROOT / "scenes" / f"scene{i}.png").exists()]
+    if not imgs:
+        return
+    rows = charcheck.vision_rows(imgs, "")
+    if not rows:
+        print("insert check unavailable - continuing, the pre-publish gate still runs")
+        return
+    bad = set()
+    for r in rows:
+        try:
+            sn, n = int(r.get("scene")), int(r.get("orange_cats") or 0)
+        except Exception:
+            continue
+        if n > 0 and shots.get(sn) == "detail":
+            bad.add(sn)
+    bad = sorted(bad)
+    if not bad:
+        print("insert check: every detail insert shows the object alone")
+        return
+    if len(bad) > MAX_INSERT_REDRAW:
+        print(f"insert check: {len(bad)} inserts carry a character, redrawing the first {MAX_INSERT_REDRAW}")
+        bad = bad[:MAX_INSERT_REDRAW]
+    print(f"insert check: redrawing detail insert(s) {bad} once, object alone in frame", flush=True)
+    for sn in bad:
+        gen_one(sn, ep["scenes"][sn - 1], style_idx,
+                "Absolutely no cat, no animal, no character anywhere in this frame: the clue object is the only subject.")
+        print("insert redrawn:", sn, flush=True)
 
 
 def main() -> None:
@@ -95,6 +142,16 @@ def main() -> None:
             gen_images_horde.generate_all(ep, style_idx)
             return
         raise SystemExit("image quota out: the slot is dropped")
+
+    # Sherif 2026-12-08: bounded insert redraw, off during a rework draw (that already redrew
+    # the whole set, and a rework may spend only one extra image set).
+    if os.environ.get("IMAGE_CHECK", "1") == "1" and os.environ.get("INSERT_FIX", "1") != "0":
+        try:
+            insert_fix(ep, style_idx)
+        except QuotaOut:
+            print("insert redraw skipped (image quota out): keeping the images we have", flush=True)
+        except (SystemExit, Exception) as e:
+            print("insert redraw skipped:", e, flush=True)
 
     surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
     if os.environ.get("IMAGE_CHECK", "1") != "1":
