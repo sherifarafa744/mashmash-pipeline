@@ -1,4 +1,4 @@
-import shutil, subprocess, sys, pathlib, os
+import shutil, subprocess, sys, pathlib, os, time
 HERE = pathlib.Path(__file__).parent
 STEPS = ["vote.py", "gen_script.py", "gen_voice.py", "gen_images.py", "assemble.py",
          "loop_check.py", "gen_thumbnail.py", "upload.py"]
@@ -29,10 +29,24 @@ for step in STEPS:
             shutil.copy2(ep_p, ep_bak)
             shutil.rmtree(sc_bak, ignore_errors=True)
             shutil.copytree(sc_p, sc_bak)
-            rw = subprocess.run([sys.executable, str(HERE / "standalone.py"), "rework"], check=False)
+            # Sherif 2026-12-08: a transient model outage must not cost the fix. The rewrite
+            # only spends Gemini text calls, so it gets a retry budget of about six minutes
+            # before the first version goes out with its flag. The image set is still drawn
+            # at most once (the redraw below), and the insert redraw is off for this draw.
+            deadline, attempt, rw = time.time() + 6 * 60, 0, None
+            while True:
+                attempt += 1
+                rw = subprocess.run([sys.executable, str(HERE / "standalone.py"), "rework"], check=False)
+                if rw.returncode == 0 or time.time() >= deadline:
+                    break
+                print(f"== rework attempt {attempt} failed, retrying in 45s", flush=True)
+                time.sleep(45)
             gi = None
             if rw.returncode == 0:
-                gi = subprocess.run([sys.executable, str(HERE / "gen_images.py")], check=False)
+                gi = subprocess.run([sys.executable, str(HERE / "gen_images.py")], check=False,
+                                    env={**os.environ, "INSERT_FIX": "0"})
+            else:
+                print(f"== rework gave up after {attempt} attempt(s)", flush=True)
             if rw.returncode == 0 and gi is not None and gi.returncode == 0:
                 print("== rework drew a new set, checking it again", flush=True)
                 subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
