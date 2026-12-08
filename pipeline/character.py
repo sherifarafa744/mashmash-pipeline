@@ -29,7 +29,21 @@ DISTINCT = (
 )
 
 
-def image_prompt(scene_description: str, style_idx: int = 0) -> str:
+# Detail/prop inserts show the CLUE, not a character (Sherif 2026-12-08). The global
+# CHARACTER+DISTINCT block asks for a cat in every frame, which is why the image model kept
+# drawing Basbusa into inserts prompted "no characters": the still-life block replaces that
+# block instead of competing with it, and names the things that must not appear.
+STILL = (
+    "This frame is a strict object still life: the clue object ALONE, close up, large and sharp, "
+    "resting on the surface it belongs to, filling most of the picture. NOTHING ELSE IN THE FRAME. "
+    "No cat, no kitten, no animal, no character, no person, no face, no eyes, no paws, no hands, "
+    "no silhouette, no blue scarf."
+)
+
+
+def image_prompt(scene_description: str, style_idx: int = 0, still: bool = False) -> str:
+    if still:
+        return f"{STILL} Scene: {scene_description}. {STYLES[style_idx % len(STYLES)]}."
     return f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. {STYLES[style_idx % len(STYLES)]}."
 
 
@@ -44,16 +58,17 @@ SHOTS = {
     "wide": "wide establishing shot, the whole place visible, characters small in the frame",
     "reaction": "tight reaction shot on Basbusa's shocked face, eyes wide open, mouth open",
     "over-shoulder": "over-the-shoulder shot looking at what she sees",
-    "detail": "close detail shot of the key object, large and sharp in the centre",
+    "detail": "close detail shot of the key object alone, large and sharp in the centre, no characters in frame",
 }
 
 
-def scene_description(scene: dict) -> str:
-    """image_prompt plus the shot type and the rival when the scene has him."""
+def scene_description(scene: dict, still: bool = False) -> str:
+    """image_prompt plus the shot type and the rival when the scene has him.
+    still=True (a detail/prop insert) leaves the rival out: nothing but the clue object."""
     d = (scene.get("image_prompt") or "").strip().rstrip(".")
     shot = SHOTS.get((scene.get("shot") or "").strip().lower())
     if shot:
         d = f"{shot}. {d}"
-    if scene.get("rival"):
+    if scene.get("rival") and not still:
         d += f". Also in the frame, same look in every scene: {RIVAL}"
     return d
