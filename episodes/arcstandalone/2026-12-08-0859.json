@@ -1,0 +1,87 @@
+{
+  "story_sentence": "بسبوسة تريد إيجاد جزمة العروسة قبل الزفة، لكن الجزمة تضيع والحارة تتهم غراب، فتقود الأشرطة والريش بسبوسة لكشف الجزمة المعلقة فوق السماعات.",
+  "story_sentence_en": "Basbusa wants to find the bride's shoe before the wedding procession, but the shoe disappears and everyone suspects Ghorab, so ribbons and feathers lead Basbusa to find the shoe hanging high on the speakers.",
+  "want": "إيجاد جزمة العروسة قبل بدء الزفة",
+  "problem": "اختفاء جزمة العروسة فجأة وسط زحمة الفرح البلدي",
+  "turn": "اكتشاف ريشة غراب وشريطة وردية تقود لأعلى السماعات",
+  "ending": "استرجاع الجزمة من أعلى السماعات وسقوطها في يد بسبوسة",
+  "clues": [
+    "شريطة وردية من الجزمة على خشب المسرح",
+    "ريشة غراب رمادية شبكة في سلك النور"
+  ],
+  "open_end": "هل غراب هو من طار بالجزمة أم سقطت بالخطأ أثناء تعليق النور؟",
+  "shock_scene": 3,
+  "title": "الحقوا! جزمة العروسة اختفت في الفرح البلدي! 😱",
+  "title_en": "Help! The Bride's Shoe Vanished at the Alley Wedding! 😱",
+  "surprise": "جزمة عروسة وردية ضخمة كأنها كرسي محطوطة فوق سماعات الفرح في الحارة",
+  "surprise_en": "a giant glittering pink high-heel shoe as large as an armchair, perched impossibly on top of towering wedding loudspeakers in an Egyptian alley",
+  "scenes": [
+    {
+      "caption": "جزمة العروسة اختفت قبل الزفة!",
+      "caption_en": "The bride's shoe vanished before procession!",
+      "image_prompt": "2D cartoon style. In a decorated Egyptian alley illuminated with colorful hanging festival lights, a giant glittering pink high-heel shoe as large as an armchair is perched impossibly on top of towering wedding loudspeakers. Basbusa, a small orange cartoon cat with a blue scarf, stands in the foreground looking up with wide eyes and open jaw in shock. A pale cream cat bride wearing a veil looks panicked. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a giant glittering pink high-heel shoe as large as an armchair, perched impossibly on top of towering wedding loudspeakers in an Egyptian alley",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة رمادية وشريطة وردية مقطوعة",
+      "caption_en": "A grey feather and torn ribbon",
+      "image_prompt": "2D cartoon style. Extreme close-up detail shot. On the wooden stage floor next to a baladi drum, a shiny pink silk shoe ribbon is entangled with a grey crow feather, large and clear in the frame with no characters present.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب واقف فوق السماعات العملاقة!",
+      "caption_en": "Ghorab sits atop the giant speakers!",
+      "image_prompt": "2D cartoon style. Close-up reaction shot of Basbusa the orange cat with her blue scarf, ears pinned back in shock. In the background mid-motion, Ghorab the sly black crow perches on the edge of the tall loudspeaker beside the giant pink shoe.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة تسحب الكابل وتنقذ الجزمة!",
+      "caption_en": "Basbusa pulls cable to save shoe!",
+      "image_prompt": "2D cartoon style. Low-angle shot. Basbusa the orange cat wearing her blue scarf is actively pulling a thick black electrical wire tied to the speaker frame in mid-motion. Above, the giant pink shoe tilts off the speaker edge, about to drop down.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": true
+    },
+    {
+      "caption": "مين علق الجزمة فوق السماعة؟",
+      "caption_en": "Who hung the shoe up there?",
+      "image_prompt": "2D cartoon style. Same low-angle camera angle as previous frame. Basbusa holds the normal-sized glittering pink shoe triumphantly in her paws, looking up suspiciously at Ghorab the black crow sitting innocently on a tambourine under warm wedding lights.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": true
+    }
+  ],
+  "end_question": "تفتكروا غراب هو اللي سرق الجزمة؟",
+  "end_question_en": "Do you think Ghorab stole the shoe?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "baladi-wedding-shoes",
+  "opening_line": "جزمة العروسة اختفت قبل الزفة!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.221,
+  "loop_luma_diff": 33.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.0,
+  "loop_ok": false
+}
