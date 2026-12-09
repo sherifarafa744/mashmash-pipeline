@@ -124,6 +124,15 @@ Rules:
   the subject of the picture and the line is spoken over it. One clue, one line, one detail
   insert, one to one. No other scene's narration may name a clue. A detail insert has no
   character in the picture: nobody is seen saying that line, it is spoken over the object.
+- ANY NAMED THING IS A PICTURE (main 2026-12-09, after a frame review found "الفانوس" and
+  "حفرتي" spoken over a face): the clues list is not the only source of detail inserts. Any
+  line that names a concrete object (a lantern, a bag, a key, a clock) or a place-detail (a
+  pit, a rooftop edge, a stair, a doorway) is spoken over a detail insert that shows that
+  thing, with no character in the frame. If you cannot give a line its own insert, do not
+  name the thing in that line.
+- NEVER three face close-ups in a row: after two close-up or reaction shots the third shot
+  must change (over-shoulder, wide, low-angle or detail). The middle of a 10-shot episode is
+  where a viewer drops off.
 - SPEAKER ATTRIBUTION: "speaker" is who SAYS the line, never who is being addressed. A line that
   addresses Basbusa ("يا بسبوسة") is spoken BY Ghorab; a line that addresses Ghorab ("يا غراب")
   is spoken BY Basbusa. Getting it wrong gives a character the other character's voice.
@@ -207,12 +216,21 @@ def title_shape():
 
 
 SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
-              "speaker attribution", "clue mapping", "face close-ups in a row",
+              "speaker attribution", "clue mapping", "object mapping",
               "caption_en over", "end_question too long", "title opens with the same word")
+
+# Main 2026-12-09: a problem worth another ask, but never worth the slot. The script loop
+# re-asks while one of these is open and, if it survives all three attempts, still publishes
+# the best attempt with its flag (continuity beats strict review).
+REASK_WORDS = ("face close-ups in a row",)
 
 
 def is_soft(err: str) -> bool:
     return any(w in err for w in SOFT_WORDS)
+
+
+def is_reask(err: str) -> bool:
+    return any(w in err for w in REASK_WORDS)
 
 
 def fix_speakers(ep):
@@ -237,6 +255,34 @@ def fix_speakers(ep):
 
 def _clue_words(clue):
     return [w for w in re.split(r"[^\w\u0600-\u06FF]+", clue or "") if len(w) > 2]
+
+
+# Main 2026-12-09, after a frame review: the clue list is not the only source of detail
+# inserts. A line that names a concrete object ("الفانوس" at 21s) or a place-detail
+# ("حفرتي" at 25.5s) was spoken over a face. This is the show's own vocabulary of things
+# and place parts; a line that carries one of these words is a picture line.
+CONCRETE = (
+    "فانوس", "شنطة", "كيس", "مفتاح", "خريطة", "صندوق", "ساعة", "جزمة", "مرايا", "خيط",
+    "شمعة", "تاج", "سلسلة", "حبل", "قفل", "كوباية", "طبق", "سكين", "كرسي", "طرابيزة",
+    "ترابيزة", "سلم", "باب", "شباك", "شبكة", "عجلة", "عربية", "توك", "دبلة", "دهب",
+    "فلوس", "جواهر", "جوهرة", "تمثال", "ورقة", "كتاب", "قلم", "سيف", "سجادة", "بطانية",
+    "شمسية", "خاتم", "أسورة", "حلق", "عقد", "برنية", "زير", "طاجن", "صينية", "كنكة",
+    "فستان", "طرحة", "بلونة", "قماش", "سطوح", "سطح", "حارة", "شارع", "ميدان", "دكان",
+    "محل", "خان", "سوق", "كورنيش", "مينا", "رصيف", "درج", "سور", "بير", "قصر", "جامع",
+    "برج", "حمام", "مطبخ", "أوضة", "اوضة", "بلكونة", "شرفة", "قبو", "سرداب", "نفق",
+    "حفرة", "خندق", "بوابة", "سقف", "حيطة", "حيط", "أرضية", "سارية", "زينة",
+)
+_OBJ = re.compile(r"(?:^|[\s،:؛!؟\"'()\[\]])(?:و|ف|ب|ل|ك)?(?:ال)?(" + "|".join(CONCRETE) + ")")
+
+
+def _objects_in(text):
+    """Concrete objects / place-details a line names, in order of appearance."""
+    out = []
+    for m in _OBJ.finditer(text or ""):
+        w = m.group(1)
+        if w not in out:
+            out.append(w)
+    return out
 
 
 def _clue_hits(clue, scenes):
@@ -302,8 +348,42 @@ def fix_clue_mapping(ep):
         else:
             detail.append(target)
         moved.append((target, donor))
+    # Main 2026-12-09: the clue list is not the whole job. Any line that names a concrete
+    # object or a place-detail takes a detail insert as well, by the same donor swap, so the
+    # shot plan keeps its shape and the detail count never grows. A scene that names another
+    # clue, or a scene whose line names an object of its own, is never used as the donor.
+    detail_now = [i for i, sc in enumerate(scenes, 1) if (sc.get("shot") or "").strip().lower() == "detail"]
+    for i, sc in enumerate(scenes, 1):
+        if (sc.get("shot") or "").strip().lower() == "detail":
+            continue
+        if not _objects_in(sc.get("narration") or ""):
+            continue
+        donor = None
+        for d in detail_now:
+            if d == i:
+                continue
+            dsc = scenes[d - 1]
+            if _objects_in(dsc.get("narration") or ""):
+                continue
+            if any(_clue_hits(c, [dsc]) for c in clues):
+                continue
+            donor = d
+            break
+        if donor is None:
+            continue
+        old_shot = (sc.get("shot") or "").strip() or "close-up"
+        sc["shot"] = "detail"
+        shots = [(x.get("shot") or "").strip().lower() for x in scenes]
+        prev_s = shots[donor - 2] if donor >= 2 else ""
+        next_s = shots[donor] if donor < len(scenes) else ""
+        repl = old_shot
+        if repl.lower() in (prev_s, next_s):
+            repl = "over-shoulder" if "over-shoulder" not in (prev_s, next_s) else "low-angle"
+        scenes[donor - 1]["shot"] = repl
+        detail_now[detail_now.index(donor)] = i
+        moved.append((i, donor))
     if moved:
-        print("clue mapping: clue line moved onto the detail insert at scene(s)",
+        print("clue mapping: object/clue line moved onto the detail insert at scene(s)",
               [m[0] for m in moved], flush=True)
     return ep
 
@@ -359,6 +439,14 @@ def problems(ep):
                 out.append(f"clue mapping: clue '{clue}' is named in scene {best}, a "
                            f"{(scenes[best - 1].get('shot') or '?')} shot - the line that names a "
                            "clue must be the detail insert (soft)")
+        for i, sc in enumerate(scenes, 1):  # main 2026-12-09: any named thing is a picture
+            if (sc.get("shot") or "").lower() == "detail":
+                continue
+            objs = _objects_in(sc.get("narration") or "")
+            if objs:
+                out.append(f"object mapping: scene {i} names '{objs[0]}' but is a "
+                           f"{(sc.get('shot') or '?')} shot - a line that names an object or a "
+                           "place-detail must be the detail insert (soft)")
     hold_flags = [bool(sc.get("hold")) for sc in scenes]
     shots = [(sc.get("shot") or "").lower() for sc in scenes]
     if any(not x for x in shots) or any(a == b and not (hold_flags[k] and hold_flags[k + 1]) for k, (a, b) in enumerate(zip(shots, shots[1:]))):
@@ -368,7 +456,8 @@ def problems(ep):
         run = run + 1 if s in ("close-up", "reaction") else 0
         worst = max(worst, run)
     if worst >= 3:  # Sherif 2026-12-08: the middle of the long episode was all the same two faces
-        out.append("three face close-ups in a row: vary the shots so the middle is not the same two faces (soft)")
+        out.append("three face close-ups in a row: vary the shots so the middle is not the same two "
+                   "faces (re-ask, then publish)")
     for k in ("story_sentence", "story_sentence_en", "want", "problem", "turn", "ending"):
         if not (ep.get(k) or "").strip():
             out.append(f"missing {k} (every episode has a want, an obstacle (problem), a turn and an ending)")
@@ -517,7 +606,7 @@ def main() -> None:
         if not errs:
             break
         print("attempt", attempt + 1, "rule problems:", errs, flush=True)
-        if all(is_soft(e) for e in errs) and (best is None or len(errs) < len(best[1])):
+        if all(is_soft(e) or is_reask(e) for e in errs) and (best is None or len(errs) < len(best[1])):
             best = (ep, errs)
         ep = None
     if ep is None and best is not None:
