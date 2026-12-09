@@ -102,7 +102,10 @@ def main() -> None:
         wf = os.environ.get("WORKFLOW_FILE", "daily.yml")
         me = int(os.environ["GITHUB_RUN_ID"])
         now = dt.datetime.now(dt.timezone.utc)
-        want = target(now)
+        # Main 2026-12-09: a dispatch carries its own publish_at. Judge the guard against the
+        # slot the workflow will actually use instead of recomputing it from wall time, or a
+        # dispatch that names a slot closer than the next computed one would skip itself.
+        want = parse(os.environ["PUBLISH_AT"]) if os.environ.get("PUBLISH_AT") else target(now)
         # Sherif 2026-12-09: a run that starts more than five hours before its own slot sleeps
         # inside upload.py until the slot, and the job's time limit kills it before it can
         # upload. On 2026-12-09 a delayed 06:44Z fire started at 09:00Z, targeted 18:00Z, and
@@ -136,36 +139,33 @@ def main() -> None:
                 headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
             return json.load(urllib.request.urlopen(req, timeout=60)).get("workflow_runs", [])
 
-        # Sherif 2026-12-09: a slot another run is already building is not built twice. The
-        # slot a run serves is target(its start time), so a queued fire is judged by when it
-        # was created and a running one by when it actually started.
-        for st in ("in_progress", "queued"):
-            try:
-                active = _runs(st)
-            except Exception as e:
-                print(f"guard: could not list {st} runs ({e}); continuing", file=sys.stderr)
-                active = []
-            for r in active:
-                if r["id"] == me:
-                    continue
-                try:
-                    if target(parse(r.get("run_started_at") or r["created_at"])) == want:
-                        print(f"guard: run {r['id']} ({r.get('status')}) already claims slot {iso(want)}",
-                              file=sys.stderr)
-                        print("skip")
-                        return
-                except Exception:
-                    pass
-
+        # Main 2026-12-09: only a run that has actually STARTED and is building this slot may
+        # claim it. A queued fire must never displace the build that is running now, or the
+        # run holding the slot skips itself and hands the slot to a fire that may never land.
         try:
-            runs = _runs("completed")
+            active = _runs("in_progress")
         except Exception as e:  # an API blip must not cost the slot; the log check still stands
-            print(f"guard: could not list completed runs ({e}); continuing", file=sys.stderr)
-            runs = []
-        for r in runs:
-            if r["conclusion"] == "success" and r.get("event") != "workflow_dispatch" and r["id"] != me and parse(r["created_at"]) >= parse(SINCE) and target(parse(r["created_at"])) == want:
-                print("skip")
-                return
+            print(f"guard: could not list in_progress runs ({e}); continuing", file=sys.stderr)
+            active = []
+        for r in active:
+            if r["id"] == me:
+                continue
+            started = r.get("run_started_at")
+            if not started:  # not actually building anything yet
+                continue
+            try:
+                if target(parse(started)) == want:
+                    print(f"guard: run {r['id']} started {started} and is building slot {iso(want)}",
+                          file=sys.stderr)
+                    print("skip")
+                    return
+            except Exception:
+                pass
+
+        # No completed-run fallback on purpose (main, 2026-12-09): a guard-skipped run also
+        # concludes success, so a successful run is not evidence that the slot was uploaded and
+        # counting it would let one skip cascade into a second skip and lose the slot. The
+        # episode_log row above is the evidence that a slot actually went out.
         print("run")
 
 if __name__ == "__main__":
