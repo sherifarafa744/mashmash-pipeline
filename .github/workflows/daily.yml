@@ -35,6 +35,9 @@ permissions:
 jobs:
   episode:
     runs-on: ubuntu-latest
+    # Sherif 2026-12-09: a run that starts too early sits in upload.py's sleep until its slot.
+    # 330 minutes is a backstop under the 6h default, with slot.py's 5h lead guard as the real fix.
+    timeout-minutes: 330
     env:
       # 2 parallel story arcs alternate by slot: arc1 at 9+15 UTC, arc2 at 12+18 UTC.
       # Exception 2026-11-25: the 18:00 UTC run is arc1 part 3 (user-confirmed plan).
