@@ -81,6 +81,12 @@ def write_srt(ass_path: pathlib.Path, out_path: pathlib.Path) -> int:
         raw = (line.text or "").strip()
         if not raw or raw.startswith("Comment"):
             continue
+        # Main 2026-12-09: a vector drawing is a shape, not words. The caption plate and the
+        # PART 2 dim overlay carry their path OUTSIDE the override braces, so stripping tags
+        # left "m 0 0 l 1080 0 1080 1920 0 1920" in the subtitle track and the player wrapped
+        # that line, so the real words arrived cut off ("pa"). Skip any event that draws.
+        if "\\p1" in raw or re.match(r"^m\s+-?\d", raw):
+            continue
         text = tag.sub("", raw).replace("\\N", " ").replace("\u200f", "")
         text = " ".join(text.split())
         if not text:
