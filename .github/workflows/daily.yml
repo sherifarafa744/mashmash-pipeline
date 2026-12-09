@@ -89,6 +89,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE: ${{ github.event.inputs.force }}
           ARC_NUM: ${{ steps.arc.outputs.arc }}
+          # Main 2026-12-09: the guard judges the slot this run will actually use, including a
+          # publish_at supplied by a dispatch, instead of recomputing it from wall time.
+          PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
         run: |
           if [ "$(python3 pipeline/slot.py guard)" = "skip" ]; then
             echo "a run already succeeded for slot ${{ steps.arc.outputs.publish_at }}; skipping"
