@@ -34,18 +34,13 @@ def status_block() -> dict:
         st = {"privacyStatus": "private", "publishAt": at, "selfDeclaredMadeForKids": False}
     return st
 
-def main() -> None:
-    ep = json.loads((ROOT / "episode.json").read_text())
-    video = (ROOT / "episode_final.mp4").read_bytes()
-    if os.environ.get("UPLOAD_MODE") == "direct" and os.environ.get("PUBLISH_AT"):
-        # Direct public upload at slot time: wait (video is built), then upload
-        # ~15s early so it is public right at the slot.
-        import time, datetime as dt
-        t = dt.datetime.fromisoformat(os.environ["PUBLISH_AT"].replace("Z", "+00:00")).timestamp() - 15
-        wait = t - time.time()
-        print(f"UPLOAD_MODE=direct: waiting {max(0, wait):.0f}s, then uploading PUBLIC", flush=True)
-        if wait > 0:
-            time.sleep(wait)
+def snippet(ep) -> tuple:
+    """Title and description for the upload.
+
+    Main 2026-12-09: the description carries the FULL English title. The trimmed English exists
+    only to fit YouTube's 100-character title limit; reusing it in the description cut the
+    sentence off mid-title ("In this story: 10 Minutes Before Basbusa Gets.").
+    """
     if ep.get("celebration"):
         # Milestone Short: no part number, no cliffhanger, no story playlist.
         title = f"{ep['title']} | بسبوسة"
@@ -59,6 +54,7 @@ def main() -> None:
             base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
             base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         en = (ep.get("title_en") or "").strip()
+        full_en = en
         title = base
         if en:
             while len(f"{base} | {en}") > 100 and len(en.split()) > 2:
@@ -69,7 +65,7 @@ def main() -> None:
         desc = ("قصة كاملة في فيديو واحد من حكايات بسبوسة، قطة مصرية من شوارعنا (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nA complete Basbusa story in one Short, an Egyptian cartoon in Arabic.\n"
-                     f"In this story: {en}.\n"
+                     f"In this story: {full_en.rstrip('.')}.\n"
                      f"Music: {ep.get('music') or music_lib.DEFAULT_TITLE} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
     else:
         part = int(ep.get("part", 1) or 1)
@@ -82,6 +78,7 @@ def main() -> None:
         # short English version, inside YouTube's 100-character limit.
         en = re.sub(r"[\s\-–—|]*[Pp]art\s*\d+[\s\-–—|]*", " ", (ep.get("title_en") or "")).strip()
         en = re.sub(r"\s{2,}", " ", en).strip(" -–—|")
+        full_en = en
         title = base
         if en:
             while len(f"{base} | {en}") > 100 and len(en.split()) > 2:
@@ -96,8 +93,24 @@ def main() -> None:
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nPart {part} of Basbusa Stories (حكايات بسبوسة), an Egyptian cartoon series in Arabic.\n"
-                     f"In this episode: {en}.\n"
+                     f"In this episode: {full_en.rstrip('.')}.\n"
                      f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
+    return title, desc
+
+
+def main() -> None:
+    ep = json.loads((ROOT / "episode.json").read_text())
+    video = (ROOT / "episode_final.mp4").read_bytes()
+    if os.environ.get("UPLOAD_MODE") == "direct" and os.environ.get("PUBLISH_AT"):
+        # Direct public upload at slot time: wait (video is built), then upload
+        # ~15s early so it is public right at the slot.
+        import time, datetime as dt
+        t = dt.datetime.fromisoformat(os.environ["PUBLISH_AT"].replace("Z", "+00:00")).timestamp() - 15
+        wait = t - time.time()
+        print(f"UPLOAD_MODE=direct: waiting {max(0, wait):.0f}s, then uploading PUBLIC", flush=True)
+        if wait > 0:
+            time.sleep(wait)
+    title, desc = snippet(ep)
     meta = json.dumps({"snippet": {
             "title": title,
             "description": desc + music_lib.attribution(ep.get("music") or music_lib.DEFAULT_TITLE) + "\n#حكايات_بسبوسة #كرتون_مصري #Shorts #رسوم_متحركة #قصص_بسبوسة #Basbusa #EgyptianCartoon #حكايات_من_مصر",
