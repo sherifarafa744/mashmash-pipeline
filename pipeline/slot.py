@@ -101,7 +101,18 @@ def main() -> None:
             return
         wf = os.environ.get("WORKFLOW_FILE", "daily.yml")
         me = int(os.environ["GITHUB_RUN_ID"])
-        want = target(dt.datetime.now(dt.timezone.utc))
+        now = dt.datetime.now(dt.timezone.utc)
+        want = target(now)
+        # Sherif 2026-12-09: a run that starts more than five hours before its own slot sleeps
+        # inside upload.py until the slot, and the job's time limit kills it before it can
+        # upload. On 2026-12-09 a delayed 06:44Z fire started at 09:00Z, targeted 18:00Z, and
+        # would have died at 15:00Z without publishing. Too early is a skip, not a build.
+        lead = (want - now).total_seconds()
+        if lead > 5 * 3600:
+            print(f"guard: slot {iso(want)} is {lead / 3600:.1f}h away, more than the 5h build "
+                  f"lead; a run this early would be killed before its own upload", file=sys.stderr)
+            print("skip")
+            return
         try:  # a Flow episode already claims this slot: the standalone it displaces is dropped, never run later
             fp = json.load(open("flow_pending.json"))
             if (fp.get("slot") or "") == iso(want):
@@ -119,10 +130,38 @@ def main() -> None:
                     pass
         except Exception:
             pass
-        req = urllib.request.Request(
-            f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{wf}/runs?status=completed&per_page=30",
-            headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
-        runs = json.load(urllib.request.urlopen(req, timeout=60)).get("workflow_runs", [])
+        def _runs(status: str) -> list:
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{wf}/runs?status={status}&per_page=30",
+                headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+            return json.load(urllib.request.urlopen(req, timeout=60)).get("workflow_runs", [])
+
+        # Sherif 2026-12-09: a slot another run is already building is not built twice. The
+        # slot a run serves is target(its start time), so a queued fire is judged by when it
+        # was created and a running one by when it actually started.
+        for st in ("in_progress", "queued"):
+            try:
+                active = _runs(st)
+            except Exception as e:
+                print(f"guard: could not list {st} runs ({e}); continuing", file=sys.stderr)
+                active = []
+            for r in active:
+                if r["id"] == me:
+                    continue
+                try:
+                    if target(parse(r.get("run_started_at") or r["created_at"])) == want:
+                        print(f"guard: run {r['id']} ({r.get('status')}) already claims slot {iso(want)}",
+                              file=sys.stderr)
+                        print("skip")
+                        return
+                except Exception:
+                    pass
+
+        try:
+            runs = _runs("completed")
+        except Exception as e:  # an API blip must not cost the slot; the log check still stands
+            print(f"guard: could not list completed runs ({e}); continuing", file=sys.stderr)
+            runs = []
         for r in runs:
             if r["conclusion"] == "success" and r.get("event") != "workflow_dispatch" and r["id"] != me and parse(r["created_at"]) >= parse(SINCE) and target(parse(r["created_at"])) == want:
                 print("skip")
