@@ -1,0 +1,87 @@
+{
+  "story_sentence": "بسبوسة عايزة تسلم هدية عيد ميلاد على سطوح المنصورة، بس البالونة طارت بيها وحبلها اتقطع، فاكتشفت إن غراب سرق المفتاح والهدية طلعت ساعة مقفولة بتدق.",
+  "story_sentence_en": "Basbusa wants to deliver a birthday gift across Mansoura rooftops, but her balloon drifts away with a severed cord, leading her to discover Ghorab stole a key while the gift is actually a locked ticking clock.",
+  "want": "توصيل هدية عيد الميلاد لحفلة السطوح بالمنصورة بسلام.",
+  "problem": "البالونة الضخمة طارت في الريح والحبل اتقطع فجأة في الجو.",
+  "turn": "البالونة فرقعت على برج الحمام وعلبة الهدية اتفتحت لتكشف ساعة سرية.",
+  "ending": "بسبوسة محبوسة على السطوح مع ساعة مقفولة بتدق ومفتاحها مع غراب في الجو.",
+  "clues": [
+    "طرف حبل قنب مقطوع بمخلب حاد وفيه ريشة غراب سوداء",
+    "مفتاح فضي قديم لامع في منقار غراب طاير"
+  ],
+  "open_end": "الساعة بتكتك على السطوح وغراب معلق المفتاح الفضي في السما.",
+  "shock_scene": 4,
+  "title": "الهدية طارت بس السر في سطوح المنصورة! 🎈🌇",
+  "title_en": "The Gift Flew But The Secret Is In Mansoura! 🎈🌇",
+  "surprise": "بالونة حمراء عملاقة بحجم بيت كامل شايلة بسبوسة فوق سطوح وأبراج حمام المنصورة وقت المغرب.",
+  "surprise_en": "a massive glowing red balloon as large as a three-story house lifting small orange cat Basbusa high above Mansoura rooftop pigeon towers at sunset",
+  "scenes": [
+    {
+      "caption": "هدية العيد بتطير في هوا المنصورة!",
+      "caption_en": "The birthday gift flies into the wind!",
+      "image_prompt": "Wide shot at sunset over crowded Mansoura rooftops with wooden pigeon towers and fluttering laundry lines. A massive glowing red balloon, the size of a three-story brick house, hovers centrally in the sky, lifting small cute cartoon orange cat Basbusa who wears a bright blue scarf and tightly clutches a wrapped purple gift box with both paws, eyes wide in shock as rooftops shrink below. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a massive glowing red balloon as large as a three-story house lifting small orange cat Basbusa high above Mansoura rooftop pigeon towers at sunset",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الحبل مقطوع بريشة غراب سودة!",
+      "caption_en": "The rope was cut by crow talons!",
+      "image_prompt": "Extreme detail macro shot of the severed thick hemp rope end dangling from the balloon rim against the warm orange evening sky, cleanly sliced with sharp talon marks, and a single glossy black crow feather tangled tightly inside the frayed fibers, no characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب بيهرب وشايل مفتاح غريب!",
+      "caption_en": "Ghorab flees holding a strange key!",
+      "image_prompt": "Over-shoulder shot looking past Basbusa's blue scarf and orange ears floating in mid-air toward Ghorab, a sly black cartoon crow perching on the edge of a rustic wooden pigeon coop, clutching an ornate antique silver key in his beak and smirking back with beady eyes before launching into flight.",
+      "shot": "over-shoulder",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "الهدية طلعت ساعة بتدق ومقفولة!",
+      "caption_en": "The gift is a locked ticking clock!",
+      "image_prompt": "Reaction close-up shot of Basbusa's expressive face, pupils dilated in disbelief, jaw dropped and ears pinned back, clutching the burst cardboard gift box right on the wooden plank floor of the pigeon coop; inside the open tissue paper rests an ornate heavy brass clock ticking loudly with a locked silver keyhole on its face.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "مين بعت الساعة دي للسطوح؟",
+      "caption_en": "Who sent this clock to the roof?",
+      "image_prompt": "Low-angle dynamic shot from the coop deck looking up: Basbusa the orange cat in blue scarf sits frozen beside the popped deflated red balloon fabric and the ticking locked brass clock, while high above against the deep dusk sky, black crow Ghorab circles as a dark silhouette dangling the silver key against the rising evening crescent moon.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": false
+    }
+  ],
+  "end_question": "مين صاحب الساعة المقفولة؟",
+  "end_question_en": "Who owns the locked clock?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "mansoura-rooftop-balloon",
+  "opening_line": "هدية العيد بتطير في هوا المنصورة!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 1,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.41,
+  "loop_luma_diff": 34.2,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.4,
+  "loop_ok": false
+}
