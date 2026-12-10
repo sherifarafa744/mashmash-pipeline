@@ -32,10 +32,22 @@ For EACH image answer:
    background).
 4. other_cat_with_blue_scarf: true if any cat OTHER than Basbusa wears a blue
    scarf (the blue scarf belongs to Basbusa alone).
+5. people_or_hands: how many HUMANS appear - a person, a human hand, an arm,
+   fingers or a human face. Never count the cat's paws or the cat's face.
 
 Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
-  "shows_surprise": true, "other_cat_with_blue_scarf": false}, ...]"""
+  "shows_surprise": true, "other_cat_with_blue_scarf": false,
+  "people_or_hands": 0}, ...]"""
+
+
+def people_in(row) -> int:
+    """Humans / human hands the vision answer saw (main 2026-12-10: an insert that draws a gold
+    hand instead of the clue object is the same class of defect as one that draws the cat)."""
+    try:
+        return int(row.get("people_or_hands") or 0)
+    except Exception:
+        return 0
 
 
 def scene_images():
@@ -113,6 +125,10 @@ def violations(rows, surprise: str = "", shots=None):
             if n > 0:
                 bad.append({"scene": r.get("scene"), "orange_cats": n,
                             "problem": "a detail/prop insert drew a character instead of the clue object"})
+            k = people_in(r)
+            if k > 0:
+                bad.append({"scene": r.get("scene"), "people_or_hands": k,
+                            "problem": "a detail/prop insert drew a person or a hand instead of the clue object"})
             if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
                 bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame"})
             continue
@@ -212,6 +228,10 @@ def main() -> None:
             if n > 0:
                 bad.append({"scene": r.get("scene"), "orange_cats": n,
                             "problem": "a detail/prop insert drew a character instead of the clue object"})
+            k = people_in(r)
+            if k > 0:
+                bad.append({"scene": r.get("scene"), "people_or_hands": k,
+                            "problem": "a detail/prop insert drew a person or a hand instead of the clue object"})
             if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
                 bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame"})
             continue
