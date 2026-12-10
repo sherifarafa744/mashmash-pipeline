@@ -66,6 +66,35 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
 
 
 MAX_INSERT_REDRAW = 3
+MAX_INSERT_REFRAIM = 3
+INSERT_NO_CHARACTER = ("Absolutely no cat, no animal, no character anywhere in this frame: "
+                       "the clue object is the only subject.")
+# main 2026-12-10: the negative redraw is not enough - the model drew the cat into inserts 2, 4
+# and 7 again with a clean prompt and an explicit "no cat" instruction. Flux largely ignores
+# negatives, so the second round reframes the OBJECT positively instead of forbidding the cat.
+# The insert carries the clue, and a cat face over it hides the clue.
+INSERT_REFRAME = ("A macro product photograph of the object itself: the object fills the frame, "
+                  "resting on the surface it belongs to, studio light from the left, crisp texture "
+                  "detail, shallow depth of field, plain empty background. The object is the only "
+                  "subject in the picture.")
+
+
+def _inserts_carrying_a_character(shots: dict, imgs: list):
+    """Scene numbers among the detail inserts whose image has a character in it, or None when the
+    vision call could not answer (an outage must never cost a slot)."""
+    import charcheck
+    rows = charcheck.vision_rows(imgs, "")
+    if not rows:
+        return None
+    bad = set()
+    for r in rows:
+        try:
+            sn, n = int(r.get("scene")), int(r.get("orange_cats") or 0)
+        except Exception:
+            continue
+        if n > 0 and shots.get(sn) == "detail":
+            bad.add(sn)
+    return sorted(bad)
 
 
 def insert_fix(ep: dict, style_idx: int) -> None:
@@ -74,7 +103,6 @@ def insert_fix(ep: dict, style_idx: int) -> None:
     The character check kept finding a cat inside inserts prompted "no characters". When the
     vision check finds one, redraw ONLY the flagged inserts, once, at most three images, and
     take whatever comes back. Cheapest fix first; the pre-publish charcheck still runs."""
-    import charcheck
     shots = {i: (sc.get("shot") or "").strip().lower()
              for i, sc in enumerate(ep.get("scenes") or [], 1)}
     inserts = [i for i, s in shots.items() if s == "detail"]
@@ -85,30 +113,38 @@ def insert_fix(ep: dict, style_idx: int) -> None:
             if (ROOT / "scenes" / f"scene{i}.png").exists()]
     if not imgs:
         return
-    rows = charcheck.vision_rows(imgs, "")
-    if not rows:
+    bad = _inserts_carrying_a_character(shots, imgs)
+    if bad is None:
         print("insert check unavailable - continuing, the pre-publish gate still runs")
         return
-    bad = set()
-    for r in rows:
-        try:
-            sn, n = int(r.get("scene")), int(r.get("orange_cats") or 0)
-        except Exception:
-            continue
-        if n > 0 and shots.get(sn) == "detail":
-            bad.add(sn)
-    bad = sorted(bad)
     if not bad:
         print("insert check: every detail insert shows the object alone")
         return
+    first = bad[:MAX_INSERT_REDRAW]
     if len(bad) > MAX_INSERT_REDRAW:
         print(f"insert check: {len(bad)} inserts carry a character, redrawing the first {MAX_INSERT_REDRAW}")
-        bad = bad[:MAX_INSERT_REDRAW]
-    print(f"insert check: redrawing detail insert(s) {bad} once, object alone in frame", flush=True)
-    for sn in bad:
-        gen_one(sn, ep["scenes"][sn - 1], style_idx,
-                "Absolutely no cat, no animal, no character anywhere in this frame: the clue object is the only subject.")
+    print(f"insert check: redrawing detail insert(s) {first} once, object alone in frame", flush=True)
+    for sn in first:
+        gen_one(sn, ep["scenes"][sn - 1], style_idx, INSERT_NO_CHARACTER)
         print("insert redrawn:", sn, flush=True)
+
+    # Round 2 (main 2026-12-10): re-check every insert and reframe the ones still carrying a
+    # character as a positive object still life. Bounded, best effort, never blocks the slot.
+    if os.environ.get("INSERT_REFRAIM", "1") == "0":
+        return
+    still = _inserts_carrying_a_character(shots, imgs)
+    if still is None:
+        print("insert check round 2 unavailable - continuing, the pre-publish gate still runs")
+        return
+    if not still:
+        print("insert check round 2: the redraws came back clean")
+        return
+    again = still[:MAX_INSERT_REFRAIM]
+    print(f"insert check round 2: {still} still carry a character, reframing {again} as a positive "
+          "object still life", flush=True)
+    for sn in again:
+        gen_one(sn, ep["scenes"][sn - 1], style_idx, INSERT_REFRAME)
+        print("insert reframed:", sn, flush=True)
 
 
 MAX_CHARACTER_REDRAW = 3
