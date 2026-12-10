@@ -52,6 +52,9 @@ def image_prompt(scene_description: str, style_idx: int = 0, still: bool = False
 RIVAL = ("Ghorab, a sly glossy black crow with a chipped gold ring on one leg and one white "
          "feather in his wing, always looking pleased with himself")
 
+DETAIL_CONTEXT = ("medium shot of the object in its surroundings, the surface it rests on and the place "
+                  "around it visible, the object still the subject, no characters in frame")
+
 SHOTS = {
     "close-up": "extreme close-up on the face, eyes large, background blurred",
     "low-angle": "dramatic low-angle shot looking up, the subject towering",
@@ -66,7 +69,12 @@ def scene_description(scene: dict, still: bool = False) -> str:
     """image_prompt plus the shot type and the rival when the scene has him.
     still=True (a detail/prop insert) leaves the rival out: nothing but the clue object."""
     d = (scene.get("image_prompt") or "").strip().rstrip(".")
-    shot = SHOTS.get((scene.get("shot") or "").strip().lower())
+    shot_key = (scene.get("shot") or "").strip().lower()
+    shot = SHOTS.get(shot_key)
+    # main 2026-12-10: two inserts in a row showing the same object read as one repeated
+    # close-up, so the second one is framed in context instead (standalone.vary_insert_framing).
+    if shot_key == "detail" and (scene.get("frame_variant") or "").strip().lower() == "context":
+        shot = DETAIL_CONTEXT
     if shot:
         d = f"{shot}. {d}"
     if scene.get("rival") and not still:
