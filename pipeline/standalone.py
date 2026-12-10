@@ -233,6 +233,13 @@ def is_reask(err: str) -> bool:
     return any(w in err for w in REASK_WORDS)
 
 
+def _unnamed_clues(errs) -> int:
+    """How many mystery clues an attempt never names in a spoken line (main 2026-12-10: when
+    choosing the attempt to publish, prefer one that SAYS each clue over one that only shows it).
+    A soft preference: it never triggers a rework and never holds a slot."""
+    return sum(1 for e in errs if "is never named in a spoken line" in e)
+
+
 def fix_speakers(ep):
     """Sherif 2026-12-07: the speaker label must follow who actually says the line. A line that
     addresses Basbusa by name is Ghorab's, and one that addresses Ghorab is Basbusa's."""
@@ -606,14 +613,17 @@ def main() -> None:
         if not errs:
             break
         print("attempt", attempt + 1, "rule problems:", errs, flush=True)
-        if all(is_soft(e) or is_reask(e) for e in errs) and (best is None or len(errs) < len(best[1])):
-            best = (ep, errs)
+        if all(is_soft(e) or is_reask(e) for e in errs):
+            # main 2026-12-10: the attempt that names every clue beats the one with fewer problems.
+            key = (_unnamed_clues(errs), len(errs))
+            if best is None or key < best[2]:
+                best = (ep, errs, key)
         ep = None
     if ep is None and best is not None:
         # Wording-only problems (word counts, a doubtful word) never cost a slot (Sherif
         # 2026-12-05: continuity beats strict review): publish the best attempt, the
         # checklist flags it for review after.
-        ep, errs = best
+        ep, errs, _ = best
         print("publishing the best attempt with soft rule problems (flagged):", errs, flush=True)
     if ep is None:
         raise SystemExit(f"standalone script failed the rules after 3 attempts: {errs}")
