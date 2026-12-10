@@ -240,6 +240,133 @@ def _unnamed_clues(errs) -> int:
     return sum(1 for e in errs if "is never named in a spoken line" in e)
 
 
+# main 2026-12-10, after the channel review of the 18Z episode: the single-word captions that
+# name a concrete thing have to name something the frame actually holds. "الزيتون" ran over a
+# gold hand. This is the show's frameable vocabulary with the English words that count as "that
+# thing is in this picture"; a caption word outside it is left alone (an abstract word like
+# "جريمتك" cannot be checked against a prompt, and guessing would mangle the line).
+FRAME_OBJECTS = {
+    "فانوس": "lantern lamp", "شنطة": "bag satchel", "كيس": "bag sack", "مفتاح": "key",
+    "خريطة": "map", "صندوق": "chest box", "ساعة": "clock watch", "جزمة": "shoe boot",
+    "مرايا": "mirror", "خيط": "thread string", "شمعة": "candle", "تاج": "crown",
+    "سلسلة": "chain", "حبل": "rope", "قفل": "lock", "كوباية": "cup glass",
+    "طبق": "plate", "سكين": "knife blade", "كرسي": "chair", "طرابيزة": "table",
+    "ترابيزة": "table", "سلم": "ladder stairs", "باب": "door", "شباك": "window",
+    "عجلة": "wheel", "عربية": "cart", "خاتم": "ring", "دبلة": "ring",
+    "دهب": "gold golden", "فلوس": "money coins", "جوهرة": "jewel gem",
+    "جواهر": "jewels gems", "تمثال": "statue", "ورقة": "paper", "كتاب": "book",
+    "قلم": "pen pencil", "سيف": "sword", "سجادة": "carpet rug", "بطانية": "blanket",
+    "شمسية": "umbrella", "زيتون": "olive", "زيت": "oil", "مية": "water",
+    "نار": "fire flame", "سماء": "sky", "شمس": "sun", "قمر": "moon",
+    "نجمة": "star", "ريشة": "feather", "زجاج": "glass shard", "نحاس": "brass copper",
+    "حجر": "stone", "تراب": "dust dirt", "طين": "mud clay", "عضم": "bone",
+    "قصر": "palace", "جامع": "mosque", "برج": "tower", "سوق": "market",
+    "دكان": "shop store", "محل": "shop store", "خان": "khan", "حارة": "alley",
+    "شارع": "street", "ميدان": "square", "سطح": "roof rooftop", "حيطة": "wall",
+    "أرضية": "floor", "سقف": "ceiling", "حفرة": "hole pit", "نفق": "tunnel",
+    "بوابة": "gate", "بير": "well", "فستان": "dress", "طرحة": "veil scarf",
+    "قماش": "fabric cloth", "بلونة": "balloon", "شجرة": "tree branch",
+    "غصن": "branch", "عش": "nest", "قفص": "cage", "مقص": "scissors",
+    "طوبة": "brick", "رمل": "sand", "بحر": "sea", "نهر": "river",
+}
+_AR_PREFIXES = ("وال", "بال", "فال", "كال", "ولل", "لل", "ال", "و", "ف", "ب", "ل", "ك")
+
+
+def _split_prefix(tok):
+    """("الزيتون") -> ("ال", "زيتون"): the clitic stays in front of whatever replaces the stem."""
+    for p in _AR_PREFIXES:
+        if tok.startswith(p) and len(tok) - len(p) > 2:
+            return p, tok[len(p):]
+    return "", tok
+
+
+def _root_overlap(a, b):
+    """Crude Arabic closeness: how many three-letter runs two words share (زيتون / زيت)."""
+    if len(a) < 3 or len(b) < 3:
+        return 0
+    ta = {a[i:i + 3] for i in range(len(a) - 2)}
+    tb = {b[i:i + 3] for i in range(len(b) - 2)}
+    return len(ta & tb)
+
+
+def _frame_objects_in(prompt):
+    """The frameable objects a scene's own image_prompt says are in the picture."""
+    p = (prompt or "").lower()
+    out = []
+    for ar, aliases in FRAME_OBJECTS.items():
+        if any(a in p for a in aliases.split()):
+            out.append(ar)
+    return out
+
+
+def fix_caption_frames(ep):
+    """main 2026-12-10: a caption word that names something the frame does not hold is a lie on
+    screen. For each scene, a concrete caption word whose object the scene's own image_prompt
+    does not mention is swapped for an object that prompt does mention, keeping the Arabic
+    article/clitic. Text only: no new images, no rework, never a failure - an unswappable word is
+    left exactly as written. On a narrated episode the caption IS the spoken line, so narration
+    moves with it and the voice still says what the screen shows."""
+    scenes = ep.get("scenes") or []
+    swaps = []
+    for i, sc in enumerate(scenes, 1):
+        text = (sc.get("caption") or "").strip()
+        if not text:
+            continue
+        prompt = sc.get("image_prompt") or ""
+        present = _frame_objects_in(prompt)
+        if not present:
+            continue
+        for tok in re.findall(r"[\w\u0600-\u06FF]+", text):
+            prefix, stem = _split_prefix(tok)
+            aliases = FRAME_OBJECTS.get(stem)
+            if not aliases:
+                continue
+            p = prompt.lower()
+            if any(a in p for a in aliases.split()):
+                continue  # the frame really does hold it
+            target = sorted(present, key=lambda c: -_root_overlap(stem, c))[0]
+            if target == stem:
+                continue
+            new_tok = prefix + target
+            pat = rf"(?<![\w\u0600-\u06FF]){re.escape(tok)}(?![\w\u0600-\u06FF])"
+            if not re.search(pat, text):
+                continue
+            text = re.sub(pat, new_tok, text, count=1)
+            sc["caption"] = text
+            if (sc.get("narration") or "").strip():
+                sc["narration"] = re.sub(pat, new_tok, sc["narration"], count=1)
+            swaps.append((i, tok, new_tok))
+            break  # one swap per scene: the line stays as close to the writer's as possible
+    if swaps:
+        print("caption/frame mismatch fixed:", ", ".join(f"scene {i} {a} -> {b}" for i, a, b in swaps), flush=True)
+    return ep
+
+
+def vary_insert_framing(ep):
+    """main 2026-12-10: two detail inserts in a row that describe the same object read as one
+    repeated extreme close-up (the gold hand twice through the middle of the 18Z episode). When
+    adjacent inserts describe the same thing, the second is framed in context - still the object
+    alone, but the surface and place around it visible - so the pair reads as two pictures."""
+    scenes = ep.get("scenes") or []
+    varied = []
+    for i in range(len(scenes) - 1):
+        a, b = scenes[i], scenes[i + 1]
+        if (a.get("shot") or "").strip().lower() != "detail":
+            continue
+        if (b.get("shot") or "").strip().lower() != "detail":
+            continue
+        wa = {w for w in re.split(r"[^a-z]+", (a.get("image_prompt") or "").lower()) if len(w) > 3}
+        wb = {w for w in re.split(r"[^a-z]+", (b.get("image_prompt") or "").lower()) if len(w) > 3}
+        if not wa or not wb:
+            continue
+        if len(wa & wb) / len(wa | wb) >= 0.5:
+            b["frame_variant"] = "context"
+            varied.append(i + 2)
+    if varied:
+        print(f"insert framing varied on scene(s) {varied}: same object as the insert before it", flush=True)
+    return ep
+
+
 def fix_speakers(ep):
     """Sherif 2026-12-07: the speaker label must follow who actually says the line. A line that
     addresses Basbusa by name is Ghorab's, and one that addresses Ghorab is Basbusa's."""
@@ -653,6 +780,10 @@ def main() -> None:
                 ep["beat_scene"] = int(ep["shock_scene"])
         except Exception:
             pass
+    # main 2026-12-10: two text-only passes over the final scene set, before any image or voice
+    # is made - the insert framing variety, then the caption/frame match.
+    vary_insert_framing(ep)
+    fix_caption_frames(ep)
     ep["part"] = 0
     ep["cliffhanger"] = ""
     ep["premise_id"] = premise["id"]
@@ -736,6 +867,8 @@ def rework() -> None:
             pass
         fix_speakers(new)
         fix_clue_mapping(new)
+        vary_insert_framing(new)
+        fix_caption_frames(new)
     new.setdefault("story_type", ep.get("story_type", "silent_twist"))
     new["opening_line"] = (new["scenes"][0].get("caption") or "").strip()
     new["reworked"] = True
