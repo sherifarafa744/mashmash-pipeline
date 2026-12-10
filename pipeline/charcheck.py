@@ -98,15 +98,24 @@ def vision_rows(imgs, surprise: str = ""):
         return None
 
 
-def violations(rows, surprise: str = ""):
+def violations(rows, surprise: str = "", shots=None):
     """Per-scene problems: more than one orange cat, no scarf on the small orange cat,
-    and (when the episode has one) a first frame that does not show the surprise."""
+    and (when the episode has one) a first frame that does not show the surprise.
+    Detail inserts are exempt from the one-cat rule: the clue object belongs there alone."""
+    shots = shots or {}
     bad = []
     for r in rows:
         try:
             n = int(r.get("orange_cats", 1))
         except Exception:
             n = 1
+        if shots.get(r.get("scene")) == "detail":
+            if n > 0:
+                bad.append({"scene": r.get("scene"), "orange_cats": n,
+                            "problem": "a detail/prop insert drew a character instead of the clue object"})
+            if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
+                bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame"})
+            continue
         if n > 1 or r.get("basbusa_has_blue_scarf") is False:
             bad.append({"scene": r.get("scene"), "orange_cats": n,
                         "basbusa_has_blue_scarf": r.get("basbusa_has_blue_scarf")})
@@ -196,9 +205,16 @@ def main() -> None:
         # Sherif 2026-12-07: a detail/prop insert is the frame that SHOWS the clue. If a
         # character is drawn into it, the clue stops being the subject (the frame review found
         # Basbusa's face where the torn bag, the rope and the feathers should have been).
-        if shots.get(r.get("scene")) == "detail" and n > 0:
-            bad.append({"scene": r.get("scene"), "orange_cats": n,
-                        "problem": "a detail/prop insert drew a character instead of the clue object"})
+        if shots.get(r.get("scene")) == "detail":
+            # Sherif 2026-12-10: an insert is the clue object ALONE, so no cat and no scarf in
+            # it is the correct result - the generic one-cat rule must not flag it. This branch
+            # used to fall through and every correct still life stopped the publish.
+            if n > 0:
+                bad.append({"scene": r.get("scene"), "orange_cats": n,
+                            "problem": "a detail/prop insert drew a character instead of the clue object"})
+            if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
+                bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame"})
+            continue
         if n > 1 or scarf is False:
             bad.append({"scene": r.get("scene"), "orange_cats": n,
                         "basbusa_has_blue_scarf": scarf})
