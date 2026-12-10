@@ -67,8 +67,8 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
 
 MAX_INSERT_REDRAW = 3
 MAX_INSERT_REFRAIM = 3
-INSERT_NO_CHARACTER = ("Absolutely no cat, no animal, no character anywhere in this frame: "
-                       "the clue object is the only subject.")
+INSERT_NO_CHARACTER = ("Absolutely no cat, no animal, no character, no person, no hand anywhere "
+                       "in this frame: the clue object is the only subject.")
 # main 2026-12-10: the negative redraw is not enough - the model drew the cat into inserts 2, 4
 # and 7 again with a clean prompt and an explicit "no cat" instruction. Flux largely ignores
 # negatives, so the second round reframes the OBJECT positively instead of forbidding the cat.
@@ -79,9 +79,11 @@ INSERT_REFRAME = ("A macro product photograph of the object itself: the object f
                   "subject in the picture.")
 
 
-def _inserts_carrying_a_character(shots: dict, imgs: list):
-    """Scene numbers among the detail inserts whose image has a character in it, or None when the
-    vision call could not answer (an outage must never cost a slot)."""
+def _inserts_with_a_character_or_person(shots: dict, imgs: list):
+    """Scene numbers among the detail inserts whose image is not a clean object still life: a cat
+    (orange_cats) or a human hand / person / face (people_or_hands) - main 2026-12-10: a gold hand
+    in an insert is the same class of defect as the cat, so the same bounded rounds repair it.
+    None when the vision call could not answer (an outage must never cost a slot)."""
     import charcheck
     rows = charcheck.vision_rows(imgs, "")
     if not rows:
@@ -92,7 +94,9 @@ def _inserts_carrying_a_character(shots: dict, imgs: list):
             sn, n = int(r.get("scene")), int(r.get("orange_cats") or 0)
         except Exception:
             continue
-        if n > 0 and shots.get(sn) == "detail":
+        if shots.get(sn) != "detail":
+            continue
+        if n > 0 or charcheck.people_in(r) > 0:
             bad.add(sn)
     return sorted(bad)
 
@@ -113,7 +117,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
             if (ROOT / "scenes" / f"scene{i}.png").exists()]
     if not imgs:
         return
-    bad = _inserts_carrying_a_character(shots, imgs)
+    bad = _inserts_with_a_character_or_person(shots, imgs)
     if bad is None:
         print("insert check unavailable - continuing, the pre-publish gate still runs")
         return
@@ -122,7 +126,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
         return
     first = bad[:MAX_INSERT_REDRAW]
     if len(bad) > MAX_INSERT_REDRAW:
-        print(f"insert check: {len(bad)} inserts carry a character, redrawing the first {MAX_INSERT_REDRAW}")
+        print(f"insert check: {len(bad)} inserts are not a clean object still life, redrawing the first {MAX_INSERT_REDRAW}")
     print(f"insert check: redrawing detail insert(s) {first} once, object alone in frame", flush=True)
     for sn in first:
         gen_one(sn, ep["scenes"][sn - 1], style_idx, INSERT_NO_CHARACTER)
@@ -132,7 +136,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
     # character as a positive object still life. Bounded, best effort, never blocks the slot.
     if os.environ.get("INSERT_REFRAIM", "1") == "0":
         return
-    still = _inserts_carrying_a_character(shots, imgs)
+    still = _inserts_with_a_character_or_person(shots, imgs)
     if still is None:
         print("insert check round 2 unavailable - continuing, the pre-publish gate still runs")
         return
@@ -140,7 +144,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
         print("insert check round 2: the redraws came back clean")
         return
     again = still[:MAX_INSERT_REFRAIM]
-    print(f"insert check round 2: {still} still carry a character, reframing {again} as a positive "
+    print(f"insert check round 2: {still} still are not clean, reframing {again} as a positive "
           "object still life", flush=True)
     for sn in again:
         gen_one(sn, ep["scenes"][sn - 1], style_idx, INSERT_REFRAME)
