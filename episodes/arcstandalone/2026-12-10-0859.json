@@ -1,0 +1,89 @@
+{
+  "story_sentence": "تريد بسبوسة استعادة بروش ذهبي مسروق في حديقة قصر بالقاهرة، لكن السارق اختفى في الشجرة، فتلتفت لبريق مباغت، لتجد البروش في تاج التمثال بجانب ريشة مريبة.",
+  "story_sentence_en": "Basbusa wants to retrieve a stolen golden brooch in a Cairo palace garden, but the thief vanishes into a tree, so she turns toward a sudden gleam, finding the brooch in the statue crown beside a suspicious feather.",
+  "want": "استعادة البروش الذهبي المسروق في حديقة القصر",
+  "problem": "السارق طار واختفى بين أغصان الشجرة العالية",
+  "turn": "بريق مفاجئ يلفت انتباه بسبوسة بعيداً عن الشجرة",
+  "ending": "العثور على البروش داخل تاج التمثال بجوار ريشة سوداء مريبة",
+  "clues": [
+    "ريشة زرقاء وبريق ذهبي على غصن الشجرة",
+    "ريشة سوداء بجانب البروش في تاج التمثال"
+  ],
+  "open_end": "من وضع الريشة السوداء داخل تاج التمثال بجانب البروش؟",
+  "shock_scene": 4,
+  "title": "مين سرق الجوهرة الملكية في جنينة قصر القاهرة؟ 🏛️✨",
+  "title_en": "Who Stole the Royal Jewel in the Cairo Palace Garden? 🏛️✨",
+  "surprise": "تمثال أسد رخامي ضخم في قصر بالقاهرة يحمل بروشاً ذهبياً عملاقاً كعجلة سيارة يلمع بشدة",
+  "surprise_en": "A towering marble lion statue in an old Cairo palace garden has a giant glowing golden brooch the size of a car wheel pinned to its chest.",
+  "scenes": [
+    {
+      "caption": "بروش ذهبي عملاق يُسرق من حديقة القصر!",
+      "caption_en": "Giant golden brooch stolen in palace garden!",
+      "image_prompt": "Vertical composition of an ancient Cairo palace garden with towering palm trees and stone tiles. A towering marble lion statue in an old Cairo palace garden has a giant glowing golden brooch the size of a car wheel pinned to its chest, radiating bright golden sparkles. A swift blue bird mid-flight tries to pry a gleaming gemstone off it. Below the statue, Basbusa, a small orange cat wearing a blue scarf, stands on cobblestones reaching her paw up in shock. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A towering marble lion statue in an old Cairo palace garden has a giant glowing golden brooch the size of a car wheel pinned to its chest. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A towering marble lion statue in an old Cairo palace garden has a giant glowing golden brooch the size of a car wheel pinned to its chest.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة زرقاء وبريق ذهبي على الغصن.",
+      "caption_en": "Blue feather and golden sparkle on branch.",
+      "image_prompt": "Extreme close-up detail shot of a thick tree branch in a Cairo palace garden. Sharp focus on a single bright electric-blue bird feather snagged on rough bark beside a gleaming streak of golden glitter dust. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب غريب يراقب الشجرة في صمت.",
+      "caption_en": "Strange crow watches tree in silence.",
+      "image_prompt": "Low-angle shot looking up into the dense green leaves of the palace tree. Ghorab, a sly black crow with glossy feathers, perches quietly on a high branch peering downward with a secretive expression. On the stone garden path far below, Basbusa, the orange cat with a blue scarf, looks up at him with narrow suspicious eyes.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة تلتفت مذهولة من بريق مفاجئ!",
+      "caption_en": "Basbusa turns startled by sudden gleam!",
+      "image_prompt": "Close-up reaction shot of Basbusa, the small orange cat wearing her blue scarf. Her eyes are wide with utter shock, pupils dilated, ears pulled back, and mouth parted in sudden discovery as a vibrant warm golden light reflects across her face from an unexpected angle. No other cat or character in the frame.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "البروش يلمع بالتاج بجوار ريشة سوداء!",
+      "caption_en": "Brooch gleams in crown beside black feather!",
+      "image_prompt": "Extreme close-up detail shot of the carved marble crown atop the palace statue. Tucked inside the ornate marble grooves rests the glowing golden brooch, sparkling brightly next to a mysterious, sleek black feather. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "مين تفتكر اللي ساب الريشة السوداء؟",
+  "end_question_en": "Who do you think left the black feather?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "garden-palace-magpie",
+  "narrated": null,
+  "mystery_slot": null,
+  "part_no": null,
+  "opening_line": "بروش ذهبي عملاق يُسرق من حديقة القصر!",
+  "reworked": true,
+  "art_style_idx": 0,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.123,
+  "loop_luma_diff": 46.5,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.8,
+  "loop_ok": false
+}
