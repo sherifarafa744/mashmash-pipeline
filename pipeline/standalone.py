@@ -458,8 +458,12 @@ def fix_caption_frames(ep):
             p = prompt.lower()
             if any(a in p for a in aliases.split()):
                 continue  # the frame really does hold it
-            target = sorted(present, key=lambda c: -_root_overlap(stem, c))[0]
-            if target == stem:
+            # main 2026-12-11: only a RELATED word may replace it. The first version took the
+            # nearest available object even with no relation at all, and swapped "البحر" for
+            # "العربية" in a fishing-harbour episode. No relation, no swap: the word stays.
+            ranked = sorted(present, key=lambda c: -_root_overlap(stem, c))
+            target = ranked[0]
+            if target == stem or _root_overlap(stem, target) == 0:
                 continue
             new_tok = prefix + target
             pat = rf"(?<![\w\u0600-\u06FF]){re.escape(tok)}(?![\w\u0600-\u06FF])"
