@@ -1,5 +1,5 @@
 {
-  "note": "Standalone premises, written ahead of time (Sherif 2026-12-03: four or five written ahead so a slot never invents one under pressure). Each standalone episode takes the first unused premise and marks it used. Position (Sherif 2026-12-03): Basbusa is an Egyptian street cat - every premise sits in a real Egyptian place and situation, so the story could only happen in Egypt (a Mansoura alley, a Cairo market, the Alexandria corniche, the tram, the baladi bakery, a baladi wedding). Vary setting, problem, kind of danger, and keep some with no villain at all. Refresh when the list runs low; never reuse a used premise.",
+  "note": "Standalone premises, written ahead of time (Sherif 2026-12-03: four or five written ahead so a slot never invents one under pressure). Each standalone episode takes the first unused premise and marks it used. Position (Sherif 2026-12-03): Basbusa is an Egyptian street cat - every premise sits in a real Egyptian place and situation, so the story could only happen in Egypt (a Mansoura alley, a Cairo market, the Alexandria corniche, the tram, the baladi bakery, a baladi wedding). Vary setting, problem, kind of danger, and keep some with no villain at all. Refresh when the list runs low; never reuse a used premise. (main 2026-12-11: the pool ran dry and the 09Z slot died on it; pick_premise now recycles the oldest premise instead of exiting, and six fresh ones were added here.)",
   "premises": [
     {
       "id": "mansoura-bakery-flood",
@@ -72,6 +72,42 @@
       "danger_kind": "حرامي طاير (شرير صغير، مش خطير)",
       "villain": true,
       "used_at": "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "id": "baltim-fishing-harbour",
+      "setting": "مرسى صيادين في بلطيم وقت الفجر، مراكب خشب وشبك مبلولة وريحة بحر",
+      "danger_kind": "شبكة اتقطعت والمركب بيسيب المرسى (طبيعة ووقت بيخلص)",
+      "villain": false
+    },
+    {
+      "id": "giza-pyramid-carriage",
+      "setting": "نزلة الهرم في الجيزة، عربيات خيالة وسياح وتراب ورمال",
+      "danger_kind": "عربية خيالة سايبة وحصان بيتحرك (طبيعة)",
+      "villain": false
+    },
+    {
+      "id": "downtown-old-cinema",
+      "setting": "سينما قديمة في وسط البلد بالقاهرة، أفیشات ولمبات نيون وبياعين ترماي",
+      "danger_kind": "اتهام ظلم لازم يتصلح قبل ما العرض يبدأ (مفيش خطر جسدي)",
+      "villain": false
+    },
+    {
+      "id": "portsaid-ferry-rare-fish",
+      "setting": "معدية بورسعيد وقت المغرب، ميه ومراكب وصيادين بيلموا الشبك",
+      "danger_kind": "سمكة نادرة اختفت من الشبكة قبل البيع (شرير صغير، مش خطير)",
+      "villain": true
+    },
+    {
+      "id": "minya-sugarcane-crossing",
+      "setting": "حقل قصب في المنيا جنب السكة الحديد، قطر بيعدي وتراب وقصب عالي",
+      "danger_kind": "قطر جاي والوقت بيخلص (طبيعة)",
+      "villain": false
+    },
+    {
+      "id": "aswan-nubian-door",
+      "setting": "بيت نوبي في أسوان، أبواب ملونة وجدران زرقا ونخل ونيل تحت",
+      "danger_kind": "مفتاح ضاع والباب بيقفل (مفيش خطر جسدي)",
+      "villain": false
     }
   ]
 }
