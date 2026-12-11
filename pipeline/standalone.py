@@ -180,7 +180,16 @@ def pick_premise():
     for p in data["premises"]:
         if not p.get("used_at"):
             return p, data, path
-    raise SystemExit("no unused standalone premise: write more in premises.json")
+    # main 2026-12-11: the pool ran dry and this used to kill the build (the 09Z slot was lost
+    # in 30 seconds on exactly this). Continuity beats freshness: recycle the premise used
+    # longest ago instead. The writer still sees the recent episodes, so it does not repeat them.
+    usable = [p for p in (data.get("premises") or []) if p.get("id")]
+    if not usable:
+        raise SystemExit("premises.json has no premises at all")
+    oldest = min(usable, key=lambda p: (p.get("used_at") or ""))
+    print(f"PREMISE POOL EMPTY: recycling '{oldest.get('id')}' (last used {oldest.get('used_at')}) "
+          "- write more premises in premises.json", flush=True)
+    return oldest, data, path
 
 
 def recent_episodes(n=5):
