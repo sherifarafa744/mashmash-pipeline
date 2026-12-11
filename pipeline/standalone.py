@@ -801,19 +801,26 @@ def one_pass(user):
         "generationConfig": {"response_mime_type": "application/json"},
     }).encode()
     last = None
-    for model in MODELS:
-        try:
-            req = urllib.request.Request(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={API_KEY}",
-                data=body, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                out = json.load(r)
-            print("standalone script model:", model, flush=True)
-            return out["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception as e:  # 503 high demand, 429 quota, ...
-            last = e
-            print(f"{model} failed: {e}", flush=True)
-            time.sleep(10)
+    # main 2026-12-11: a provider 503 cost the 18Z slot (every model returned 503 or timed out
+    # inside four minutes and the build died). An outage must not cost a slot, so the model list
+    # is walked three times with a growing pause before giving up - about five minutes in all.
+    for rnd in range(3):
+        for model in MODELS:
+            try:
+                req = urllib.request.Request(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={API_KEY}",
+                    data=body, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    out = json.load(r)
+                print("standalone script model:", model, flush=True)
+                return out["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception as e:  # 503 high demand, 429 quota, ...
+                last = e
+                print(f"{model} failed: {e}", flush=True)
+                time.sleep(10)
+        if rnd < 2:
+            print("script model unavailable, waiting 60s and retrying the whole list", flush=True)
+            time.sleep(60)
     raise RuntimeError(f"all Gemini script models failed: {last}")
 
 
