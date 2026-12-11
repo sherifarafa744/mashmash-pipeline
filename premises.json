@@ -77,7 +77,8 @@
       "id": "baltim-fishing-harbour",
       "setting": "مرسى صيادين في بلطيم وقت الفجر، مراكب خشب وشبك مبلولة وريحة بحر",
       "danger_kind": "شبكة اتقطعت والمركب بيسيب المرسى (طبيعة ووقت بيخلص)",
-      "villain": false
+      "villain": false,
+      "used_at": "2026-12-11T18:00:00.000Z"
     },
     {
       "id": "giza-pyramid-carriage",
