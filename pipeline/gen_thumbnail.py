@@ -38,6 +38,16 @@ def main() -> None:
             if out.stat().st_size < 1_900_000:
                 break
         print(f"thumbnail (no text, scene {pick}):", out, out.stat().st_size, "bytes")
+        # main 2026-12-11: thumbnails.set wants 16:9, and a bare vertical still letterboxed by
+        # YouTube is what the channel had been showing. This copy blurs the art behind itself so
+        # the thumbnail reads as a designed frame, with no captions in it.
+        wide = ROOT / "thumb16x9.jpg"
+        vf2 = ("[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,"
+               "gblur=sigma=30,eq=brightness=-0.10:saturation=0.9[bg];"
+               "[0:v]scale=-1:720[fg];[bg][fg]overlay=(W-w)/2:0")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter_complex", vf2,
+                        "-frames:v", "1", "-q:v", "3", str(wide)], check=True)
+        print("thumbnail 16:9:", wide, wide.stat().st_size, "bytes")
         return
     # Emoji render as tofu boxes in Noto Naskh Arabic - strip them from the burned title.
     title = re.sub(r"[^0-9A-Za-z\u0600-\u06FF\u0750-\u077F\s?!.،:؛\-]", "", ep["title"].replace(" | بسبوسة", "")).strip()
