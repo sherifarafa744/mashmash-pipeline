@@ -15,7 +15,7 @@ charcheck.py gate still runs before publish.
 import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import character
-from character import image_prompt, scene_description
+from character import image_prompt, scene_description, SHOTS
 import mode
 
 ACCOUNT = os.environ["CF_ACCOUNT_ID"]
@@ -45,6 +45,7 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
         data=body, headers={"Authorization": f"Bearer {TOKEN}",
                             "Content-Type": "application/json"})
     out = None
+    safe_used = False
     for attempt in range(8):  # 429 = rate/quota: log the body, wait and retry (up to ~25 min per image)
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
@@ -56,6 +57,19 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
             if e.code == 429 and "daily free allocation" in body_txt:
                 print("IMAGE QUOTA OUT: Cloudflare daily allocation used up, failing fast (no point waiting)", flush=True)
                 raise QuotaOut()
+            # main 2026-12-11: the provider's content filter is not a reason to lose a slot (the
+            # 18Z build died on one NSFW 400 at scene 4). Retry the scene once with a plain, safe
+            # scene prompt, and take what comes back.
+            if e.code == 400 and not safe_used and ("NSFW" in body_txt or "8007" in body_txt):
+                safe_used = True
+                safe_prompt = (SHOTS.get((scene.get("shot") or "").strip().lower(), "") +
+                               " Egyptian cartoon scene, flat children's-book illustration, warm colors, "
+                               "vertical composition, no text, no watermark").strip()
+                print(f"scene {i}: prompt flagged by the image filter, retrying with a plain scene prompt", flush=True)
+                req = urllib.request.Request(
+                    req.full_url, data=json.dumps({"prompt": safe_prompt, "steps": 4}).encode(),
+                    headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
+                continue
             if e.code not in (429, 500, 502, 503, 504):
                 raise
             time.sleep(min(60 * (attempt + 1), 300))
