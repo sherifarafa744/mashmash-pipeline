@@ -129,13 +129,21 @@ def main() -> None:
     with urllib.request.urlopen(put, timeout=600) as r:
         vid = json.load(r)["id"]
     print("uploaded video:", f"https://youtu.be/{vid}")
-    if not ep.get("celebration") and not ep.get("standalone"):
-        add_to_playlist(vid, tok)
-        # vote.py needs the video id to count this episode's vote next run.
-        state_path = ROOT / os.environ.get("STORY_STATE", "story_state.json")
-        state = json.loads(state_path.read_text()) if state_path.exists() else {}
-        state["last_video_id"] = vid
-        state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2))
+    if not ep.get("celebration"):
+        if ep.get("standalone"):
+            # main 2026-12-11: a standalone had no playlist at all; it has one now.
+            try:
+                add_standalone_to_playlist(vid, tok)
+            except Exception as e:
+                print("standalone playlist add failed (non-fatal):", e)
+        else:
+            add_to_playlist(vid, tok)
+            # vote.py needs the video id to count this episode's vote next run.
+            state_path = ROOT / os.environ.get("STORY_STATE", "story_state.json")
+            state = json.loads(state_path.read_text()) if state_path.exists() else {}
+            state["last_video_id"] = vid
+            state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2))
+    set_thumbnail(vid, tok)
     post_comment(vid, tok, ep)
     if os.environ.get("UPLOAD_MODE") == "hold" and os.environ.get("PUBLISH_AT"):
         flip_public(vid, os.environ["PUBLISH_AT"])
@@ -211,6 +219,98 @@ def post_comment(vid: str, tok: str, ep: dict) -> None:
     except Exception as e:
         print(f"channel comment failed (video is live regardless): {e}")
 
+STANDALONE_PLAYLIST_TITLE = "حكايات بسبوسة 🐱 | قصص كاملة في فيديو واحد"
+
+
+def set_thumbnail(vid: str, tok: str) -> None:
+    """main 2026-12-11: the generated thumbnail was never set on standalone episodes (the call
+    lived at the end of add_to_playlist, which standalones skip), so YouTube picked its own frame
+    with the captions burned in. Every upload sets it now, and a failure is never fatal."""
+    thumb = ROOT / "thumb16x9.jpg"
+    if not thumb.exists():
+        thumb = ROOT / "thumb.jpg"
+    if not thumb.exists():
+        print("no thumbnail file to set")
+        return
+    try:
+        req = urllib.request.Request(
+            f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
+            data=thumb.read_bytes(), method="POST",
+            headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
+        with urllib.request.urlopen(req, timeout=120):
+            pass
+        print("custom thumbnail set:", thumb.name)
+    except Exception as e:
+        print("thumbnail set failed (non-fatal):", e)
+
+
+def add_standalone_to_playlist(vid: str, tok: str) -> None:
+    """main 2026-12-11: standalone episodes had no playlist at all. One playlist holds them,
+    created on first use and remembered in the standalone state file."""
+    state_path = ROOT / os.environ.get("STORY_STATE", "story_state_standalone.json")
+    try:
+        state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    except Exception:
+        state = {}
+    pl = state.get("playlist_id")
+    if not pl:
+        try:
+            u = "https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50"
+            rq = urllib.request.Request(u, headers={"Authorization": f"Bearer {tok}"})
+            with urllib.request.urlopen(rq, timeout=60) as r:
+                page = json.load(r)
+            hit = [it["id"] for it in page.get("items", [])
+                   if (it.get("snippet") or {}).get("title") == STANDALONE_PLAYLIST_TITLE]
+            if hit:
+                pl = hit[0]
+                print("reusing standalone playlist:", pl)
+        except Exception as e:
+            print(f"playlist lookup failed ({e}); will create a new one")
+    if not pl:
+        body = json.dumps({"snippet": {"title": STANDALONE_PLAYLIST_TITLE,
+                                       "description": "كل قصص بسبوسة الكاملة في فيديو واحد"},
+                           "status": {"privacyStatus": "public"}}).encode()
+        req = urllib.request.Request("https://www.googleapis.com/youtube/v3/playlists?part=snippet,status",
+            data=body, method="POST",
+            headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            pl = json.load(r)["id"]
+        print("created standalone playlist:", pl)
+    state["playlist_id"] = pl
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:  # never add the same video twice (a re-run must not duplicate the entry)
+        u = (f"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50"
+             f"&playlistId={pl}")
+        rq = urllib.request.Request(u, headers={"Authorization": f"Bearer {tok}"})
+        with urllib.request.urlopen(rq, timeout=60) as r:
+            page = json.load(r)
+        if any(((it.get("snippet") or {}).get("resourceId") or {}).get("videoId") == vid
+               for it in page.get("items", [])):
+            print("already in the standalone playlist:", pl)
+            return
+    except Exception as e:
+        print("playlist check failed, adding anyway:", e)
+    body = json.dumps({"snippet": {"playlistId": pl,
+        "resourceId": {"kind": "youtube#video", "videoId": vid}}}).encode()
+    req = urllib.request.Request("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet",
+        data=body, method="POST",
+        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+    import time
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=60):
+                print("added to standalone playlist:", pl)
+            return
+        except Exception as e:
+            detail = e.read().decode()[:300] if hasattr(e, "read") else ""
+            print(f"standalone playlist add attempt {attempt + 1} failed: {e} {detail}")
+            if attempt == 3:
+                print("standalone playlist add failed (non-fatal)")
+            else:
+                time.sleep(20)
+                req = urllib.request.Request(req.full_url, data=req.data, method="POST", headers=dict(req.header_items()))
+
+
 def add_to_playlist(vid: str, tok: str) -> None:
     """Every episode lands in its storyline's playlist (owner approved, and
     the OAuth token now carries youtube.force-ssl). A new storyline (state.story
@@ -276,15 +376,6 @@ def add_to_playlist(vid: str, tok: str) -> None:
             else:
                 time.sleep(20)
                 req = urllib.request.Request(req.full_url, data=req.data, method="POST", headers=dict(req.header_items()))
-    thumb = ROOT / "thumb.jpg"
-    if thumb.exists():
-        req = urllib.request.Request(
-            f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}",
-            data=thumb.read_bytes(), method="POST",
-            headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
-        with urllib.request.urlopen(req, timeout=120):
-            pass
-        print("custom thumbnail set")
 
 if __name__ == "__main__":
     sys.exit(main())
