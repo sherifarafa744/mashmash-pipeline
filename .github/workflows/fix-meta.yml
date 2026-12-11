@@ -5,10 +5,14 @@ on:
       video_id:
         description: YouTube video id to repair
         required: true
-      thumb:
-        description: thumbnail path in the repo (default thumbnails/<video id>.jpg)
+      reel_url:
+        description: release asset URL of the published reel, used to build the thumbnail
         required: false
         default: ''
+      seek:
+        description: seconds into the reel to take the thumbnail frame from
+        required: false
+        default: '6.0'
 permissions:
   contents: read
 jobs:
@@ -20,10 +24,12 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       VIDEO_ID: ${{ inputs.video_id }}
-      THUMB: ${{ inputs.thumb }}
+      REEL_URL: ${{ inputs.reel_url }}
+      SEEK: ${{ inputs.seek }}
       STORY_STATE: story_state_standalone.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python pipeline/fix_meta.py
