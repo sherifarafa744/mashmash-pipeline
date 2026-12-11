@@ -1,0 +1,29 @@
+name: fix-meta
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: YouTube video id to repair
+        required: true
+      thumb:
+        description: thumbnail path in the repo (default thumbnails/<video id>.jpg)
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      VIDEO_ID: ${{ inputs.video_id }}
+      THUMB: ${{ inputs.thumb }}
+      STORY_STATE: story_state_standalone.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python pipeline/fix_meta.py
