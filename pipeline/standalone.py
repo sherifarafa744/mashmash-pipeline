@@ -174,6 +174,126 @@ import playbook as _playbook  # the playbook every build reads before it writes 
 SYSTEM = SYSTEM + "\n\n" + _playbook.prompt_block()
 
 
+PREMISE_MIN_UNUSED = 3
+PREMISE_BATCH = 6
+PREMISE_SYSTEM = ("You write story seeds for a silent Egyptian cartoon Short series about Basbusa, a "
+                  "street cat. Every seed sits in a real Egyptian place. Reply with strict JSON only.")
+# main 2026-12-11: recycling is a last resort, and a recycled seed must be visibly a different
+# place, so a premise whose setting or central object appears in the last three published
+# episodes is never recycled while any other candidate exists.
+_PREMISE_STOP = {"وقت", "اللي", "على", "في", "من", "مع", "قبل", "بعد", "لسه", "كل", "بين",
+                 "جنب", "جوه", "بره", "فيه", "فيها", "وكان", "كانت", "حاجة", "الدنيا", "بيت",
+                 "البيت", "حوالين", "قدام", "ورا", "تحت", "فوق", "عشان", "بس", "كمان", "زي"}
+
+
+def _premise_words(text):
+    return {w for w in re.split(r"[^\w\u0600-\u06FF]+", text or "")
+            if len(w) > 3 and w not in _PREMISE_STOP}
+
+
+def _premise_avoid_text(n=3):
+    """What the last n published episodes were about, plus the settings and dangers just spent."""
+    parts = []
+    try:
+        for line in (ROOT / "episode_log.jsonl").read_text(encoding="utf-8").splitlines()[-n:]:
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            parts += [r.get("title") or "", r.get("opening_line") or "", r.get("setting") or ""]
+    except Exception:
+        pass
+    try:
+        st = json.loads((ROOT / os.environ.get("STORY_STATE", "story_state_standalone.json"))
+                        .read_text(encoding="utf-8"))
+        parts += (st.get("used_settings") or [])[-n:]
+        parts += (st.get("used_dangers") or [])[-1:]
+    except Exception:
+        pass
+    return " ".join(p for p in parts if p)
+
+
+def _premise_call(user: str) -> str:
+    """One small Gemini call for premises. Separate from one_pass: the story system prompt is not
+    the right instruction for writing seeds."""
+    if not API_KEY:
+        raise SystemExit("GEMINI_API_KEY is not set")
+    body = json.dumps({
+        "system_instruction": {"parts": [{"text": PREMISE_SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {"response_mime_type": "application/json"},
+    }).encode()
+    last = None
+    for model in MODELS:
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={API_KEY}",
+                data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.load(r)
+            return out["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception as e:
+            last = e
+            print(f"premise model {model} failed: {e}", flush=True)
+            time.sleep(5)
+    raise RuntimeError(f"premise models failed: {last}")
+
+
+def ensure_premises(min_unused: int = PREMISE_MIN_UNUSED, batch: int = PREMISE_BATCH) -> None:
+    """main 2026-12-11: keep at least three unused premises on the shelf, and top up to six new
+    ones BEFORE a build needs them, so the recycle path never carries a slot on its own. Text
+    only, one call, and it can never fail a build: any problem leaves the file as it was."""
+    path = ROOT / "premises.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print("premises.json unreadable, skipping the refresh:", e, flush=True)
+        return
+    premises = data.get("premises") or []
+    unused = [p for p in premises if p.get("id") and not p.get("used_at")]
+    if len(unused) >= min_unused:
+        return
+    avoid = _premise_avoid_text()
+    user = (f"Write {batch} new premises for the standalone Basbusa series, one JSON object each: "
+            '{"id": "short-slug", "setting": "the real Egyptian place and the situation, one Arabic sentence", '
+            '"danger_kind": "the kind of danger or problem in Arabic, ending with (طبيعة) or (مفيش خطر جسدي) or '
+            '(شرير صغير، مش خطير)", "villain": true or false}. '
+            f"{batch} different Egyptian places. None of them may repeat a place or a central object from these "
+            f"recent episodes: {avoid}. At least four with no villain. "
+            'Reply as strict JSON: {"premises": [...]} and nothing else.')
+    try:
+        rows = extract_json(_premise_call(user))
+        if isinstance(rows, dict):
+            rows = rows.get("premises") or []
+    except Exception as e:
+        print("premise refresh failed:", e, "- the recycle path carries this build", flush=True)
+        return
+    have = {p.get("id") for p in premises}
+    added = []
+    for r in rows if isinstance(rows, list) else []:
+        try:
+            pid = str(r.get("id") or "").strip()[:60]
+            setting = str(r.get("setting") or "").strip()
+            danger = str(r.get("danger_kind") or "").strip()
+        except Exception:
+            continue
+        if not pid or not setting or not danger or pid in have:
+            continue
+        have.add(pid)
+        added.append({"id": pid, "setting": setting, "danger_kind": danger,
+                      "villain": bool(r.get("villain"))})
+        if len(added) >= batch:
+            break
+    if not added:
+        print("premise refresh produced nothing usable - the recycle path carries this build", flush=True)
+        return
+    data["premises"] = premises + added
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"PREMISES REFRESHED: {len(added)} new premise(s) written "
+          f"({len(unused)} unused before, {len(unused) + len(added)} now): "
+          + ", ".join(p["id"] for p in added), flush=True)
+
+
 def pick_premise():
     path = ROOT / "premises.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -186,7 +306,12 @@ def pick_premise():
     usable = [p for p in (data.get("premises") or []) if p.get("id")]
     if not usable:
         raise SystemExit("premises.json has no premises at all")
-    oldest = min(usable, key=lambda p: (p.get("used_at") or ""))
+    avoid = _premise_words(_premise_avoid_text())
+    fresh = [p for p in usable if not (_premise_words(p.get("setting")) & avoid)]
+    oldest = min(fresh or usable, key=lambda p: (p.get("used_at") or ""))
+    if not fresh:
+        print("PREMISE RECYCLE: every premise overlaps the last three episodes, taking the oldest "
+              "anyway rather than losing the slot", flush=True)
     print(f"PREMISE POOL EMPTY: recycling '{oldest.get('id')}' (last used {oldest.get('used_at')}) "
           "- write more premises in premises.json", flush=True)
     return oldest, data, path
@@ -699,6 +824,7 @@ def main() -> None:
         _m = mode.last_long_row()["mystery"]
         premise, data, path = {"id": _m.get("premise_id") or "part1", "continues": _m}, None, None
     else:
+        ensure_premises()
         premise, data, path = pick_premise()
     shp = title_shape()
     pn = mode.long_part()
