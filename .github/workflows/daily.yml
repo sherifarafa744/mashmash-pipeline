@@ -4,11 +4,16 @@ on:
     # TWO slots a day (Sherif 2026-12-06): 11:00 Cairo (09 UTC, short mystery) and
     # 20:00 Cairo (18 UTC, the long two-part mystery). The 12Z and 15Z slots are
     # retired so the day's Cloudflare image quota goes to the long slot.
-    # Build fires start 4h before each slot (05 and 14 UTC) so Gemini can be
-    # retried for hours; it never ships a weaker episode to hit a slot
-    # (see pipeline/retry.py). GitHub delays fires up to ~40 min.
-    # 4 fires per slot; pipeline/slot.py guard lets only the first through.
-    - cron: '7,22,37,52 5,14 * * *'
+    # Build fires start ~4h30m before each slot so Gemini can be retried for hours; it never
+    # ships a weaker episode to hit a slot (see pipeline/retry.py).
+    # main 2026-12-12, measured: GitHub does not run these on the minute. Over the last ten
+    # windows exactly ONE run materialised per window and it arrived 0-58 minutes after the
+    # LAST nominal fire (06:41, 06:50, 06:44, 06:04, 06:18, 05:57 for fires at 05:07-05:52,
+    # and 15:38, 15:47, 15:42, 15:07, 15:08 for fires at 14:07-14:52), so the fires were
+    # landing too late to be the first build of a slot. The window moved an hour earlier so a
+    # delayed fire still lands with 3h10m-4h45m of lead.
+    # 3 fires per slot; pipeline/slot.py guard lets only the first started run through.
+    - cron: '15,30,45 4,13 * * *'
   workflow_dispatch:
     inputs:
       arc:
