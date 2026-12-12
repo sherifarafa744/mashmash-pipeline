@@ -84,7 +84,8 @@
       "id": "giza-pyramid-carriage",
       "setting": "نزلة الهرم في الجيزة، عربيات خيالة وسياح وتراب ورمال",
       "danger_kind": "عربية خيالة سايبة وحصان بيتحرك (طبيعة)",
-      "villain": false
+      "villain": false,
+      "used_at": "2026-12-12T09:00:00.000Z"
     },
     {
       "id": "downtown-old-cinema",

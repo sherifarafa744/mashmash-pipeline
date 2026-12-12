@@ -1,0 +1,87 @@
+{
+  "story_sentence": "بسبوسة عايزه توقف حنطور سايب في نزلة الهرم قبل ما يخبط في البازار، بس حبل الفرامل مقطوع، فبتجري وراه وتكتشف إن غراب كان بيحاول يفرمله بصخرة، وبيرسى الحنطور على سر جديد.",
+  "story_sentence_en": "Basbusa wants to stop a runaway carriage in Nazlet El-Haram before it crashes into the bazaar, but the brake rope is severed, so she chases it and finds Ghorab wedging the wheel with a stone, uncovering a new mystery.",
+  "want": "إيقاف الحنطور السايب قبل ما يصدم فاترينات البازار في نزلة الهرم.",
+  "problem": "الحنطور ماشي بسرعة شديدة في منحدر الرمال وحبل الفرامل مقطوع تماماً.",
+  "turn": "غراب بيهجم فجأة ويسقط حجر جيري ضخم قدام العجلة مباشرة عشان يفرملها.",
+  "ending": "الحنطور يقف بأمان قبل البازار، ويظهر مشبك لجام ذهبي غريب عليه آثار أسنان مدفوع تحت العجلة.",
+  "clues": [
+    "حبل الفرامل الجلدي المقطوع في الرمل",
+    "مشبك لجام ذهبي عليه علامات أسنان غريبة"
+  ],
+  "open_end": "مين الحيوان الغامض اللي عض سير الحنطور وساب المشبك الذهبي؟",
+  "shock_scene": 4,
+  "title": "الحصان واقف بس الحنطور بيجري في نزلة الهرم! 🛞🏜️",
+  "title_en": "The horse stands still but carriage flies in Giza! 🛞🏜️",
+  "surprise": "عربية حنطور خيالة ضخمة تجري وحدها في رمال الهرم بمظلة شمس عملاقة كأنها شراع سفينة بدون حصان.",
+  "surprise_en": "a giant tourist horse carriage rolling rapidly across the Giza pyramid sand dunes powered by an enormous striped sun umbrella acting as a sail, with no horse attached.",
+  "scenes": [
+    {
+      "caption": "الحنطور بيجري لوحده في رمال الهرم!",
+      "caption_en": "The carriage rolls alone across Giza sands!",
+      "image_prompt": "2D cartoon style. Wide shot in Nazlet El-Haram near the Great Pyramids of Giza under bright desert sun. A large colorful Egyptian tourist horse carriage with ornate brass lanterns is rolling swiftly downhill with no horse attached, propelled by a giant striped sun umbrella billowing like a sailboat sail. Basbusa, a small cute orange female cartoon cat wearing a bright blue scarf, sprints beside it with wide alarmed eyes trying to reach the carriage step. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a giant tourist horse carriage rolling rapidly across the Giza pyramid sand dunes powered by an enormous striped sun umbrella acting as a sail, with no horse attached.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "حبل الفرامل الجلدي مقطوع في الرمل.",
+      "caption_en": "The leather brake rope lies snapped.",
+      "image_prompt": "2D cartoon style. Detail insert shot focusing closely on the carriage axle and wheel rim skimming over desert sand. A thick yellow leather brake rope is cleanly severed and frayed, trailing through the golden sand, clearly showing it was snapped mid-motion with no characters visible in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب بيحوم فوق البازار بحجر تقيل.",
+      "caption_en": "Ghorab hovers above with a heavy stone.",
+      "image_prompt": "2D cartoon style. Over-shoulder shot looking from behind Basbusa running forward, her blue scarf fluttering back. Ahead, Ghorab, a sly black crow with sharp shiny eyes, swoops low over the carriage carrying a heavy square limestone wedge in his talons, heading straight for the runaway wooden wheels.",
+      "shot": "over-shoulder",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "غراب رمى الحجر وفرمل العجلة فجأة!",
+      "caption_en": "Ghorab dropped the stone, braking the wheel!",
+      "image_prompt": "2D cartoon style. Reaction close-up of Basbusa, the small orange cat with her blue scarf, her jaw dropped in utter shock and her big green eyes wide with disbelief as a heavy limestone block slams right in front of the carriage tire, throwing up a cloud of desert dust.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "مشبك ذهبي مسنون طلع تحت العجلة.",
+      "caption_en": "A bitten gold buckle appears under wheel.",
+      "image_prompt": "2D cartoon style. Detail insert shot of the stopped wooden carriage wheel resting firmly against the limestone rock in the sand just inches from souvenir market pottery. Dug out by the sudden brake slide, an ancient shiny gold harness buckle rests in the dust, covered in sharp predator bite marks, with no characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "مين اللي عض مشبك اللجام الذهبي؟",
+  "end_question_en": "Who bit the golden harness buckle?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "giza-pyramid-carriage",
+  "opening_line": "الحنطور بيجري لوحده في رمال الهرم!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 0,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.246,
+  "loop_luma_diff": 82.1,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.8,
+  "loop_ok": false
+}
