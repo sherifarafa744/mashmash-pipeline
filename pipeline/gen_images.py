@@ -75,7 +75,18 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
             time.sleep(min(60 * (attempt + 1), 300))
     if out is None:
         raise SystemExit(f"image generation kept failing for scene {i}")
-    (ROOT / "scenes" / f"scene{i}.png").write_bytes(base64.b64decode(out["result"]["image"]))
+    scene_path = ROOT / "scenes" / f"scene{i}.png"
+    scene_path.write_bytes(base64.b64decode(out["result"]["image"]))
+    # main 2026-12-12: flux signs the corner of some frames. The 9:16 window the episode and the
+    # thumbnail use cuts that corner out, so this only reports it - but a silent signature is how
+    # one reached the public thumbnail in the first place.
+    try:
+        import corner
+        if corner.corner_has_watermark(str(scene_path)):
+            print(f"scene {i}: the model signed the bottom-right corner - cropped out of the "
+                  "frame and the thumbnail", flush=True)
+    except Exception:
+        pass
     print("scene", i, "ok" + (" (retry)" if extra else ""))
 
 
@@ -305,6 +316,7 @@ def main() -> None:
     (ROOT / "scenes").mkdir(exist_ok=True)
     for old in (ROOT / "scenes").glob("scene*.png"):  # never reuse a stale image from an earlier build
         old.unlink()
+    (ROOT / "scenes" / "character_state.json").unlink(missing_ok=True)  # nor a stale verdict
     hold_n, drawn = 0, 0
     try:
         for i, scene in enumerate(ep["scenes"], 1):
