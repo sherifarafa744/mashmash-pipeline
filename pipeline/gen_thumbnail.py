@@ -8,6 +8,39 @@ import json, pathlib, subprocess, sys, textwrap
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTDIR = "/usr/share/fonts/truetype/noto"
 
+def _character_verdicts() -> dict:
+    """scene number -> verdict, from the bounded redraw in gen_images (main 2026-12-12).
+
+    Empty when this build recorded none (vision unavailable, or an older build)."""
+    try:
+        st = json.loads((ROOT / "scenes" / "character_state.json").read_text(encoding="utf-8"))
+        return {int(k): str(v) for k, v in (st.get("verdicts") or {}).items()}
+    except Exception:
+        return {}
+
+
+def _thumbnail_scene(ep: dict, preferred: int) -> int:
+    """The preferred scene when it is on-model, else the first on-model non-insert scene.
+
+    main 2026-12-12: the 09Z episode published with two Basbusas in scene 1, the redraw came
+    back with two again, and scene 1 is the thumbnail - so the duplicate became the public
+    face of the episode. The publish still goes out with its flag; the thumbnail no longer
+    uses a scene the character check flagged."""
+    n = len(ep.get("scenes") or []) or 5
+    verdicts = _character_verdicts()
+    if not verdicts:
+        return preferred
+    if verdicts.get(preferred, "clean") == "clean":
+        return preferred
+    for s in range(1, n + 1):
+        if verdicts.get(s, "clean") == "clean":
+            print(f"thumbnail source: scene {s} (scene {preferred} was flagged "
+                  f"{verdicts.get(preferred)})", flush=True)
+            return s
+    print(f"thumbnail source: scene {preferred} (every scene was flagged, {verdicts})", flush=True)
+    return preferred
+
+
 def main() -> None:
     ep = json.loads((ROOT / "episode.json").read_text())
     # Thumbnail frame: the shock-beat scene (clear single moment), else scene 2. Scene 1 is
@@ -15,6 +48,7 @@ def main() -> None:
     n = len(ep.get("scenes", [])) or 5
     idx = ep.get("beat_scene")
     idx = idx if isinstance(idx, int) and 2 <= idx <= n else min(2, n)
+    idx = _thumbnail_scene(ep, idx)
     scene1 = ROOT / "scenes" / f"scene{idx}.png"
     if not scene1.exists():
         scene1 = ROOT / "scenes" / "scene1.png"
@@ -26,6 +60,7 @@ def main() -> None:
         n = len(ep.get("scenes", [])) or 5
         pick = ep.get("beat_scene")
         pick = pick if isinstance(pick, int) and 1 <= pick <= n else 1
+        pick = _thumbnail_scene(ep, pick)
         src = ROOT / "scenes" / f"scene{pick}.png"
         if not src.exists():
             src = ROOT / "scenes" / "scene1.png"
