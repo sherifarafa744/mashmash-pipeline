@@ -98,7 +98,8 @@
       "id": "portsaid-ferry-rare-fish",
       "setting": "معدية بورسعيد وقت المغرب، ميه ومراكب وصيادين بيلموا الشبك",
       "danger_kind": "سمكة نادرة اختفت من الشبكة قبل البيع (شرير صغير، مش خطير)",
-      "villain": true
+      "villain": true,
+      "used_at": "2026-12-13T18:00:00.000Z"
     },
     {
       "id": "minya-sugarcane-crossing",
