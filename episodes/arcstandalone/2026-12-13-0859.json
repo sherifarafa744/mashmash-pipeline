@@ -1,0 +1,87 @@
+{
+  "story_sentence": "بسبوسة عايزه تبرأ نفسها من تخريب فيلم سينما وسط البلد، بس قطط الصالة حاصروها، فبتكتشف ريشة سوداء تكشف سرقة الغراب للبكرة، ومفتاح الباب لسه لغز.",
+  "story_sentence_en": "Basbusa wants to clear her name for ruining the Downtown cinema film, but the alley cats corner her, so she discovers a black feather revealing Ghorab stole the reel, while the door key remains a mystery.",
+  "want": "إثبات براءتها من إفساد شريط العرض قبل ما الجمهور يدخل",
+  "problem": "قطط السينما اتهموها بتخريب شريط الفيلم العملاق",
+  "turn": "العثور على ريشة غراب سوداء تكشف المتهم الحقيقي فوق الصالة",
+  "ending": "ظهور الغراب بالبكرة الأصلية لكن مفتاح الأوضة سابه مجهول",
+  "clues": [
+    "ريشة غراب سوداء محشورة في تروس العرض",
+    "مفتاح نحاسي عليه خصلة فرو غريبة في قفل الباب"
+  ],
+  "open_end": "مين القط الخفي اللي فتح أوضة العرض للغراب وساب المفتاح؟",
+  "shock_scene": 4,
+  "title": "مين ورط بسبوسة في سينما وسط البلد؟ 🎬🎟️",
+  "title_en": "Who framed Basbusa in Downtown Cairo cinema? 🎬🎟️",
+  "surprise": "بكرة فيلم سينمائي عملاقة بحجم الترام بتتدحرج في ممر سينما وسط البلد وبتفرش شريط سيلوليد أسود على الكراسي.",
+  "surprise_en": "An enormous vintage cinema film reel spool, as large as a tram car, rolling down the aisle of an Art Deco Cairo cinema and unspooling giant black film across the velvet seats.",
+  "scenes": [
+    {
+      "caption": "شريط العرض اتقطع وبسبوسة اتهموها ظلماً!",
+      "caption_en": "The film is cut and Basbusa is blamed!",
+      "image_prompt": "Wide shot in a vintage Art Deco Downtown Cairo cinema hall. An enormous vintage cinema film reel spool, as large as a tram car, is rolling down the red velvet aisle unspooling giant ribbons of black celluloid film across the seats. Basbusa, a small orange cartoon cat wearing a blue scarf, stands frozen in shock at the edge of the aisle. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: An enormous vintage cinema film reel spool, as large as a tram car, rolling down the aisle of an Art Deco Cairo cinema and unspooling giant black film across the velvet seats.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة سوداء محشورة في تروس العرض!",
+      "caption_en": "A black feather stuck in projector gears!",
+      "image_prompt": "Detail insert shot of an antique brass cinema projector mechanism inside the dusty projection booth. A single glossy black crow feather is jammed tightly between two jagged cogwheels next to fresh greasy gear teeth. No cats or characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "قطط السينما حاصروها قبل بداية العرض!",
+      "caption_en": "Cinema cats surround her before the show!",
+      "image_prompt": "Low-angle shot looking up. Two large street cats, one grey and one cream with no scarves, lean aggressively over Basbusa under the glowing neon cinema lights, pointing paws in accusation. Basbusa, the only orange cat in her blue scarf, backs against the vintage ticket counter, raising her front paws defensively.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الغراب مخبي البكرة الحقيقية في السقف!",
+      "caption_en": "Ghorab hid the real reel overhead!",
+      "image_prompt": "Reaction close-up of Basbusa gasping with wide eyes and ears pinned back, looking up towards the ornate ceiling cornice where Ghorab, a sly cartoon black crow, is perched on a brass chandelier gripping the real golden film spool with his talons and smirking down.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "مين ساب المفتاح في باب العرض؟",
+      "caption_en": "Who left the projection room key?",
+      "image_prompt": "Detail shot focusing on the heavy wooden projection room door. A tarnished brass skeleton key hangs halfway inserted into the keyhole, with a suspicious tuft of cream-colored cat fur caught on the brass handle. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "تفتكروا مين ساعد الغراب يدخل الأوضة؟",
+  "end_question_en": "Who do you think helped Ghorab inside?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "downtown-old-cinema",
+  "opening_line": "شريط العرض اتقطع وبسبوسة اتهموها ظلماً!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.281,
+  "loop_luma_diff": 14.1,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.5,
+  "loop_ok": false
+}

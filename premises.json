@@ -91,7 +91,8 @@
       "id": "downtown-old-cinema",
       "setting": "سينما قديمة في وسط البلد بالقاهرة، أفیشات ولمبات نيون وبياعين ترماي",
       "danger_kind": "اتهام ظلم لازم يتصلح قبل ما العرض يبدأ (مفيش خطر جسدي)",
-      "villain": false
+      "villain": false,
+      "used_at": "2026-12-13T09:00:00.000Z"
     },
     {
       "id": "portsaid-ferry-rare-fish",
