@@ -43,20 +43,28 @@ def ts(sec: float) -> str:
     m, s = divmod(sec, 60)
     return f"0:{int(m):02d}:{s:05.2f}"
 
+def max_piece() -> float:
+    """Longest single shot in seconds. STATIC_RETRY=1 is the second assembly attempt the static
+    check triggers (main 2026-12-13): tighter pieces and no held beats, so the retry is a
+    different cut rather than the same render again."""
+    return 4.0 if os.environ.get("STATIC_RETRY") == "1" else 5.5
+
+
 def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
     """How many moving pieces one scene is cut into (main 2026-12-13).
 
-    A shot may not run past about 5.5s, holds included: a 14s held beat with a slow push-in read
-    as a frozen frame on the 2026-12-13 18Z episode, and the review found the same shape on
-    XfF8G0kC9aU. Scene 1 stays at two pieces for the opening punch-in.
+    A shot may not run past max_piece() seconds, holds included: a 14s held beat with a slow
+    push-in read as a frozen frame on the 2026-12-13 18Z episode, and the review found the same
+    shape on XfF8G0kC9aU. Scene 1 stays at two pieces for the opening punch-in.
     """
+    piece = max_piece()
     if first:
         return 2
-    if hold and d <= 6.0:
+    if hold and d <= piece + 0.5:
         return 1
     if d < 3.4:
         return 1
-    return max(2, int(math.ceil(d / 5.5)))
+    return max(2, int(math.ceil(d / piece)))
 
 
 def wav_duration(path: pathlib.Path) -> float:

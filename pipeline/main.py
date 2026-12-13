@@ -68,11 +68,20 @@ for step in STEPS:
         # second orange cat. A violation stops the publish the same way.
         chk = subprocess.run([sys.executable, str(HERE / "charcheck.py")], check=False)
         # Static frames (main 2026-12-13): a frozen stretch is the most likely reason these
-        # episodes stall, so it stops the build by name instead of publishing. This is a hard
-        # stop, not a gate flag: a video that does not move is not worth a slot.
+        # episodes stall. Main's rule: one rebuild with a tighter cut plan, then publish with the
+        # flag rather than lose the slot - a flagged episode beats no episode.
+        static_flag = False
         stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
         if stc.returncode != 0:
-            raise SystemExit("static frames: this build is not uploaded (reason above)")
+            print("== static frames: rebuilding the assembly once with a tighter cut plan", flush=True)
+            asm = subprocess.run([sys.executable, str(HERE / "assemble.py")], check=False,
+                                 env={**os.environ, "STATIC_RETRY": "1"})
+            print("assemble rebuild exit:", asm.returncode, flush=True)
+            stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
+            if stc.returncode != 0:
+                static_flag = True
+                print("STATIC FLAG: the second assembly is still static - publishing with the "
+                      "flag, review after", flush=True)
         # Pre-publish checklist (playbook/PLAYBOOK.md): the agreed format rules, checked
         # on the built episode. A failure parks the slot exactly like a gate stop.
         cl = subprocess.run([sys.executable, str(HERE / "checklist.py")], check=False)
@@ -83,6 +92,8 @@ for step in STEPS:
         # (an explicit manual dispatch) still pauses for a go/nogo tag.
         import json as _json
         flags = []
+        if static_flag:
+            flags.append("static")
         if sim.returncode != 0:
             flags.append("similarity")
         if chk.returncode != 0:
