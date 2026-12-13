@@ -151,6 +151,9 @@ def main() -> None:
         _share = last_extra / n
         durs = [x + _share for x in durs]
         last_extra = 0.0
+        base = sum(durs) - (n - 1) * fade  # the top-up now lives inside the shots, so the total,
+                                           # every crossfade offset and the end card come from the
+                                           # new durations, not the old base
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1
