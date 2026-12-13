@@ -3,7 +3,7 @@
 Subtitle style fix vs the first preview: font 54 and 90px side margins so
 long lines never clip the frame edges (scenes 1 and 6 clipped at 62/70).
 """
-import json, os, pathlib, subprocess, sys
+import json, math, os, pathlib, subprocess, sys
 
 import mode as _mode  # long-slot duration governor (Sherif 2026-12-07)
 
@@ -42,6 +42,22 @@ PARTCARDAR_STYLE = ("PartCardAr,Noto Naskh Arabic,110,&H0037AFD4,&H000000FF,&H00
 def ts(sec: float) -> str:
     m, s = divmod(sec, 60)
     return f"0:{int(m):02d}:{s:05.2f}"
+
+def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
+    """How many moving pieces one scene is cut into (main 2026-12-13).
+
+    A shot may not run past about 5.5s, holds included: a 14s held beat with a slow push-in read
+    as a frozen frame on the 2026-12-13 18Z episode, and the review found the same shape on
+    XfF8G0kC9aU. Scene 1 stays at two pieces for the opening punch-in.
+    """
+    if first:
+        return 2
+    if hold and d <= 6.0:
+        return 1
+    if d < 3.4:
+        return 1
+    return max(2, int(math.ceil(d / 5.5)))
+
 
 def wav_duration(path: pathlib.Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -128,19 +144,23 @@ def main() -> None:
             last_extra += (41.0 - _total)
         elif _total > 45.0:
             last_extra = max(0.0, last_extra - (_total - 45.0))
+    # main 2026-12-13: the top-up used to land entirely on the last shot, which is how the 18Z
+    # episode ended with one 14s held beat that read as a frozen frame. Spread it over every
+    # shot so no single shot grows long; the total length is unchanged.
+    if last_extra > 0 and n:
+        _share = last_extra / n
+        durs = [x + _share for x in durs]
+        last_extra = 0.0
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1
         # Quick cuts: a hard cut every ~2-3s inside each scene (same image, alternating
         # zoom-in and side pan), so the picture keeps moving like a viral Short.
-        k = 1 if d < 3.4 and i != 1 else (3 if d >= 7.4 else 2)
-        if i == 1:
-            k = 2
+        k = shot_count(d, _hold, i == 1)
         _sc = ep["scenes"][i - 1] if i - 1 < len(ep["scenes"]) else {}
         _hold = bool(_sc.get("hold"))
         _hold_second = _hold and i >= 2 and bool(ep["scenes"][i - 2].get("hold")) and not ep["scenes"][i - 2].get("_second")
-        if _hold:
-            k = 1  # held beat: no inner cuts, one slow push-in carried across the pair
+
         cuts = [int(total_frames * j / k) for j in range(k + 1)]
         chains, labels = [], []
         for j in range(k):

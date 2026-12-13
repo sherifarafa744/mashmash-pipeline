@@ -67,6 +67,12 @@ for step in STEPS:
         # Character consistency (Sherif 2026-12-03): one Basbusa, scarf on her, no
         # second orange cat. A violation stops the publish the same way.
         chk = subprocess.run([sys.executable, str(HERE / "charcheck.py")], check=False)
+        # Static frames (main 2026-12-13): a frozen stretch is the most likely reason these
+        # episodes stall, so it stops the build by name instead of publishing. This is a hard
+        # stop, not a gate flag: a video that does not move is not worth a slot.
+        stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
+        if stc.returncode != 0:
+            raise SystemExit("static frames: this build is not uploaded (reason above)")
         # Pre-publish checklist (playbook/PLAYBOOK.md): the agreed format rules, checked
         # on the built episode. A failure parks the slot exactly like a gate stop.
         cl = subprocess.run([sys.executable, str(HERE / "checklist.py")], check=False)

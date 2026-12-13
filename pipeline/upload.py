@@ -34,6 +34,61 @@ def status_block() -> dict:
         st = {"privacyStatus": "private", "publishAt": at, "selfDeclaredMadeForKids": False}
     return st
 
+LIMIT = 100  # YouTube's title limit
+# A title must never end on one of these (main 2026-12-13: "...Vanished on Port" went out).
+DANGLING = {"on", "in", "at", "to", "of", "and", "or", "the", "a", "an", "with", "for", "by",
+            "from", "into", "onto", "over", "under", "after", "before", "as", "but", "so",
+            "than", "then", "when", "while", "its", "his", "her", "their", "our", "my", "your"}
+
+
+def _ends_clean(text: str) -> bool:
+    words = (text or "").strip().split()
+    if not words:
+        return False
+    return words[-1].strip(".,!?،؛:\"'()[]").lower() not in DANGLING
+
+
+def fit_title(base: str, en: str, limit: int = LIMIT) -> str:
+    """Arabic title, then the English one only when it fits WHOLE (main 2026-12-13).
+
+    The old builder dropped one English word at a time until the line fit, which is how
+    "...Vanished on Port" was uploaded: inside 100 characters, but a sentence cut in the middle
+    of a place name. The English half is now all-or-nothing: the full English, else its first
+    clause (up to a " | " or ":" separator), else the part before the first comma, else no
+    English at all. The Arabic title is never truncated, and the result is always <= the limit
+    and never ends on a dangling word.
+    """
+    base = (base or "").strip()
+    en = (en or "").strip()
+    if not en:
+        return base
+    cands = [en]
+    head = re.split(r"\s*[|:]\s*", en)[0].strip()
+    if head and head != en:
+        cands.append(head)
+    comma = en.split(",")[0].strip()
+    if comma and comma not in cands:
+        cands.append(comma)
+    for c in cands:
+        t = f"{base} | {c}"
+        if len(t) <= limit and _ends_clean(c):
+            return t
+    return base
+
+
+def assert_title(title: str, limit: int = LIMIT) -> str:
+    """The one place a title is allowed to leave this module: it is inside the limit and its
+    English half does not dangle. Fails the upload rather than publishing a cut sentence."""
+    title = (title or "").strip()
+    if len(title) > limit:
+        raise SystemExit(f"title over YouTube's {limit}-character limit ({len(title)}): {title!r}")
+    if " | " in title:
+        en = title.split(" | ", 1)[1]
+        if not _ends_clean(en):
+            raise SystemExit(f"title's English half ends on a dangling word: {title!r}")
+    return title
+
+
 def snippet(ep) -> tuple:
     """Title and description for the upload.
 
@@ -55,13 +110,9 @@ def snippet(ep) -> tuple:
             base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         en = (ep.get("title_en") or "").strip()
         full_en = en
-        title = base
-        if en:
-            while len(f"{base} | {en}") > 100 and len(en.split()) > 2:
-                en = " ".join(en.split()[:-1])
-            cand = f"{base} | {en}"
-            if len(cand) <= 100:
-                title = cand
+        title = fit_title(base, en)
+        if en and title == base:
+            print(f"title: the English half did not fit under {LIMIT} chars, uploading the Arabic title alone")
         desc = ("قصة كاملة في فيديو واحد من حكايات بسبوسة، قطة مصرية من شوارعنا (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nA complete Basbusa story in one Short, an Egyptian cartoon in Arabic.\n"
@@ -79,15 +130,9 @@ def snippet(ep) -> tuple:
         en = re.sub(r"[\s\-–—|]*[Pp]art\s*\d+[\s\-–—|]*", " ", (ep.get("title_en") or "")).strip()
         en = re.sub(r"\s{2,}", " ", en).strip(" -–—|")
         full_en = en
-        title = base
-        if en:
-            while len(f"{base} | {en}") > 100 and len(en.split()) > 2:
-                en = " ".join(en.split()[:-1])
-            cand = f"{base} | {en}"
-            if len(cand) <= 100:
-                title = cand
-            else:
-                print(f"WARNING: bilingual title over 100 chars ({len(cand)}); uploading Arabic-only title")
+        title = fit_title(base, en)
+        if en and title == base:
+            print(f"title: the English half did not fit under {LIMIT} chars, uploading the Arabic title alone")
         music_title = ep.get("music") or music_lib.DEFAULT_TITLE
         desc = (ep.get("cliffhanger", "") + "\n"
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
@@ -95,7 +140,7 @@ def snippet(ep) -> tuple:
             desc += (f"\nPart {part} of Basbusa Stories (حكايات بسبوسة), an Egyptian cartoon series in Arabic.\n"
                      f"In this episode: {full_en.rstrip('.')}.\n"
                      f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
-    return title, desc
+    return assert_title(title), desc
 
 
 def main() -> None:
