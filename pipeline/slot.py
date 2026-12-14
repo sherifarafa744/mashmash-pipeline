@@ -1,4 +1,4 @@
-"""Publish-slot math. Slots are 09 and 18 UTC (11:00 and 20:00 Africa/Cairo).
+"""Publish-slot math. Slots are 15 and 18 UTC (17:00 and 20:00 Africa/Cairo).
 Sherif 2026-12-06: the 12Z and 15Z slots are retired (two slots a day, so the long 18Z
 slot keeps the image quota it needs).
 Episodes are built ahead of time and uploaded PRIVATE with a YouTube publishAt
@@ -7,11 +7,18 @@ equal to the next slot, so GitHub scheduler delays never move the publish time.
   python pipeline/slot.py target [ISO_NOW]   -> prints target ISO (UTC, Z)
   python pipeline/slot.py guard              -> prints "skip" if a successful run
                                                 already served this target slot
-Lead: build fires start 4h before a slot (05 and 14 UTC); a fire targets the first slot more than BUFFER away.
+Lead: build fires start ~4h30 before a slot (10 and 13 UTC); a fire targets the first slot more than BUFFER away.
 """
 import datetime as dt, json, os, sys, urllib.request
 
-SLOT_HOURS = (9, 18)  # Sherif 2026-12-06: two slots a day (11:00 and 20:00 Cairo); 12Z/15Z retired to protect the image quota for the long slot
+# Sherif 2026-12-06: two slots a day, 11:00 and 20:00 Cairo; 12Z/15Z retired so the image
+# quota goes to the long slot.
+# ONE-WEEK TEST, Sherif 2026-12-14 ("انقل"): the short slot moves to 15 UTC / 17:00 Cairo for
+# seven days, because the 09Z shorts drew 1, 4 and 0 views at 24h while the 18Z episodes drew
+# 66-90, and the slot time was the least-examined variable. This is a test on his approval for
+# that week, NOT a new standing choice: when the week ends it goes back to (9, 18) unless he
+# says otherwise. Everything else stays fixed (same silent format, length and checks).
+SLOT_HOURS = (15, 18)
 BUFFER = 2 * 3600  # target = first slot more than 2h away; builds start ~4h ahead
 # Runs before the build-ahead switch served slots in the old way; ignore them.
 PAUSE_UNTIL = "2026-11-28T23:00:00Z"
