@@ -118,9 +118,51 @@ def assert_subject(ep, title: str) -> str:
     arabic = title.split(" | ", 1)[0]
     if SUBJECT_AR not in arabic:
         raise SystemExit(f"title does not name its subject ({SUBJECT_AR}): {title!r}")
-    if " | " in title and SUBJECT_EN.lower() not in title.split(" | ", 1)[1].lower():
+    # Only the LAST pipe segment can be the English half, and only when it actually has Latin
+    # letters. An Arabic title ends with " | الجزء 2", and treating that as English demanded
+    # "Basbusa" inside "الجزء 2" - which is how the 2026-12-14 18Z slot was lost 15 seconds
+    # before its publish.
+    tail = title.rsplit(" | ", 1)[1] if " | " in title else ""
+    if any(c.isascii() and c.isalpha() for c in tail) and SUBJECT_EN.lower() not in tail.lower():
         raise SystemExit(f"title's English half does not name the subject ({SUBJECT_EN}): {title!r}")
     return title
+
+
+def _flag_title(reason: str) -> None:
+    """Record a title problem as a gate flag instead of failing the build (main 2026-12-14)."""
+    print("TITLE FLAG:", reason, flush=True)
+    try:
+        path = pathlib.Path("gate_flags.json")
+        data = json.loads(path.read_text()) if path.exists() else {"flags": []}
+        flags = data.get("flags") or []
+        if "title" not in flags:
+            flags.append("title")
+        data["flags"] = flags
+        path.write_text(json.dumps(data), encoding="utf-8")
+    except Exception as e:
+        print("title flag not recorded:", e, flush=True)
+
+
+def finalize_title(ep, base: str, en: str):
+    """Compose the title, then DEGRADE instead of dying (main 2026-12-14).
+
+    A rule that can only fire in the last seconds before a slot must not be able to kill it: the
+    2026-12-14 18Z build passed every check, then died 15 seconds before its publish on a title
+    assertion. The hard stop for titles now lives in the script step (standalone.problems), where
+    a bad title costs one text re-ask. Here a bad title degrades: drop the English half first, and
+    if the Arabic alone still breaks a rule, publish it with a "title" gate flag.
+    """
+    title = fit_title(base, en)
+    try:
+        return assert_subject(ep, assert_title(title))
+    except SystemExit as e:
+        _flag_title(str(e))
+    arabic = title.split(" | ", 1)[0]
+    try:
+        return assert_subject(ep, assert_title(arabic))
+    except SystemExit as e:
+        _flag_title(str(e) + " (Arabic alone, publishing anyway)")
+        return arabic[:LIMIT].strip()
 
 
 def snippet(ep) -> tuple:
@@ -144,9 +186,7 @@ def snippet(ep) -> tuple:
             base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         en = (ep.get("title_en") or "").strip()
         full_en = en
-        title = fit_title(base, en)
-        if en and title == base:
-            print(f"title: the English half did not fit under {LIMIT} chars, uploading the Arabic title alone")
+        title = finalize_title(ep, base, en)
         desc = ("قصة كاملة في فيديو واحد من حكايات بسبوسة، قطة مصرية من شوارعنا (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nA complete Basbusa story in one Short, an Egyptian cartoon in Arabic.\n"
@@ -164,9 +204,7 @@ def snippet(ep) -> tuple:
         en = re.sub(r"[\s\-–—|]*[Pp]art\s*\d+[\s\-–—|]*", " ", (ep.get("title_en") or "")).strip()
         en = re.sub(r"\s{2,}", " ", en).strip(" -–—|")
         full_en = en
-        title = fit_title(base, en)
-        if en and title == base:
-            print(f"title: the English half did not fit under {LIMIT} chars, uploading the Arabic title alone")
+        title = finalize_title(ep, base, en)
         music_title = ep.get("music") or music_lib.DEFAULT_TITLE
         desc = (ep.get("cliffhanger", "") + "\n"
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
@@ -174,7 +212,7 @@ def snippet(ep) -> tuple:
             desc += (f"\nPart {part} of Basbusa Stories (حكايات بسبوسة), an Egyptian cartoon series in Arabic.\n"
                      f"In this episode: {full_en.rstrip('.')}.\n"
                      f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
-    return assert_subject(ep, assert_title(title)), desc
+    return title, desc
 
 
 def main() -> None:

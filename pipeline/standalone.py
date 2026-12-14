@@ -755,6 +755,11 @@ def problems(ep):
     # main 2026-12-14: "بتوقف كارثة القصب في سكة حديد المنيا" named nobody and read as a fragment.
     # The title has to say what SHE does, in both languages. Re-asked here (a text-only retry, no
     # images spent) and enforced again at upload by upload.assert_subject.
+    # main 2026-12-14: the only hard checklist rule ("never frame it as for children") was checked
+    # at upload, so a single stray word could kill a finished build seconds before its slot. It is
+    # re-asked here, where it costs one text attempt instead of an episode.
+    if "للأطفال" in json.dumps(ep, ensure_ascii=False):
+        out.append("contains للأطفال: never frame the episode as for children")
     if "بسبوسة" not in (title or ""):
         out.append("title must name بسبوسة: say what she does, e.g. 'بسبوسة بتنقذ...'")
     if "basbusa" not in (ep.get("title_en") or "").lower():
