@@ -1,9 +1,12 @@
 name: daily-episode
 on:
   schedule:
-    # TWO slots a day (Sherif 2026-12-06): 11:00 Cairo (09 UTC, short mystery) and
-    # 20:00 Cairo (18 UTC, the long two-part mystery). The 12Z and 15Z slots are
-    # retired so the day's Cloudflare image quota goes to the long slot.
+    # TWO slots a day: 17:00 Cairo (15 UTC, short mystery) and 20:00 Cairo (18 UTC, the long
+    # two-part mystery). ONE-WEEK TEST, Sherif 2026-12-14: the short slot moved from 09 UTC /
+    # 11:00 Cairo to 15 UTC / 17:00 Cairo for seven days on his approval, to test whether the
+    # slot time explains the morning shorts' 1/4/0 views against the evening's 66-90. It goes
+    # back to 09 UTC when the week ends unless he says otherwise. His 2026-12-06 reason for
+    # retiring 12Z/15Z still holds: two builds a day, so the long slot keeps its image quota.
     # Build fires start ~4h30m before each slot so Gemini can be retried for hours; it never
     # ships a weaker episode to hit a slot (see pipeline/retry.py).
     # main 2026-12-12, measured: GitHub does not run these on the minute. Over the last ten
@@ -13,7 +16,8 @@ on:
     # landing too late to be the first build of a slot. The window moved an hour earlier so a
     # delayed fire still lands with 3h10m-4h45m of lead.
     # 3 fires per slot; pipeline/slot.py guard lets only the first started run through.
-    - cron: '15,30,45 4,13 * * *'
+    # 10:15-10:45 gives the 15Z slot the same 4h45 lead the 09Z slot used to get.
+    - cron: '15,30,45 10,13 * * *'
   workflow_dispatch:
     inputs:
       arc:
