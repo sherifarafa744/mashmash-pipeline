@@ -167,10 +167,10 @@ def main() -> None:
         total_frames = int(round(d * 30)) + 1
         # Quick cuts: a hard cut every ~2-3s inside each scene (same image, alternating
         # zoom-in and side pan), so the picture keeps moving like a viral Short.
-        k = shot_count(d, _hold, i == 1)
         _sc = ep["scenes"][i - 1] if i - 1 < len(ep["scenes"]) else {}
         _hold = bool(_sc.get("hold"))
         _hold_second = _hold and i >= 2 and bool(ep["scenes"][i - 2].get("hold")) and not ep["scenes"][i - 2].get("_second")
+        k = shot_count(d, _hold, i == 1)
 
         cuts = [int(total_frames * j / k) for j in range(k + 1)]
         chains, labels = [], []
