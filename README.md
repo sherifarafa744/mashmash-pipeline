@@ -54,3 +54,13 @@ served the same slot. Releases (cross-post kit) state the publish time in their
 notes: post to other platforms at/after it. Weekly compilations use the same
 mechanism (11:00 UTC arc1, 11:30 UTC arc2). Hook rotation (hook_style) is
 unchanged and recorded per episode in episode.json for the review agent.
+
+## Tests (manual, not in the workflow)
+
+    python3 tests/test_assemble_smoke.py          # runs assemble.py for real, ~40s
+    python3 tests/test_assemble_smoke.py --long   # plus the long-slot shape, ~3 min
+
+A render on every run is noise on the runner, so this is a manual gate: run it before committing
+anything that touches pipeline/assemble.py, the shot loop, the crossfades, the captions or the
+audio mix. On 2026-12-14 an UnboundLocalError in the shot loop passed the pure-function tests and
+killed the 09Z build; this test is the gate for that class of bug.
