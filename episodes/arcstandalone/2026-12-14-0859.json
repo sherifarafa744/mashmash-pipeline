@@ -1,0 +1,91 @@
+{
+  "story_sentence": "بسبوسة عايزة تبعد عربة قصب ضخمة قبل وصول القطر، بس لقت جنزيرها مقفول بقفل نحاسي، فبتلاقي مفتاح نحاسي واقع جنب القضبان وتفكها في آخر ثانية، بس صاحب القفل لسه مجهول.",
+  "story_sentence_en": "Basbusa wants to move a massive sugarcane cart before the train hits, but finds it padlocked, so she finds a brass key dropped by the tracks and unlocks it in time, leaving the lock's owner unknown.",
+  "want": "تبعد عربة القصب الضخمة عن شريط القطر قبل ما يوصل.",
+  "problem": "عجلات العربة مربوطة بجنزير وقفل نحاسي على القضبان.",
+  "turn": "ظهور مفتاح نحاسي واقع على حصى السكة جنب عود قصب.",
+  "ending": "تزق العربة بعيد عن القضبان في آخر ثانية ويفضل صاحب القفل لغز محير.",
+  "clues": [
+    "قفل نحاسي رابط جنزير العربة بقضيب القطر",
+    "مفتاح نحاسي مرمي على الحصى جنب عود قصب"
+  ],
+  "open_end": "مين الشخص اللي قفل عربة القصب على شريط القطر وهرب؟",
+  "shock_scene": 3,
+  "title": "بتوقف كارثة القصب في سكة حديد المنيا! 🚂🌾",
+  "title_en": "Stops the sugarcane disaster on Minya tracks! 🚂🌾",
+  "surprise": "حزمة قصب بحجم بيت كامل مقلوبة وسادة شريط السكة الحديد في المنيا.",
+  "surprise_en": "A sugarcane bundle as massive as a two-story house fallen directly across the rural Minya train tracks.",
+  "scenes": [
+    {
+      "caption": "عربة قصب عملاقة سادة سكة القطر!",
+      "caption_en": "Giant sugarcane cart blocks the railway tracks!",
+      "image_prompt": "2D cartoon style, painted background. A bundle of sugarcane stalks as massive as a two-story house fallen directly across the rural Minya train tracks, blocking them completely. One small orange female cartoon cat, Basbusa, wearing a bright blue scarf, stands beside the steel tracks frantically pushing against the wooden cart wheel under the golden Egyptian sun, surrounded by tall dusty green sugarcane fields. In the far distance down the rails, glaring headlights of an oncoming passenger train appear. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A sugarcane bundle as massive as a two-story house fallen directly across the rural Minya train tracks. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A sugarcane bundle as massive as a two-story house fallen directly across the rural Minya train tracks.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "جنزير مربوط بقفل نحاسي على القضبان.",
+      "caption_en": "Chain padlocked tight to the steel track.",
+      "image_prompt": "2D cartoon style, painted background. Detail shot of the railway iron track. A thick, rusted iron chain is wrapped tightly around the wooden cart wheel and secured to the steel rail with a heavy, ornate vintage brass padlock. Loose sugarcane fibers and gravel scatter around the locked mechanism. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "صفارة القطر ضربت وبسبوسة مصدومة مرعوبة!",
+      "caption_en": "Train horn blares, Basbusa is terrified!",
+      "image_prompt": "2D cartoon style, painted background. Reaction close-up of Basbusa the orange cat wearing her blue scarf. Her eyes are wide with shock, ears pinned back, and jaw dropped in panic as bright yellow train headlights reflect in her eyes with cane dust swirling around her face.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "مفتاح نحاسي وقع جنب عود قصب!",
+      "caption_en": "Brass key drops beside cracked sugarcane!",
+      "image_prompt": "2D cartoon style, painted background. Detail shot on the railway gravel. An ornate vintage brass key lands with a bounce on the stone ballast right beside a cracked sugarcane stalk and a glossy black crow feather. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "زقت العربة بعيد قبل وصول القطر!",
+      "caption_en": "She pushed the cart away in time!",
+      "image_prompt": "2D cartoon style, painted background. Over-shoulder dynamic action shot. Basbusa wearing her blue scarf frantically pushes the massive sugarcane cart off the tracks just as the speeding passenger train rushes past in a whirlwind of dust and flying cane leaves, safely clearing the rails.",
+      "shot": "over-shoulder",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "مين اللي قفل جنزير القصب على القضبان؟",
+  "end_question_en": "Who padlocked the sugarcane cart to the tracks?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "minya-sugarcane-crossing",
+  "opening_line": "عربة قصب عملاقة سادة سكة القطر!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 1,
+  "narrated": null,
+  "mystery_slot": null,
+  "part_no": null,
+  "reworked": true,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.186,
+  "loop_luma_diff": 47.5,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.5,
+  "loop_ok": false
+}
