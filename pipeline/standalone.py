@@ -752,6 +752,13 @@ def problems(ep):
         out.append("cliffhanger is not empty")
     if not (ep.get("title_en") or "").strip():
         out.append("missing title_en")
+    # main 2026-12-14: "بتوقف كارثة القصب في سكة حديد المنيا" named nobody and read as a fragment.
+    # The title has to say what SHE does, in both languages. Re-asked here (a text-only retry, no
+    # images spent) and enforced again at upload by upload.assert_subject.
+    if "بسبوسة" not in (title or ""):
+        out.append("title must name بسبوسة: say what she does, e.g. 'بسبوسة بتنقذ...'")
+    if "basbusa" not in (ep.get("title_en") or "").lower():
+        out.append("title_en must name Basbusa: say what she does, e.g. 'Basbusa saves...'")
     for i, sc in enumerate(scenes, 1):
         cap = (sc.get("caption") or "").strip()
         if mode.is_speaking():

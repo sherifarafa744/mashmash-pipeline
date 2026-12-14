@@ -89,6 +89,40 @@ def assert_title(title: str, limit: int = LIMIT) -> str:
     return title
 
 
+SUBJECT_AR = "بسبوسة"
+SUBJECT_EN = "Basbusa"
+
+
+def subject_in_story(ep) -> bool:
+    """Is Basbusa actually in this story? Every story episode names her in the narration, the cast
+    line or the opening line; a celebration names her in its title. Used to decide whether the
+    title has to name her (main 2026-12-14)."""
+    bits = [ep.get("opening_line") or "", (ep.get("mystery") or {}).get("image_cast") or "",
+            ep.get("surprise") or "", ep.get("surprise_en") or ""]
+    for sc in ep.get("scenes") or []:
+        bits += [sc.get("narration") or "", sc.get("caption") or "", sc.get("line") or ""]
+    blob = " ".join(bits)
+    return SUBJECT_AR in blob or SUBJECT_EN.lower() in blob.lower()
+
+
+def assert_subject(ep, title: str) -> str:
+    """A title must name its subject (main 2026-12-14).
+
+    "بتوقف كارثة القصب في سكة حديد المنيا" named nobody, so it read as a fragment of a sentence
+    with the actor missing. The Arabic half must name بسبوسة whenever she is in the story, and the
+    English half must carry the same subject when there is one. Deterministic: the string is there
+    or it is not, so it fails the upload rather than publishing a subjectless title.
+    """
+    if not subject_in_story(ep):
+        return title
+    arabic = title.split(" | ", 1)[0]
+    if SUBJECT_AR not in arabic:
+        raise SystemExit(f"title does not name its subject ({SUBJECT_AR}): {title!r}")
+    if " | " in title and SUBJECT_EN.lower() not in title.split(" | ", 1)[1].lower():
+        raise SystemExit(f"title's English half does not name the subject ({SUBJECT_EN}): {title!r}")
+    return title
+
+
 def snippet(ep) -> tuple:
     """Title and description for the upload.
 
@@ -140,7 +174,7 @@ def snippet(ep) -> tuple:
             desc += (f"\nPart {part} of Basbusa Stories (حكايات بسبوسة), an Egyptian cartoon series in Arabic.\n"
                      f"In this episode: {full_en.rstrip('.')}.\n"
                      f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
-    return assert_title(title), desc
+    return assert_subject(ep, assert_title(title)), desc
 
 
 def main() -> None:
