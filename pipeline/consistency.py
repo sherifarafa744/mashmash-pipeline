@@ -77,7 +77,13 @@ def report(paths) -> dict:
     rows = measure(paths)
     good = {n: r for n, r in rows.items() if "error" not in r}
     if not good:
-        print("style stats: no scene images to measure", flush=True)
+        # main 2026-12-15: the first live build printed only "no scene images to measure" and the
+        # reason was swallowed, so the numbers were missing with no way to tell why.
+        if rows:
+            for n in sorted(rows):
+                print(f"style stats: scene {n} unreadable ({rows[n].get('error')})", flush=True)
+        else:
+            print("style stats: no scene images to measure", flush=True)
         return {"rows": rows, "spread": {}}
     print("style stats (flatness / distinct colours / edge energy / saturation):", flush=True)
     for n in sorted(good):

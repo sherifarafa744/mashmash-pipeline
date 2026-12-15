@@ -102,6 +102,14 @@ for step in STEPS:
             raise SystemExit("hard checklist rule broken: the episode is not uploaded")
         if cl.returncode != 0:
             flags.append("checklist")
+        # main 2026-12-15: the art-style check names its outliers in the log; put the same fact in
+        # the flags the review reads, so a set that never settled on one style is not silent.
+        try:
+            _st = _json.loads((pathlib.Path("scenes") / "style_state.json").read_text(encoding="utf-8"))
+            if _st.get("still_off") or _st.get("outliers") and not _st.get("reference"):
+                flags.append("style")
+        except Exception:
+            pass
         pathlib.Path("gate_flags.json").write_text(_json.dumps({"flags": flags}), encoding="utf-8")
         if flags:
             print("GATE FLAGS (publishing anyway, review after):", ", ".join(flags), flush=True)
