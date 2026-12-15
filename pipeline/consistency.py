@@ -17,12 +17,20 @@ import pathlib
 
 try:
     from PIL import Image, ImageFilter, ImageStat
-except Exception:  # pragma: no cover - the pipeline always has Pillow
+except Exception as _pillow_error:  # pragma: no cover - the pipeline always has Pillow
+    # main 2026-12-15: this used to set Image = None in silence, so every scene failed with
+    # "'NoneType' object has no attribute 'open'" and the log said nothing about why. Keep the
+    # fallback, but carry the reason so the stats line can name it.
     Image = None
+    PILLOW_ERROR = f"{type(_pillow_error).__name__}: {_pillow_error}"
+else:
+    PILLOW_ERROR = ""
 
 
 def stats(path) -> dict:
     """One scene's numbers. Raises if Pillow is missing; callers treat that as unavailable."""
+    if Image is None:
+        raise RuntimeError(f"Pillow is not importable ({PILLOW_ERROR})")
     im = Image.open(path).convert("RGB")
     w, h = im.size
     # Scenes are 1024x1024 model output, but a caller may hand us a frame with captions or

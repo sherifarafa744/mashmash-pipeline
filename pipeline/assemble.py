@@ -67,6 +67,11 @@ def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
     return max(2, int(math.ceil(d / piece)))
 
 
+def slot_target(ep: dict) -> float:
+    """The duration this episode's slot is built for, in seconds (long 45, short 22)."""
+    return 45.0 if ep.get("long") else 22.0
+
+
 def wav_duration(path: pathlib.Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                           "-of", "csv=p=0", str(path)], capture_output=True, text=True)
@@ -335,6 +340,18 @@ def main() -> None:
     if LOOP_END: ep["loop_end"] = True
     if LOOP_REUSE: ep["loop_reuse_first"] = True
     ep["duration_s"] = round(total, 1)
+    # main 2026-12-15: length is the one defect that cannot be fixed after publishing. The 18Z
+    # episode shipped at 461s against a 40-45s format because the voice came back at 457.6s and
+    # every scene stretched to fit it. The static check noticed and published anyway, because a
+    # flag is the right answer for a rough edge and the wrong one for eleven times the format.
+    # This is a hard stop, before upload, on the slot's own target.
+    _target = slot_target(ep)
+    if total > _target * 1.6:
+        (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
+        raise SystemExit(
+            f"LENGTH STOP: the finished video is {total:.1f}s against a {_target:.0f}s slot "
+            f"(limit {_target * 1.6:.0f}s). Not uploading: a wrong length cannot be fixed after "
+            "publish. Check the voice: gen_voice prints its own length band before this point.")
     (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
     st_path = ROOT / os.environ.get("STORY_STATE", "story_state.json")
     if st_path.exists():

@@ -59,10 +59,25 @@ def last_long_row():
 
 def long_part() -> int:
     """Long slot two-part mystery (Sherif 2026-12-05): 1 = new mystery ending on a cliffhanger,
-    2 = continue and solve the last long episode's mystery. 0 on the other slots."""
+    2 = continue and solve the last long episode's mystery. 0 on the other slots.
+
+    main 2026-12-15: a sequel is only built on a Part 1 that actually shipped as a short. The
+    18Z episode that night went out at 461 seconds - eleven times its format - and building a
+    Part 2 on top of it would inherit a story nobody watched to the end. Anything over 90s is
+    treated as no Part 1 at all, so the slot gets a fresh standalone instead."""
     if not is_long():
         return 0
     if os.environ.get("TWO_PART") == "0":
         return 0
     last = last_long_row()
-    return 2 if (last and last.get("part_no") == 1 and last.get("mystery")) else 1
+    if not last or last.get("part_no") != 1 or not last.get("mystery"):
+        return 1
+    try:
+        dur = float(last.get("duration_s") or 0)
+    except Exception:
+        dur = 0.0
+    if dur > 90:
+        print(f"no part 2: the last long episode shipped at {dur}s, not a short - "
+              "this slot is a fresh standalone", flush=True)
+        return 1
+    return 2

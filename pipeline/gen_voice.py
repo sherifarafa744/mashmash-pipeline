@@ -55,6 +55,16 @@ def synthesize_dialogue(lines) -> bytes:
     return base64.b64decode(out["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
 
+def voice_band(words: int):
+    """(expected, low, high) seconds of voice for this many spoken words.
+
+    The expressive voice runs about 1.85 words/s. The band is wide on purpose - a dramatic
+    line can run long - but it cannot stretch to eleven times the script, which is what
+    457.6s of voice was for a 85-word episode on 2026-12-15."""
+    expected = max(1.0, (words or 0) / 1.85)
+    return expected, max(25.0, expected * 0.55), min(90.0, expected * 1.6)
+
+
 def main() -> None:
     ep = json.loads((ROOT / "episode.json").read_text())
     beat = ep.get("beat_scene")  # 1-based scene holding the shock/twist beat
@@ -155,6 +165,19 @@ def main() -> None:
         ep["voice_s"] = round(dur(ROOT / "voice_clean.wav"), 1)
         (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2))
         print("narrated voice ready:", ep["voice_s"], "s")
+        # main 2026-12-15: this branch used to RETURN here with no band at all. On 18Z that night
+        # the voice came back at 457.6s for a script of about 85 words, every scene stretched to
+        # fit it, and the episode published at 7:41. Compare the voice against what the script
+        # itself should take, not against a fixed number, and stop before assembly.
+        words = sum(len([w for w in ((sc.get("narration") or "").split()) if w])
+                    for sc in ep.get("scenes") or [])
+        expected, low, high = voice_band(words)
+        if not low <= ep["voice_s"] <= high:
+            raise SystemExit(
+                f"VOICE LENGTH STOP: {ep['voice_s']}s of voice for {words} spoken words "
+                f"(expected about {expected:.0f}s, band {low:.0f}-{high:.0f}s). Not assembling: "
+                "the finished video would be the wrong length for its slot and that cannot be "
+                "fixed after publishing.")
         return
     if not ep.get("celebration"):
         want = None
