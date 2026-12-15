@@ -58,6 +58,24 @@ def image_prompt(scene_description: str, style_idx: int = 0, still: bool = False
     return f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. {style_text(style_idx)}."
 
 
+def build_prompt(scene_description: str, style_idx: int = 0, extra: str = "",
+                 still: bool = False) -> str:
+    """The ONE place a scene prompt is assembled (main 2026-12-15).
+
+    Every draw in a build goes through here, repairs included: the insert reframe, the
+    content-filter retry, the character redraw and the style redraw pass their instruction as
+    `extra` and get the locked style appended verbatim. A repair that writes its own style words
+    is how one episode shipped five styles in forty seconds, so the style is appended here and
+    nowhere else. tests/test_style_lock.py fails if any other module indexes STYLES directly."""
+    style = style_text(style_idx)
+    head = f"{STILL} Scene: {scene_description}." if still else \
+        f"{CHARACTER}. {DISTINCT} Scene: {scene_description}."
+    extra = (extra or "").strip().rstrip(".")
+    if extra:
+        return f"{head} {extra}. {style}."
+    return f"{head} {style}."
+
+
 # Recurring rival (Sherif 2026-12-05, mystery format): a NON-cat species so the
 # one-orange-cat rule and the character check are never confused by him.
 RIVAL = ("Ghorab, a sly glossy black crow with a chipped gold ring on one leg and one white "

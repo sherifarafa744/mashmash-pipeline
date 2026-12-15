@@ -15,7 +15,8 @@ charcheck.py gate still runs before publish.
 import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import character
-from character import image_prompt, scene_description, SHOTS, style_text, CHARACTER
+from character import (image_prompt, build_prompt, scene_description, SHOTS,
+                       style_text, CHARACTER)
 import mode
 
 ACCOUNT = os.environ["CF_ACCOUNT_ID"]
@@ -32,9 +33,9 @@ class QuotaOut(Exception):
 
 def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> None:
     still = (scene.get("shot") or "").strip().lower() == "detail"
-    prompt = image_prompt(scene_description(scene, still=still), style_idx, still=still)
-    if extra:
-        prompt = prompt + " " + extra
+    # main 2026-12-15: every prompt, first draw or repair, is assembled in character.build_prompt,
+    # which appends the episode's locked style verbatim. Nothing here adds style words.
+    prompt = build_prompt(scene_description(scene, still=still), style_idx, extra=extra, still=still)
     payload = {"prompt": prompt, "steps": 4}
     # Cloudflare's flux-1-schnell rejects unknown properties: sending `seed` returns HTTP 400
     # "Additional or unevaluated properties '/seed'" (2026-12-07), so held pairs no longer
@@ -66,9 +67,9 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
                 # a different style from the episode's locked one, so a filtered scene came back
                 # looking like a different film. Keep the character and the locked style; drop
                 # only the scene sentence that tripped the filter.
-                safe_prompt = (CHARACTER + ". " +
-                               SHOTS.get((scene.get("shot") or "").strip().lower(), "") +
-                               " A simple, friendly scene. " + style_text(style_idx) + ".").strip()
+                safe_prompt = build_prompt(
+                    SHOTS.get((scene.get("shot") or "").strip().lower(), "") +
+                    " A simple, friendly scene", style_idx)
                 print(f"scene {i}: prompt flagged by the image filter, retrying with a plain scene prompt", flush=True)
                 req = urllib.request.Request(
                     req.full_url, data=json.dumps({"prompt": safe_prompt, "steps": 4}).encode(),
