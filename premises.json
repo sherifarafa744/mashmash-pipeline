@@ -112,7 +112,8 @@
       "id": "aswan-nubian-door",
       "setting": "بيت نوبي في أسوان، أبواب ملونة وجدران زرقا ونخل ونيل تحت",
       "danger_kind": "مفتاح ضاع والباب بيقفل (مفيش خطر جسدي)",
-      "villain": false
+      "villain": false,
+      "used_at": "2026-12-15T15:00:00.000Z"
     },
     {
       "id": "siwa-salt-lakes",
