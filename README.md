@@ -46,8 +46,8 @@ review agent tracks the real counts.
 ## Scheduled publishing (from 2026-11-26)
 
 GitHub's cron delays fires by up to ~40 min, so nothing publishes "when the
-workflow runs". Build fires start at 08/11/14/17 UTC; pipeline/slot.py picks the
-next slot (09/12/15/18 UTC, >=12 min ahead), the arc follows that slot, and
+workflow runs". Build fires start at 10 and 13 UTC; pipeline/slot.py picks the
+next slot (15 and 18 UTC, >=12 min ahead), the arc follows that slot, and
 upload.py sends the video PRIVATE with status.publishAt = slot. YouTube flips it
 public at exactly that time. The guard skips a fire if a successful run already
 served the same slot. Releases (cross-post kit) state the publish time in their
@@ -55,12 +55,10 @@ notes: post to other platforms at/after it. Weekly compilations use the same
 mechanism (11:00 UTC arc1, 11:30 UTC arc2). Hook rotation (hook_style) is
 unchanged and recorded per episode in episode.json for the review agent.
 
-## Tests (manual, not in the workflow)
+## Checks and tests (free, no network, no API keys)
 
-    python3 tests/test_assemble_smoke.py          # runs assemble.py for real, ~40s
-    python3 tests/test_assemble_smoke.py --long   # plus the long-slot shape, ~3 min
+    python3 tests/test_style_lock.py      # one art style per episode, appended last in every draw
+    python3 tests/test_assemble_smoke.py  # assembles and plays a silent and a narrated episode
 
-A render on every run is noise on the runner, so this is a manual gate: run it before committing
-anything that touches pipeline/assemble.py, the shot loop, the crossfades, the captions or the
-audio mix. On 2026-12-14 an UnboundLocalError in the shot loop passed the pure-function tests and
-killed the 09Z build; this test is the gate for that class of bug.
+The style-lock test is the guard against the 2026-12-15 defect where two repair prompts carried
+their own style words and one episode shipped five styles in forty seconds.
