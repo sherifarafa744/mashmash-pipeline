@@ -866,6 +866,10 @@ def one_pass(user):
     # main 2026-12-11: a provider 503 cost the 18Z slot (every model returned 503 or timed out
     # inside four minutes and the build died). An outage must not cost a slot, so the model list
     # is walked three times with a growing pause before giving up - about five minutes in all.
+    # main 2026-12-15: five minutes was still too short. Two builds died the same evening at
+    # 15:07 and 15:52 on an outage that lasted most of an hour, while the build had two hours of
+    # lead and used seven minutes of it. A fast pass still runs first; if every model is down,
+    # _outage_wait keeps trying until the slot's deadline (pipeline/retry.py owns that clock).
     for rnd in range(3):
         for model in MODELS:
             try:
@@ -883,7 +887,41 @@ def one_pass(user):
         if rnd < 2:
             print("script model unavailable, waiting 60s and retrying the whole list", flush=True)
             time.sleep(60)
+    print(f"every model failed the fast pass ({last}); switching to the outage wait", flush=True)
+    return _outage_wait(body)
+
+
+def _one_round(body):
+    """One walk over the model list; raises if every model is down. Used by the outage wait."""
+    last = None
+    for model in MODELS:
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={API_KEY}",
+                data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.load(r)
+            print("standalone script model (retry):", model, flush=True)
+            return out["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception as e:
+            last = e
+            print(f"{model} failed: {e}", flush=True)
+            time.sleep(10)
     raise RuntimeError(f"all Gemini script models failed: {last}")
+
+
+def _outage_wait(body):
+    """Keep asking until the slot's deadline instead of losing the build to a provider outage.
+
+    pipeline/retry.py already owns this policy for the other Gemini steps: retry with spacing
+    until a deadline that still leaves time to build and publish, then HOLD (a failed run, which
+    does not count for the slot guard, so a later fire can take the slot). Reserve is 45 minutes
+    because everything after the script - images, assembly, upload - has to fit inside it."""
+    import retry
+    return retry.call(lambda: _one_round(body), "script model (provider outage)",
+                      reserve_s=int(os.environ.get("SCRIPT_RESERVE_S", 2700)),
+                      cap_s=int(os.environ.get("SCRIPT_CAP_S", 5400)),
+                      spacing_s=int(os.environ.get("SCRIPT_SPACING_S", 180)))
 
 
 def extract_json(txt: str):
