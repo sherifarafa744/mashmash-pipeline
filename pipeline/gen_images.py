@@ -15,7 +15,7 @@ charcheck.py gate still runs before publish.
 import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import character
-from character import image_prompt, scene_description, SHOTS
+from character import image_prompt, scene_description, SHOTS, style_text, CHARACTER
 import mode
 
 ACCOUNT = os.environ["CF_ACCOUNT_ID"]
@@ -62,9 +62,13 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
             # scene prompt, and take what comes back.
             if e.code == 400 and not safe_used and ("NSFW" in body_txt or "8007" in body_txt):
                 safe_used = True
-                safe_prompt = (SHOTS.get((scene.get("shot") or "").strip().lower(), "") +
-                               " Egyptian cartoon scene, flat children's-book illustration, warm colors, "
-                               "vertical composition, no text, no watermark").strip()
+                # main 2026-12-15: this retry used to inject "flat children's-book illustration",
+                # a different style from the episode's locked one, so a filtered scene came back
+                # looking like a different film. Keep the character and the locked style; drop
+                # only the scene sentence that tripped the filter.
+                safe_prompt = (CHARACTER + ". " +
+                               SHOTS.get((scene.get("shot") or "").strip().lower(), "") +
+                               " A simple, friendly scene. " + style_text(style_idx) + ".").strip()
                 print(f"scene {i}: prompt flagged by the image filter, retrying with a plain scene prompt", flush=True)
                 req = urllib.request.Request(
                     req.full_url, data=json.dumps({"prompt": safe_prompt, "steps": 4}).encode(),
@@ -98,10 +102,13 @@ INSERT_NO_CHARACTER = ("Absolutely no cat, no animal, no character, no person, n
 # and 7 again with a clean prompt and an explicit "no cat" instruction. Flux largely ignores
 # negatives, so the second round reframes the OBJECT positively instead of forbidding the cat.
 # The insert carries the clue, and a cat face over it hides the clue.
-INSERT_REFRAME = ("A macro product photograph of the object itself: the object fills the frame, "
-                  "resting on the surface it belongs to, studio light from the left, crisp texture "
-                  "detail, shallow depth of field, plain empty background. The object is the only "
-                  "subject in the picture.")
+# main 2026-12-15: this used to say "macro product photograph ... studio light ... shallow depth
+# of field", which is a PHOTOGRAPH - the reframed insert came back as a photo in a cartoon
+# episode (the photoreal cat on a tap in HSN5BT0lW5c). Same reframing, drawn in the episode's
+# own style, which is appended at the call site where the locked descriptor is in hand.
+INSERT_REFRAME = ("A close illustration of the object itself: the object fills the frame, resting on "
+                  "the surface it belongs to, light from the left, crisp drawn texture, the "
+                  "background simple and empty. The object is the only subject in the picture.")
 
 
 def _inserts_with_a_character_or_person(shots: dict, imgs: list):
@@ -172,7 +179,9 @@ def insert_fix(ep: dict, style_idx: int) -> None:
     print(f"insert check round 2: {still} still are not clean, reframing {again} as a positive "
           "object still life", flush=True)
     for sn in again:
-        gen_one(sn, ep["scenes"][sn - 1], style_idx, INSERT_REFRAME)
+        gen_one(sn, ep["scenes"][sn - 1], style_idx,
+                INSERT_REFRAME + " Drawn in exactly the same style as the rest of this episode: "
+                + style_text(style_idx) + ".")
         print("insert reframed:", sn, flush=True)
 
 
@@ -355,6 +364,18 @@ def main() -> None:
             print("character redraw skipped (image quota out): keeping the images we have", flush=True)
         except (SystemExit, Exception) as e:
             print("character redraw skipped:", e, flush=True)
+
+    # main 2026-12-15: one style per episode, MEASURED. The style is locked at the source
+    # (character.style_text) and this labels every scene against it, names any scene that reads
+    # differently, redraws it once and re-checks. Never blocks the slot; off with STYLE_CHECK=0.
+    if os.environ.get("STYLE_CHECK", "1") != "0":
+        try:
+            import stylecheck
+            stylecheck.check_and_fix(ep, style_idx)
+        except QuotaOut:
+            print("style check skipped (image quota out): keeping the images we have", flush=True)
+        except (SystemExit, Exception) as e:
+            print("style check skipped:", e, flush=True)
 
     surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
     if os.environ.get("IMAGE_CHECK", "1") != "1":

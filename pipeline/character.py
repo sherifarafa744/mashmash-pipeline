@@ -41,10 +41,21 @@ STILL = (
 )
 
 
+def style_text(style_idx: int = 0) -> str:
+    """The ONE style descriptor for this episode, verbatim (main 2026-12-15).
+
+    Every prompt in the build - the first draw, an insert reframe, a character redraw, a
+    content-filter retry and a style redraw - takes its style text from here and nowhere else.
+    Repair prompts used to carry their own style words ("macro product photograph", "flat
+    children's-book illustration"), so a repaired scene came back looking like a different film:
+    episode HSN5BT0lW5c shipped five styles in 40 seconds that way."""
+    return STYLES[style_idx % len(STYLES)]
+
+
 def image_prompt(scene_description: str, style_idx: int = 0, still: bool = False) -> str:
     if still:
-        return f"{STILL} Scene: {scene_description}. {STYLES[style_idx % len(STYLES)]}."
-    return f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. {STYLES[style_idx % len(STYLES)]}."
+        return f"{STILL} Scene: {scene_description}. {style_text(style_idx)}."
+    return f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. {style_text(style_idx)}."
 
 
 # Recurring rival (Sherif 2026-12-05, mystery format): a NON-cat species so the

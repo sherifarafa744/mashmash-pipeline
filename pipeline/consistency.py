@@ -1,0 +1,101 @@
+"""How alike are this episode's scene images? (main 2026-12-15)
+
+Episode HSN5BT0lW5c shipped five art styles in forty seconds - flat cartoon, drawn scene,
+photoreal white cat, photoreal cat on a tap, 3D render - because repair prompts carried their
+own style words and because nothing measured the set. A viewer reads that as pasted stock
+images, which costs more retention than a frozen frame.
+
+This module is the measurement, not the judgement: plain PIL statistics, no API, no quota.
+It reports per-scene numbers and how far the set spreads, so the log carries evidence even
+when the vision model is down. stylecheck.py makes the style call itself.
+
+Every metric here is content-blind on purpose: a wide establishing shot and a close-up of the
+same style must not look like two styles, so the numbers describe HOW the image is drawn
+(flatness, colour count, edge energy, palette) rather than what it shows.
+"""
+import pathlib
+
+try:
+    from PIL import Image, ImageFilter, ImageStat
+except Exception:  # pragma: no cover - the pipeline always has Pillow
+    Image = None
+
+
+def stats(path) -> dict:
+    """One scene's numbers. Raises if Pillow is missing; callers treat that as unavailable."""
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    # Scenes are 1024x1024 model output, but a caller may hand us a frame with captions or
+    # blurred side bars: keep the middle, drop the outer edges.
+    if w > 32 and h > 32:
+        im = im.crop((int(w * 0.10), int(h * 0.06), int(w * 0.90), int(h * 0.78)))
+    im = im.resize((192, 192))
+    luma = im.convert("L")
+    lo = luma.filter(ImageFilter.MinFilter(3))
+    hi = luma.filter(ImageFilter.MaxFilter(3))
+    a = list(luma.getdata())
+    b = list(lo.getdata())
+    c = list(hi.getdata())
+    flat = sum(1 for x, y, z in zip(a, b, c) if y == z) / max(1, len(a))
+    quantised = im.point(lambda v: v & 0xF8)
+    colours = len(quantised.getcolors(65536) or [])
+    edge = ImageStat.Stat(luma.filter(ImageFilter.FIND_EDGES)).mean[0]
+    sat = ImageStat.Stat(im.convert("HSV").split()[1]).mean[0]
+    return {"flat": round(flat, 3), "colours": colours, "edge": round(edge, 1), "sat": round(sat, 1)}
+
+
+def spread(rows: list) -> dict:
+    """How far apart the set is on each axis: max-min over the scenes, plus the median.
+
+    A locked style keeps every axis narrow. There is no pass/fail here: the numbers go into
+    the log next to the vision verdict so a human review can see the size of the problem, and
+    so a later week can compare one episode's spread against another's."""
+    if not rows:
+        return {}
+    out = {"scenes": len(rows)}
+    for key in ("flat", "colours", "edge", "sat"):
+        vals = sorted(r[key] for r in rows if key in r)
+        if not vals:
+            continue
+        out[key] = {"min": vals[0], "max": vals[-1], "spread": round(vals[-1] - vals[0], 3)}
+    return out
+
+
+def measure(paths) -> dict:
+    """{scene_number: stats} for whatever files exist. Never raises: an unreadable file is skipped."""
+    out = {}
+    for n, p in paths:
+        try:
+            out[n] = stats(p)
+        except Exception as e:
+            out[n] = {"error": str(e)[:80]}
+    return out
+
+
+def report(paths) -> dict:
+    """Print the per-scene table and the spread, and return both for the caller's log line."""
+    rows = measure(paths)
+    good = {n: r for n, r in rows.items() if "error" not in r}
+    if not good:
+        print("style stats: no scene images to measure", flush=True)
+        return {"rows": rows, "spread": {}}
+    print("style stats (flatness / distinct colours / edge energy / saturation):", flush=True)
+    for n in sorted(good):
+        r = good[n]
+        print(f"  scene {n}: flat {r['flat']:.2f}  colours {r['colours']:5d}  "
+              f"edge {r['edge']:5.1f}  sat {r['sat']:5.1f}", flush=True)
+    sp = spread(list(good.values()))
+    print("style stats spread: " + "  ".join(
+        f"{k} {v['min']}->{v['max']}" for k, v in sp.items() if k != "scenes"), flush=True)
+    return {"rows": rows, "spread": sp}
+
+
+if __name__ == "__main__":
+    import sys
+    root = pathlib.Path(__file__).resolve().parent.parent
+    paths = []
+    for i in range(1, 13):
+        p = root / "scenes" / f"scene{i}.png"
+        if p.exists():
+            paths.append((i, p))
+    report(paths)

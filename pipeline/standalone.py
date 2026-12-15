@@ -525,6 +525,48 @@ def fix_speakers(ep):
     return ep
 
 
+# main 2026-12-15: words that are never a clue on their own - particles, pronouns, question
+# words and the interjections that turn up in dialogue. A clue built only from these cannot be
+# drawn in a frame, so the detail insert has to illustrate something else.
+CLUE_STOPWORDS = {
+    "لأ", "لا", "بس", "نعم", "آه", "ايه", "إيه", "ده", "دي", "دا", "هو", "هي", "أنا", "انا",
+    "انت", "أنت", "في", "فى", "من", "على", "علي", "عن", "إن", "ان", "أن", "انه", "إنه",
+    "كده", "كدا", "يعني", "يعنى", "ليه", "ازاي", "إزاي", "هل", "مين", "فين", "امتى", "إمتى",
+    "يا", "و", "ثم", "لكن", "لو", "عشان", "علشان", "بعد", "قبل", "دلوقتي", "هنا", "هناك",
+    "كان", "كانت", "هو", "هي", "كل", "شيء", "حاجة", "حاجه", "اللي", "اللى", "بس", "برضه",
+    "طيب", "خلاص", "مش", "لأ", "أيوه", "ايوه", "بلى", "ولا", "أو", "او",
+}
+
+
+def _clue_frame_problem(clue: str, scenes: list):
+    """Why this clue cannot be drawn, or None when it can.
+
+    Two rules, cheapest first:
+    1. A clue whose every word is a particle/pronoun/interjection is a dialogue word, not an
+       object: 'لأ' and 'بس' have no picture. Rejected outright.
+    2. When the clue's head word is in the frameable vocabulary, the scene that carries it must
+       actually mention that object in its image_prompt. A clue whose object is never in any
+       frame is spoken over something else, which is the defect the review saw.
+    A clue outside the vocabulary that is a real noun phrase passes rule 1 and is left alone:
+    guessing an Arabic-to-English picture match for every possible object would mangle good
+    clues, and this check must never be the reason a slot is lost."""
+    # keep short tokens: "لأ" is two letters and is exactly the case this rule exists for
+    toks = [t for t in re.findall(r"[\w\u0600-\u06FF]+", clue or "") if not t.isdigit()]
+    if not toks:
+        return f"clue '{clue}' is empty: name the thing the viewer can see"
+    stems = [_split_prefix(t)[1] for t in toks]
+    if all((t in CLUE_STOPWORDS or s_ in CLUE_STOPWORDS) for t, s_ in zip(toks, stems)):
+        return (f"clue '{clue}' is a dialogue word, not something a frame can show: "
+                "name the object the viewer can point at")
+    framed = [s_ for s_ in stems if s_ in FRAME_OBJECTS]
+    if framed:
+        prompts = " ".join((sc.get("image_prompt") or "").lower() for sc in scenes)
+        if not any(any(a in prompts for a in FRAME_OBJECTS[s_].split()) for s_ in framed):
+            return (f"clue '{clue}' names {framed[0]} but no scene's picture contains it: "
+                    "put that object in the frame that speaks the line")
+    return None
+
+
 def _clue_words(clue):
     return [w for w in re.split(r"[^\w\u0600-\u06FF]+", clue or "") if len(w) > 2]
 
@@ -675,6 +717,14 @@ def problems(ep):
         out.append(f"{len(scenes)} scenes (need {lo_n}" + (f"-{hi_n})" if hi_n != lo_n else ")"))
     if not (2 <= len(ep.get("clues") or []) <= 3):
         out.append("need 2-3 visible clues in 'clues'")
+    # main 2026-12-15, after the review kept reporting it: a clue is a THING IN THE PICTURE the
+    # viewer can point at, never a word from the dialogue. A clue made only of particles ("لأ",
+    # "بس", "يعني") cannot be drawn, so the insert shows something else and the mystery stops
+    # making sense. Re-asked at script time, where a bad clue costs one text attempt.
+    for clue in [c for c in (ep.get("clues") or []) if (c or "").strip()]:
+        bad = _clue_frame_problem(clue, scenes)
+        if bad:
+            out.append(bad)
     if not (ep.get("open_end") or "").strip():
         out.append("missing open_end (the unanswered last question)")
     try:
