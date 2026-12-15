@@ -39,6 +39,14 @@ Reply STRICT JSON only, one entry per image in the order given:
 
 MAX_REDRAW = 2
 
+# main 2026-12-15: the first live build redrew two scenes with the locked descriptor verbatim and
+# both came back reading cel_3d again. The reason is in the descriptor itself: every style in
+# character.STYLES ends with "soft cel shading", and cel shading is what a 3D render looks like.
+# Asking again with the same words cannot pull a scene flat, so the redraw says what NOT to draw.
+REDRAW = ("Draw this as flat 2D cartoon art, the same look as the other scenes of this episode: "
+          "thick clean black outlines, large areas of flat colour, no gradients, no 3D render, "
+          "no volumetric shading, no soft studio lighting, no photorealism, no camera depth of field.")
+
 
 def _parse(text):
     s = (text or "").strip()
@@ -126,7 +134,8 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
 
     labels = _labels(rows)
     ref, counts, outliers = verdict(labels, shots)
-    print(f"style check: labels {counts}", flush=True)
+    print(f"style check: labels {counts} by scene "
+          f"{ {sn: labels[sn] for sn in sorted(labels)} }", flush=True)
     if ref is None:
         print("style check: NO DOMINANT STYLE - the scenes disagree about how they are drawn, "
               f"worst first {outliers}. The lock did not hold for this set.", flush=True)
@@ -141,8 +150,8 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
     if redraw:
         print(f"style check: redrawing scene(s) {redraw} once with the episode's locked style",
               flush=True)
-        extra = (" Draw this in EXACTLY the same art style as the other scenes of this episode: "
-                 + character.style_text(style_idx) + ".")
+        extra = REDRAW
+        print(f"style check: redraw instruction: {extra}", flush=True)
         for sn in redraw:
             try:
                 gen_images.gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)

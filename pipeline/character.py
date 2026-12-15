@@ -5,9 +5,14 @@ CHARACTER = (
     "belly and muzzle, big round amber eyes, a small pink nose, and a "
     "signature tiny blue scarf around her neck"
 )
+# main 2026-12-15: this said "soft cel shading", and cel shading is exactly what a 3D render
+# looks like. The vision style check labelled 2 of 5 scenes of the first episode under this
+# descriptor as cel_3d, and a redraw repeating the same words came back cel_3d again. Flat fills
+# with an explicit "no 3D" is the same look the channel already had, without the ambiguity.
 STYLE = (
-    "flat children's-book illustration, bold clean outlines, warm saturated "
-    "colors, soft cel shading, vertical composition, no text, no watermark"
+    "flat children's-book illustration, bold clean black outlines, warm saturated "
+    "colors, large flat colour fills, no gradients, no 3D render, no volumetric shading, "
+    "vertical composition, no text, no watermark"
 )
 # Art-style rotation (user rule 2026-12-03: never the same image style on
 # consecutive episodes). gen_images picks by publish order so the style always

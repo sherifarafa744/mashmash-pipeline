@@ -37,8 +37,11 @@ def stats(path) -> dict:
     b = list(lo.getdata())
     c = list(hi.getdata())
     flat = sum(1 for x, y, z in zip(a, b, c) if y == z) / max(1, len(a))
-    quantised = im.point(lambda v: v & 0xF8)
-    colours = len(quantised.getcolors(65536) or [])
+    # main 2026-12-15: the first live build lost the whole stats block here. A plain set count on a
+    # small thumbnail cannot fail the way a quantise/getcolors call can, and it measures the same
+    # thing: how many distinct colours the drawing actually uses.
+    small = im.resize((96, 96))
+    colours = len(set(small.getdata()))
     edge = ImageStat.Stat(luma.filter(ImageFilter.FIND_EDGES)).mean[0]
     sat = ImageStat.Stat(im.convert("HSV").split()[1]).mean[0]
     return {"flat": round(flat, 3), "colours": colours, "edge": round(edge, 1), "sat": round(sat, 1)}
