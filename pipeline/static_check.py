@@ -24,6 +24,7 @@ STATIC_DIFF = 1.2        # mean abs gray difference below this = the picture did
 MAX_RUN = 2.0
 MAX_SHARE = 0.12
 MAX_RUN_LAST_THIRD = 1.5
+HELD_CUT = 10.0          # mean abs diff that marks a cut rather than motion inside a shot
 
 
 def frame_diffs(path: str):
@@ -59,6 +60,26 @@ def static_runs(diffs, fps=FPS, thr=STATIC_DIFF):
     return runs
 
 
+def held_spans(diffs, fps=FPS, thr=HELD_CUT):
+    """[(start_s, end_s, length_s, mean_motion)] - the gaps between cuts.
+
+    Diagnostic only (main 2026-12-16). The static check answers "is the picture frozen", and a
+    slow zoom over a still drawing answers no at every frame, so the Aswan episode passed with 0
+    static stretches while the review saw long holds between cuts: the reviewer put changes at
+    about 6.5, 11, 15.5, 21.5 and 32s in a 53s Short, which leaves one 21s stretch with nothing
+    new to look at. This names those stretches. It changes no gate, spends nothing and cannot
+    hold a slot."""
+    cuts = [i for i, d in enumerate(diffs) if d >= thr]
+    spans, prev = [], -1
+    for c in cuts + [len(diffs)]:
+        if c > prev + 1:
+            inside = diffs[prev + 1:c]
+            mean = sum(inside) / len(inside) if inside else 0.0
+            spans.append(((prev + 1) / fps, (c + 1) / fps, (c - prev) / fps, mean))
+        prev = c
+    return spans
+
+
 def check(path: str):
     """(problems, runs, duration). Empty problems means the episode moves."""
     diffs, dur = frame_diffs(path)
@@ -86,6 +107,19 @@ def main() -> None:
     path = sys.argv[1] if len(sys.argv) > 1 else "episode_final.mp4"
     problems, runs, dur = check(path)
     print(f"static check: {len(runs)} static stretch(es) in {dur:.1f}s", flush=True)
+    try:
+        diffs, _ = frame_diffs(path)
+        spans = held_spans(diffs)
+        if spans:
+            a, b, n, mean = max(spans, key=lambda r: r[2])
+            print(f"held span: longest {n:.1f}s at {a:.1f}-{b:.1f}s "
+                  f"(motion {mean:.1f}, {len(spans)} shot(s) in {dur:.1f}s) - diagnostic, "
+                  f"does not gate", flush=True)
+            for a, b, n, mean in spans:
+                if n >= 3.0:
+                    print(f"  held {a:.1f}-{b:.1f}s  {n:.1f}s  motion {mean:.1f}", flush=True)
+    except Exception as e:
+        print("held span: unavailable:", e, flush=True)
     for a, b, n in runs:
         print(f"  {a:.1f}-{b:.1f}s  {n:.1f}s", flush=True)
     if problems:
