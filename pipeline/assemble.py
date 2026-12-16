@@ -68,8 +68,17 @@ def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
 
 
 def slot_target(ep: dict) -> float:
-    """The duration this episode's slot is built for, in seconds (long 45, short 22)."""
-    return 45.0 if ep.get("long") else 22.0
+    """The duration this episode's slot is built for, in seconds (long 45, short 22).
+
+    main 2026-12-16: this read ep["long"], which episode.json does not carry - the slot is decided
+    by mode.is_long() from PUBLISH_AT. So a 43.6s LONG episode was measured against the SHORT 22s
+    limit, the length stop fired on a perfectly good episode, and the 18Z build died in assemble.
+    Ask the same source that decided the format, and fall back to the recorded field only when the
+    mode cannot be read."""
+    try:
+        return 45.0 if _mode.is_long() else 22.0
+    except Exception:
+        return 45.0 if ep.get("long") else 22.0
 
 
 def wav_duration(path: pathlib.Path) -> float:
