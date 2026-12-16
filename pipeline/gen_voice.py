@@ -55,6 +55,19 @@ def synthesize_dialogue(lines) -> bytes:
     return base64.b64decode(out["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
 
+VOICE_TARGET_S = 41.0
+VOICE_LO_S, VOICE_HI_S = 34.0, 44.0
+
+
+def tempo_for(d0: float):
+    """The atempo that brings a long-slot voice back to about 41s, or None if it is already in band.
+
+    Kept as a pure function so the numbers are testable without running ffmpeg."""
+    if d0 <= VOICE_HI_S and d0 >= VOICE_LO_S:
+        return None
+    return d0 / VOICE_TARGET_S
+
+
 def voice_band(words: int):
     """(expected, low, high) seconds of voice for this many spoken words.
 
@@ -155,8 +168,12 @@ def main() -> None:
     # Out of bounds: leave the voice alone and let the format issue below flag it.
     if ep.get("narrated"):
         # Long mystery: target about 40s of voice (band 34-44); never aborts the slot.
-        want = d0 / 41.0 if (d0 > 44 or d0 < 34) else None
-        if want is not None and 0.9 <= want <= 1.2:
+        # main 2026-12-16: the window was 0.9-1.2, and the 18Z voice came back at 49.4s, which
+        # needed 1.205 - outside it by a hair. So nothing normalised, the video shipped at 53s
+        # against a 40-45s format, and the finished-length stop (1.6x) had no reason to fire.
+        # Widened to 1.25, which is a mild, natural speedup and covers a voice up to 51s.
+        want = tempo_for(d0)
+        if want is not None and 0.85 <= want <= 1.25:
             tempo = want
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "voice_clean.wav", "-af", f"atempo={tempo:.3f}", "voice_fast.wav"],
                            cwd=ROOT, check=True)
