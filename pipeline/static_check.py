@@ -65,10 +65,15 @@ def held_spans(diffs, fps=FPS, thr=HELD_CUT):
 
     Diagnostic only (main 2026-12-16). The static check answers "is the picture frozen", and a
     slow zoom over a still drawing answers no at every frame, so the Aswan episode passed with 0
-    static stretches while the review saw long holds between cuts: the reviewer put changes at
-    about 6.5, 11, 15.5, 21.5 and 32s in a 53s Short, which leaves one 21s stretch with nothing
-    new to look at. This names those stretches. It changes no gate, spends nothing and cannot
-    hold a slot."""
+    static stretches while the review saw long holds between cuts. This names the gaps between
+    cuts. It changes no gate, spends nothing and cannot hold a slot.
+
+    What it does NOT measure: stillness inside a shot. The review's style transitions are not a
+    cut list, and with the reviewer's cuts at about 26, 33.5, 41, 45.5, 50 and 51.5s the gaps come
+    out around 4.5s, which says nothing about whether a shot itself reads as frozen. Read the two
+    together: a long gap here is a slow edit, a short gap with a still picture inside is a slow
+    shot. Any threshold that calls a shot still has to come from comparing real footage, not from
+    this comment."""
     cuts = [i for i, d in enumerate(diffs) if d >= thr]
     spans, prev = [], -1
     for c in cuts + [len(diffs)]:
