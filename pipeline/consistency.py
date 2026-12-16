@@ -115,7 +115,12 @@ def numeric_outliers(rows: dict, shots: dict = None, mad_k: float = 3.0) -> list
     mad = median([abs(f - mf) for f in flats]) or 0.02
     out = []
     for n, r in keep.items():
-        if r["flat"] > mf + mad_k * mad or (mc and r["colours"] < 0.5 * mc):
+        # Two-sided on both measures. The review of the Aswan episode put the drift at BOTH ends:
+        # a painted cat at 6.5 s (7889 colours, flatness 0.03) and a soft large-eyed close-up at
+        # 21.5 s (1384 colours, 0.45). A rule that only caught the "too simple" end would have
+        # missed the painted cat, which is the more visible of the two.
+        if (r["flat"] > mf + mad_k * mad
+                or (mc and (r["colours"] < 0.6 * mc or r["colours"] > 1.6 * mc))):
             out.append(n)
     return sorted(out)
 
