@@ -83,6 +83,43 @@ def measure(paths) -> dict:
     return out
 
 
+def median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    if not n:
+        return 0.0
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2.0
+
+
+def numeric_outliers(rows: dict, shots: dict = None, mad_k: float = 3.0) -> list:
+    """Scenes whose NUMBERS disagree with the rest of the set, ignoring detail inserts.
+
+    main 2026-12-16: the Aswan episode scored {flat_cartoon: 10} from the vision labels - a clean
+    set - while the same build's numbers ranged flatness 0.03 to 0.45 and colour count 1384 to
+    7889. The labels voted unanimously and had the only power to act, so the numbers were printed
+    and ignored. This is the second vote: a scene whose flatness sits more than mad_k robust
+    deviations from the set's median, or whose colour count is under half it, is an outlier even
+    when the label agrees.
+
+    Detail inserts are excluded: an object still life is legitimately flatter than a scene with
+    characters, and flagging every insert would spend the redraw budget on the one shot that is
+    supposed to look simple."""
+    shots = shots or {}
+    keep = {n: r for n, r in rows.items()
+            if "error" not in r and (shots.get(n) or "") != "detail"}
+    if len(keep) < 4:
+        return []
+    flats = [r["flat"] for r in keep.values()]
+    cols = [r["colours"] for r in keep.values()]
+    mf, mc = median(flats), median(cols)
+    mad = median([abs(f - mf) for f in flats]) or 0.02
+    out = []
+    for n, r in keep.items():
+        if r["flat"] > mf + mad_k * mad or (mc and r["colours"] < 0.5 * mc):
+            out.append(n)
+    return sorted(out)
+
+
 def report(paths) -> dict:
     """Print the per-scene table and the spread, and return both for the caller's log line."""
     rows = measure(paths)

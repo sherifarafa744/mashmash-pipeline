@@ -120,9 +120,14 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
         return {}
 
     stats = None
+    numeric = []
     try:
         import consistency
         stats = consistency.report(imgs)
+        numeric = consistency.numeric_outliers((stats or {}).get("rows") or {}, shots)
+        if numeric:
+            print(f"style measure: scene(s) {numeric} sit outside the set on the numbers "
+                  f"(flatness / colour count), whatever the labels say", flush=True)
     except Exception as e:
         print("style stats unavailable:", e, flush=True)
 
@@ -136,6 +141,16 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
     ref, counts, outliers = verdict(labels, shots)
     print(f"style check: labels {counts} by scene "
           f"{ {sn: labels[sn] for sn in sorted(labels)} }", flush=True)
+    # main 2026-12-16: the labels can agree while the drawing does not. A set labelled
+    # {flat_cartoon: 10} ranged 0.03-0.45 in flatness and 1384-7889 in colour count, and the
+    # review saw the cat change rendering at least three times. When the numbers name scenes the
+    # labels did not, say so and redraw them too - same bounded budget, same one retry.
+    if numeric:
+        extra_numeric = [sn for sn in numeric if sn not in outliers]
+        if extra_numeric and not outliers:
+            print(f"style check: the labels say one style but the numbers disagree on "
+                  f"{extra_numeric} - treating them as outliers", flush=True)
+        outliers = sorted(set(outliers) | set(numeric))
     if ref is None:
         print("style check: NO DOMINANT STYLE - the scenes disagree about how they are drawn, "
               f"worst first {outliers}. The lock did not hold for this set.", flush=True)
