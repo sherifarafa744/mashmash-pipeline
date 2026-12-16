@@ -42,6 +42,14 @@ exp400, low400, high400 = gen_voice.voice_band(400)
 ok(high400 <= 90, f"the band caps at {high400:.0f}s for a 400-word script")
 ok(low400 > high85, "the band does not grow with the script at all")
 
+# 1b. the atempo normalisation must actually run on a 49s voice (main 2026-12-16)
+ok(gen_voice.tempo_for(41.0) is None, "a 41s voice was normalised when it was already in band")
+ok(gen_voice.tempo_for(37.3) is None, "a 37.3s voice was normalised when it was already in band")
+_t = gen_voice.tempo_for(49.4)
+ok(_t is not None and 0.85 <= _t <= 1.25,
+   f"a 49.4s voice needs tempo {_t} and it falls outside the 0.85-1.25 window, so nothing corrects it")
+ok(abs(gen_voice.tempo_for(49.4) - 1.205) < 0.01, "the 49.4s voice no longer normalises to about 41s")
+
 # 2. the finished-length stop, at 1.6x the slot target
 # the target comes from the mode that decided the format, not from a key episode.json never
 # carried: on 2026-12-16 a 43.6s LONG episode was measured against the 22s short limit, the
