@@ -107,13 +107,13 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
       # main 2026-12-16: the style stats read the scene PNGs with Pillow, and the runner has no
       # Pillow: every scene reported "Pillow is not importable (ModuleNotFoundError: No module
       # named 'PIL')" and the numbers never appeared. The vision style check does not need it.
       - name: install Pillow for the style stats
-        run: python3 -m pip install --quiet --disable-pip-version-check pillow
         if: steps.guard.outputs.skip != 'true'
-        with: { python-version: '3.12' }
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow
       - if: steps.guard.outputs.skip != 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
       - if: steps.guard.outputs.skip != 'true' && steps.milestone.outputs.celebrate == 'true'
