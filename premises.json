@@ -126,7 +126,8 @@
       "id": "montaza-gardens-roll",
       "setting": "في حدائق المنتزه بالإسكندرية، يدخل بسبوسة سلة نزهة تتنحرج بسرعة على التل الأخضر المنحدر.",
       "danger_kind": "فقدان التوازن والتدحرج السريع نحو السور الحجري (طبيعة)",
-      "villain": false
+      "villain": false,
+      "used_at": "2026-12-16T15:00:00.000Z"
     },
     {
       "id": "aswan-botanical-mango",

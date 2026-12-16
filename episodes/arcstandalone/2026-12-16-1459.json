@@ -1,0 +1,87 @@
+{
+  "story_sentence": "بسبوسة تريد تناول الطعام في المنتزه، لكن السلة العملاقة تدحرجت نحو السور، فتكتشف خيطاً مقطوعاً وريشة سوداء، وتلمح الغراب أعلى القصر.",
+  "story_sentence_en": "Basbusa wants food in Montaza, but the giant basket rolls down, so she finds a snapped red string and sees Ghorab above.",
+  "want": "تناول شطيرة داخل سلة النزهة في حدائق المنتزه.",
+  "problem": "السلة العملاقة بدأت تتدحرج بسرعة كبيرة نحو السور الحجري.",
+  "turn": "اكتشاف خيط أحمر مقطوع وريشة سوداء تائهة عند السور.",
+  "ending": "توقف السلة بسلام ورؤية الغراب يقف على برج القصر يحمل باقي الخيط.",
+  "clues": [
+    "خيط أحمر مقطوع على يد السلة",
+    "ريشة غراب سوداء عند السور الحجري"
+  ],
+  "open_end": "هل كان الغراب يحاول سرقة السلة أم إسقاطها؟",
+  "shock_scene": 4,
+  "title": "الحقوا! بسبوسة في سلة عملاقة تتدحرج بالمنتزه! 😱",
+  "title_en": "Help! Basbusa is rolling in Montaza! 😱",
+  "surprise": "سلة نزهة عملاقة بحجم السيارة تتنحرج على تل حدائق المنتزه بالإسكندرية وبسبوسة بداخلها.",
+  "surprise_en": "A giant wicker picnic basket, as large as a car, rolling rapidly down the steep green hill of Montaza Gardens with small orange cat Basbusa inside.",
+  "scenes": [
+    {
+      "caption": "الحقوا! السلة العملاقة بتتدحرج في المنتزه!",
+      "caption_en": "Help! The giant basket rolls in Montaza!",
+      "image_prompt": "A giant wicker picnic basket, as large as a car, rolling rapidly down the lush steep green lawn of Montaza Gardens in Alexandria with the red-tiled Montaza Palace in the distant background. Basbusa, a small orange female cartoon cat wearing a bright blue scarf, is clinging wide-eyed to the rim of the giant basket. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant wicker picnic basket, as large as a car, rolling rapidly down the steep green hill of Montaza Gardens with small orange cat Basbusa inside.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "خيط أحمر مقطوع ملفوف حول السلة!",
+      "caption_en": "A snapped red string wrapped on basket!",
+      "image_prompt": "Extreme close-up detail shot of a thick snapped red string frayed and tied tightly around the woven wicker handle of the picnic basket. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة مرعوبة والسور الحجري يقترب بسرعة!",
+      "caption_en": "Basbusa panics as stone wall nears!",
+      "image_prompt": "Close-up reaction shot of Basbusa, the orange cartoon cat wearing her blue scarf inside the basket, with her eyes wide in shock, ears pinned back, jaw dropped as wind blows past her face.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة غراب سوداء طافية قرب السور!",
+      "caption_en": "A black crow feather floats near wall!",
+      "image_prompt": "Detail shot of a single glossy black crow feather caught between two historic yellow stone blocks of the Montaza garden wall where the basket stops. No characters in the frame.",
+      "shot": "detail",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "من سحب الخيط وأفلت السلة؟",
+      "caption_en": "Who pulled the string and dropped it?",
+      "image_prompt": "Low-angle view looking up at the high decorative tower of Montaza Palace, where Ghorab the sly black crow sits on the ledge holding the rest of the red string in his beak. Below, Basbusa in her blue scarf stands next to the halted basket looking up.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": false
+    }
+  ],
+  "end_question": "تفتكر الغراب كان عايز إيه؟",
+  "end_question_en": "What do you think the crow wanted?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "montaza-gardens-roll",
+  "opening_line": "الحقوا! السلة العملاقة بتتدحرج في المنتزه!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.24,
+  "loop_luma_diff": 42.1,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.0,
+  "loop_ok": false
+}
