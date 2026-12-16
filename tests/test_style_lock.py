@@ -86,3 +86,32 @@ if FAILS:
         print("  FAIL:", f)
     sys.exit(1)
 print("style lock holds: one style source, appended last, in every draw")
+
+# 6. the numbers get a vote of their own (main 2026-12-16)
+# Tonight's Aswan build scored {flat_cartoon: 10} from the labels while its own stats ranged
+# flatness 0.03-0.45 and colour count 1384-7889. These are those numbers.
+import consistency  # noqa: E402
+
+_aswan = {
+    1: {"flat": 0.03, "colours": 7889}, 2: {"flat": 0.09, "colours": 6339},
+    3: {"flat": 0.22, "colours": 4726}, 4: {"flat": 0.45, "colours": 1384},
+    5: {"flat": 0.12, "colours": 6322}, 6: {"flat": 0.19, "colours": 4460},
+    7: {"flat": 0.22, "colours": 2961}, 8: {"flat": 0.26, "colours": 3888},
+    9: {"flat": 0.05, "colours": 6880}, 10: {"flat": 0.11, "colours": 5940},
+}
+# The review put the drift at both ends - painted cat at 6.5 s, soft close-up at 21.5 s - so the
+# rule must name both ends of this set and nothing in between.
+ok(consistency.numeric_outliers(_aswan, {}) == [1, 4],
+   f"the Aswan numbers do not name scenes 1 and 4: {consistency.numeric_outliers(_aswan, {})}")
+_mild = {n: dict(r) for n, r in _aswan.items()}
+_mild[2] = {"flat": 0.09, "colours": 6100}
+ok(2 not in consistency.numeric_outliers(_mild, {}),
+   "a scene 30% off the median colour count was flagged - the rule is too eager")
+ok(consistency.numeric_outliers(_aswan, {4: "detail"}) == [],
+   "a detail insert was flagged by the numeric vote - inserts are legitimately flatter")
+_tight = {n: {"flat": 0.15 + 0.01 * (n % 3), "colours": 5000 + 100 * n} for n in range(1, 11)}
+ok(consistency.numeric_outliers(_tight, {}) == [],
+   f"a consistent set was flagged: {consistency.numeric_outliers(_tight, {})}")
+ok(consistency.numeric_outliers({1: {"flat": 0.1, "colours": 5000}}, {}) == [],
+   "fewer than four scenes should not produce an outlier")
+
