@@ -19,6 +19,34 @@ def _character_verdicts() -> dict:
         return {}
 
 
+def _style_labels() -> dict:
+    """scene number -> style label from this build's style check, {} when it did not run."""
+    try:
+        st = json.loads((ROOT / "scenes" / "style_state.json").read_text(encoding="utf-8"))
+        return {int(k): str(v) for k, v in (st.get("labels") or {}).items()}
+    except Exception:
+        return {}
+
+
+def choose_scene(preferred: int, n: int, clean, labels: dict, want):
+    """Which scene the thumbnail comes from (main 2026-12-17).
+
+    The 17:00 Short's public face was the one scene drawn in a look the episode's own style check
+    had flagged, because the picker only knew about character verdicts. A thumbnail is the
+    channel's face, so the intended style is now a preference among the scenes that are
+    character-clean: `clean` first, then a scene that reads `want`, then the preferred beat scene.
+
+    Style is a preference, never a reason to prefer a raw still: when the label is missing or
+    uncertain this returns a scene number like any other, and the caller still takes a verified
+    frame from the finished video."""
+    cands = [s for s in clean if 1 <= s <= n] or list(range(1, n + 1))
+    if want and labels:
+        on_style = [s for s in cands if labels.get(s) == want]
+        if on_style:
+            return preferred if preferred in on_style else on_style[0]
+    return preferred if preferred in cands else cands[0]
+
+
 def _thumbnail_scene(ep: dict, preferred: int) -> int:
     """The preferred scene when it is on-model, else the first on-model non-insert scene.
 
@@ -28,17 +56,23 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
     uses a scene the character check flagged."""
     n = len(ep.get("scenes") or []) or 5
     verdicts = _character_verdicts()
-    if not verdicts:
-        return preferred
-    if verdicts.get(preferred, "clean") == "clean":
-        return preferred
-    for s in range(1, n + 1):
-        if verdicts.get(s, "clean") == "clean":
-            print(f"thumbnail source: scene {s} (scene {preferred} was flagged "
-                  f"{verdicts.get(preferred)})", flush=True)
-            return s
-    print(f"thumbnail source: scene {preferred} (every scene was flagged, {verdicts})", flush=True)
-    return preferred
+    clean = [s for s in range(1, n + 1) if verdicts.get(s, "clean") == "clean"]
+    want = None
+    try:
+        import stylecheck
+        idx = ep.get("art_style_idx")
+        want = stylecheck.intended_label(int(idx)) if idx is not None else None
+    except Exception:
+        want = None
+    labels = _style_labels()
+    pick = choose_scene(preferred, n, clean or list(range(1, n + 1)), labels, want)
+    if want and labels.get(pick) == want:
+        print(f"thumbnail source: scene {pick} reads {want}, the episode's intended style "
+              f"(preferred {preferred}, labels {labels})", flush=True)
+    elif verdicts and verdicts.get(preferred, "clean") != "clean":
+        print(f"thumbnail source: scene {pick} (scene {preferred} was flagged "
+              f"{verdicts.get(preferred)})", flush=True)
+    return pick
 
 
 ASS = ROOT / "episode.ass"

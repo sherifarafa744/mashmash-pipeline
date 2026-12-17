@@ -230,7 +230,9 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
                   "with each other, not with a style", flush=True)
     elif not outliers:
         print(f"style check: every scene reads {ref}", flush=True)
-        return _write({"reference": ref, "counts": counts, "outliers": [], "stats": stats})
+        return _write({"reference": ref, "counts": counts,
+                       "labels": {str(k): v for k, v in sorted(labels.items())},
+                       "outliers": [], "stats": stats})
     else:
         print(f"style check: scene(s) {outliers} do not read {ref} like the rest "
               f"({ {sn: labels[sn] for sn in outliers} })", flush=True)
@@ -273,7 +275,10 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
                   f"after the redraw - publishing with the flag, review after", flush=True)
         else:
             print("style check round 2: the redraws came back in the episode's style", flush=True)
+        merged = dict(labels)
+        merged.update({sn: lab for sn, lab in labels2.items() if lab})
         return _write({"reference": ref_used, "reference_source": why, "counts": counts,
+                       "labels": {str(k): v for k, v in sorted(merged.items())},
                        "outliers": outliers, "redrawn": redraw, "still_off": left,
                        "stats": stats})
 
