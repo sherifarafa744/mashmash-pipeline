@@ -106,6 +106,23 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# 7. the scene choice: intended style is a preference among character-clean scenes
+_split = {1: "cel_3d", 2: "painterly", 3: "photoreal", 4: "flat_cartoon", 5: "cel_3d"}
+ok(gt.choose_scene(1, 5, [1, 2, 3, 4, 5], _split, "flat_cartoon") == 4,
+   "the picker kept the 3D opening instead of the flat scene")
+ok(gt.choose_scene(4, 5, [1, 2, 3, 4, 5], _split, "flat_cartoon") == 4,
+   "the preferred scene was replaced even though it already reads the intended style")
+ok(gt.choose_scene(1, 5, [2, 3, 4], _split, "flat_cartoon") == 4,
+   "a character-flagged preferred scene was not avoided")
+ok(gt.choose_scene(1, 5, [1, 2, 3, 4, 5], _split, None) == 1,
+   "with no intended style the picker did not keep the beat scene")
+ok(gt.choose_scene(1, 5, [1, 2, 3, 4, 5], {}, "flat_cartoon") == 1,
+   "with no labels the picker changed the scene on style grounds")
+ok(gt.choose_scene(1, 5, [1, 2, 3, 4, 5], {1: "cel_3d", 2: "cel_3d"}, "flat_cartoon") == 1,
+   "when no scene reads the intended style the picker did not fall back to the beat scene")
+ok(gt.choose_scene(1, 5, [], _split, "flat_cartoon") == 4,
+   "with no clean scenes at all the picker did not still prefer the intended style")
+
 if fails:
     print(f"{len(fails)} thumbnail-frame assertion(s) failed")
     raise SystemExit(1)
