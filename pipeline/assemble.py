@@ -176,6 +176,20 @@ def main() -> None:
         base = sum(durs) - (n - 1) * fade  # the top-up now lives inside the shots, so the total,
                                            # every crossfade offset and the end card come from the
                                            # new durations, not the old base
+    # main 2026-12-17: record where each scene sits in the finished video, so the thumbnail can
+    # take a real frame from it instead of the raw still. The still is what the image model drew;
+    # the video is what a viewer sees, cropped to 9:16 and zoomed in, and the two do not show the
+    # same thing - the 17:00 Short's thumbnail carried a crocodile that is in no video frame.
+    if not isinstance(ep.get("scene_starts_s"), list):
+        _st, _acc = [], 0.0
+        for i in range(n):
+            _st.append(round(_acc, 3))
+            _acc += durs[i] - (fade if i < n - 1 else 0.0)
+        ep["scene_starts_s"] = _st
+    _d = list(durs)
+    _d[-1] = _d[-1] + last_extra
+    ep["scene_durs_s"] = [round(x, 3) for x in _d]
+
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1

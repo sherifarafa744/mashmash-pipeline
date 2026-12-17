@@ -11,6 +11,7 @@ An API outage never costs a slot: no rows means the check reports unavailable an
 exactly like charcheck.
 """
 import json
+import re
 import pathlib
 import sys
 
@@ -46,6 +47,69 @@ MAX_REDRAW = 2
 REDRAW = ("Draw this as flat 2D cartoon art, the same look as the other scenes of this episode: "
           "thick clean black outlines, large areas of flat colour, no gradients, no 3D render, "
           "no volumetric shading, no soft studio lighting, no photorealism, no camera depth of field.")
+
+
+def intended_label(style_idx: int):
+    """The style word this episode is actually drawn with, read from its own descriptor.
+
+    main 2026-12-17: the Aswan-style "clean" pass and today's four-way split both come back to
+    the same hole - the check compared a set against its own majority. When the majority is the
+    drift, that reference is wrong by construction: today the plurality was cel_3d while the
+    episode was drawn flat, so the redraw pulled scenes toward flat and then measured them
+    against nothing (ref was None, and nothing can pass a None reference)."""
+    try:
+        import character
+        text = character.style_text(style_idx).lower()
+    except Exception:
+        return None
+    # Every descriptor carries negatives ("no 3D render", "no photorealism"). Those name what the
+    # style is NOT, so they are stripped before the words are matched: style 0 reads as flat
+    # cartoon, not as cel_3d because it says "no 3D render".
+    text = re.sub(r"\bno [^,]+", "", text)
+    for needle, lab in (("watercolor", "painterly"), ("watercolour", "painterly"),
+                        ("painted", "painterly"), ("brush", "painterly"),
+                        ("photo", "photoreal"), ("cel ", "cel_3d"), ("3d", "cel_3d"),
+                        ("flat", "flat_cartoon"), ("vector", "flat_cartoon"),
+                        ("cartoon", "flat_cartoon"), ("children", "flat_cartoon")):
+        if needle in text:
+            return lab
+    return None
+
+
+def reference_for(ref, style_idx: int):
+    """(reference used for the redraw and the recheck, intended label, where it came from).
+
+    A majority wins when there is one; otherwise the episode's intended style does; otherwise
+    there is no reference and the recheck must not pretend to have one."""
+    want = intended_label(style_idx)
+    if ref:
+        return ref, want, "the set's own majority"
+    if want:
+        return want, want, "the episode's intended style"
+    return None, None, "no reference"
+
+
+def redraw_text(style_idx: int, ref_used):
+    """The words sent with a redraw. Flat cartoon keeps the wording that was proven in a build;
+    any other intended style is described by its own descriptor, with the 3D and photographic
+    failure modes still named - that negative list is why the flat wording worked."""
+    if ref_used in (None, "flat_cartoon"):
+        return REDRAW
+    try:
+        import character
+        own = character.style_text(style_idx).strip().rstrip(".")
+    except Exception:
+        return REDRAW
+    return ("Draw this in the episode's own style, the same look as the other scenes: " + own +
+            ", no 3D render, no volumetric shading, no photorealism, no camera depth of field.")
+
+
+def still_off(labels2: dict, redraw: list, ref_used) -> list:
+    """Scenes that did not come back in the reference style. Without a reference there is
+    nothing to fail, so this returns [] and the caller says so in the log."""
+    if not ref_used:
+        return []
+    return [sn for sn in redraw if labels2.get(sn) not in (None, ref_used)]
 
 
 def _parse(text):
@@ -151,12 +215,24 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
             print(f"style check: the labels say one style but the numbers disagree on "
                   f"{extra_numeric} - treating them as outliers", flush=True)
         outliers = sorted(set(outliers) | set(numeric))
+    ref_used, want, why = reference_for(ref, style_idx)
     if ref is None:
         print("style check: NO DOMINANT STYLE - the scenes disagree about how they are drawn, "
               f"worst first {outliers}. The lock did not hold for this set.", flush=True)
+        if ref_used:
+            print(f"style check: measuring the set against {why} ({ref_used}), not against its "
+                  f"own majority", flush=True)
+            outliers = sorted(sn for sn, lab in labels.items() if lab != ref_used)
+            print(f"style check: scene(s) {outliers} do not read {ref_used} "
+                  f"({ {sn: labels[sn] for sn in outliers} })", flush=True)
+        else:
+            print("style check: the intended style is unknown too - the redraws will be compared "
+                  "with each other, not with a style", flush=True)
     elif not outliers:
         print(f"style check: every scene reads {ref}", flush=True)
-        return _write({"reference": ref, "counts": counts, "outliers": [], "stats": stats})
+        return _write({"reference": ref, "counts": counts,
+                       "labels": {str(k): v for k, v in sorted(labels.items())},
+                       "outliers": [], "stats": stats})
     else:
         print(f"style check: scene(s) {outliers} do not read {ref} like the rest "
               f"({ {sn: labels[sn] for sn in outliers} })", flush=True)
@@ -165,7 +241,7 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
     if redraw:
         print(f"style check: redrawing scene(s) {redraw} once with the episode's locked style",
               flush=True)
-        extra = REDRAW
+        extra = redraw_text(style_idx, ref_used)
         print(f"style check: redraw instruction: {extra}", flush=True)
         for sn in redraw:
             try:
@@ -189,14 +265,22 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
                            "redrawn": redraw, "note": "redraws unchecked (vision unavailable)",
                            "stats": stats})
         labels2 = _labels(again)
-        left = [sn for sn in redraw if labels2.get(sn) not in (None, ref)]
-        if left:
+        left = still_off(labels2, redraw, ref_used)
+        if not ref_used:
+            print(f"style check round 2: redraws read "
+                  f"{[labels2.get(s) for s in redraw]} - no reference to judge them against",
+                  flush=True)
+        elif left:
             print(f"STYLE FLAG: scene(s) {left} still read {[labels2.get(s) for s in left]} "
                   f"after the redraw - publishing with the flag, review after", flush=True)
         else:
             print("style check round 2: the redraws came back in the episode's style", flush=True)
-        return _write({"reference": ref, "counts": counts, "outliers": outliers,
-                       "redrawn": redraw, "still_off": left, "stats": stats})
+        merged = dict(labels)
+        merged.update({sn: lab for sn, lab in labels2.items() if lab})
+        return _write({"reference": ref_used, "reference_source": why, "counts": counts,
+                       "labels": {str(k): v for k, v in sorted(merged.items())},
+                       "outliers": outliers, "redrawn": redraw, "still_off": left,
+                       "stats": stats})
 
     return _write({"reference": ref, "counts": counts, "outliers": outliers, "redrawn": [],
                    "note": "outliers over the redraw cap were left alone", "stats": stats})

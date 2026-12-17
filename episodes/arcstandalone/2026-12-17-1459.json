@@ -1,0 +1,87 @@
+{
+  "story_sentence": "تريد بسبوسة استعادة طوقها العالق بغصن ينجرف نحو شلال وادي الريان، وتمنعها قوة التيار، لكنها تتبع أدلة غامضة لتكتشف أن الغراب ربطه بحبل بردي خفي قبل الهاوية.",
+  "story_sentence_en": "Basbusa wants to recover her shiny collar drifting toward the Wadi El-Rayan waterfall edge, but fierce rapids block her, so she follows river clues, discovering Ghorab anchored it with a reed rope.",
+  "want": "استعادة طوقها الذهبي المفضل قبل سقوطه من الشلال.",
+  "problem": "قوة تيار وادي الريان تجرف الغصن بسرعة نحو الهاوية.",
+  "turn": "اكتشاف أن الغراب يشد حبلاً خفياً لمنع الغصن من السقوط.",
+  "ending": "بسبوسة تنقذ طوقها في اللحظة الأخيرة بينما يطير الغراب بسر غامض.",
+  "clues": [
+    "حبل بردي مقطوع عليه نقرات منقار غراب",
+    "ريشة غراب سوداء طافية في رغوة الشلال"
+  ],
+  "open_end": "طار الغراب بعيداً وفي منقاره مفتاح ذهبي غامض لم يُعرف سره بعد.",
+  "shock_scene": 4,
+  "title": "التيار جارف بس بسبوسة بتنقذ طوقها في وادي الريان! 🌊⚡",
+  "title_en": "Fierce rapids but Basbusa rescues her collar in Fayoum! 🌊⚡",
+  "surprise": "جذع خشب ضخم بحجم سيارة ينجرف نحو حافة الشلال حاملاً طوق بسبوسة.",
+  "surprise_en": "a giant driftwood log the size of a car, shaped like a carved crocodile, drifting toward the roaring waterfall edge carrying Basbusa's shiny collar on its snout",
+  "scenes": [
+    {
+      "caption": "طوق بسبوسة يجرفه الشلال في وادي الريان!",
+      "caption_en": "Basbusa's collar drifts toward Fayoum waterfall!",
+      "image_prompt": "Wide shot at Wadi El-Rayan waterfalls in Fayoum, a giant driftwood log the size of a car, shaped like a carved crocodile, drifting rapidly toward the roaring waterfall drop, carrying a small shiny golden collar on its tip, while a single cute cartoon orange cat Basbusa wearing a blue scarf stands terrified at the muddy bank reaching out. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: a giant driftwood log the size of a car, shaped like a carved crocodile, drifting toward the roaring waterfall edge carrying Basbusa's shiny collar on its snout",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "حبل بردي مقطوع عليه آثار منقار غراب.",
+      "caption_en": "Cut reed rope with crow beak marks.",
+      "image_prompt": "Detail insert of a thick green marsh reed rope snapped and snagged tightly around a wet river stone, clearly showing sharp bird beak bite marks and fresh claw scratches on the wet rock surface, water spraying around it, no characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة سوداء تطفو وسط رغوة مياه الشلال.",
+      "caption_en": "Black feather floating in churning waterfall foam.",
+      "image_prompt": "Detail insert shot of a single glossy black crow feather swirling inside bubbling white waterfall foam right beside the submerged bark of the wooden log, sparkling water droplets flying, no characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الغراب يمسك حبلاً خفياً يمنع السقوط!",
+      "caption_en": "Ghorab holds a secret cord against current!",
+      "image_prompt": "Reaction close-up of Basbusa the orange cat with blue scarf, eyes wide and jaw dropped in shock, looking down towards a rocky crag where Ghorab, a sly black crow, is seen straining with wings spread wide, gripping a hidden taut reed cord with his talons to hold the log back from the abyss.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة تخطف طوقها والغراب يطير بسر جديد!",
+      "caption_en": "Basbusa grabs collar while Ghorab flees mysteriously!",
+      "image_prompt": "Low-angle dynamic shot as the orange cat Basbusa wearing her blue scarf leaps mid-air above the waterfall edge and clasps her shiny golden collar in her front paws, while the massive log plunges into the mist below, and in the sky above Ghorab the black crow flaps away carrying an ornate glowing brass key in his beak.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": false
+    }
+  ],
+  "end_question": "هل كان الغراب بيساعد بسبوسة فعلاً؟",
+  "end_question_en": "Was Ghorab truly trying to help Basbusa?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "fayoum-waterfalls",
+  "opening_line": "طوق بسبوسة يجرفه الشلال في وادي الريان!",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 1,
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.282,
+  "loop_luma_diff": 19.9,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.4,
+  "loop_ok": false
+}

@@ -19,6 +19,34 @@ def _character_verdicts() -> dict:
         return {}
 
 
+def _style_labels() -> dict:
+    """scene number -> style label from this build's style check, {} when it did not run."""
+    try:
+        st = json.loads((ROOT / "scenes" / "style_state.json").read_text(encoding="utf-8"))
+        return {int(k): str(v) for k, v in (st.get("labels") or {}).items()}
+    except Exception:
+        return {}
+
+
+def choose_scene(preferred: int, n: int, clean, labels: dict, want):
+    """Which scene the thumbnail comes from (main 2026-12-17).
+
+    The 17:00 Short's public face was the one scene drawn in a look the episode's own style check
+    had flagged, because the picker only knew about character verdicts. A thumbnail is the
+    channel's face, so the intended style is now a preference among the scenes that are
+    character-clean: `clean` first, then a scene that reads `want`, then the preferred beat scene.
+
+    Style is a preference, never a reason to prefer a raw still: when the label is missing or
+    uncertain this returns a scene number like any other, and the caller still takes a verified
+    frame from the finished video."""
+    cands = [s for s in clean if 1 <= s <= n] or list(range(1, n + 1))
+    if want and labels:
+        on_style = [s for s in cands if labels.get(s) == want]
+        if on_style:
+            return preferred if preferred in on_style else on_style[0]
+    return preferred if preferred in cands else cands[0]
+
+
 def _thumbnail_scene(ep: dict, preferred: int) -> int:
     """The preferred scene when it is on-model, else the first on-model non-insert scene.
 
@@ -28,17 +56,160 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
     uses a scene the character check flagged."""
     n = len(ep.get("scenes") or []) or 5
     verdicts = _character_verdicts()
-    if not verdicts:
-        return preferred
-    if verdicts.get(preferred, "clean") == "clean":
-        return preferred
-    for s in range(1, n + 1):
-        if verdicts.get(s, "clean") == "clean":
-            print(f"thumbnail source: scene {s} (scene {preferred} was flagged "
-                  f"{verdicts.get(preferred)})", flush=True)
-            return s
-    print(f"thumbnail source: scene {preferred} (every scene was flagged, {verdicts})", flush=True)
-    return preferred
+    clean = [s for s in range(1, n + 1) if verdicts.get(s, "clean") == "clean"]
+    want = None
+    try:
+        import stylecheck
+        idx = ep.get("art_style_idx")
+        want = stylecheck.intended_label(int(idx)) if idx is not None else None
+    except Exception:
+        want = None
+    labels = _style_labels()
+    pick = choose_scene(preferred, n, clean or list(range(1, n + 1)), labels, want)
+    if want and labels.get(pick) == want:
+        print(f"thumbnail source: scene {pick} reads {want}, the episode's intended style "
+              f"(preferred {preferred}, labels {labels})", flush=True)
+    elif verdicts and verdicts.get(preferred, "clean") != "clean":
+        print(f"thumbnail source: scene {pick} (scene {preferred} was flagged "
+              f"{verdicts.get(preferred)})", flush=True)
+    return pick
+
+
+ASS = ROOT / "episode.ass"
+VIDEO = ROOT / "episode_final.mp4"
+
+
+def _secs(t: str) -> float:
+    h, m, s = t.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(s)
+
+
+def _event_times(ass_path: pathlib.Path):
+    """[(start, end)] for every Dialogue line in the episode's subtitle file."""
+    out = []
+    try:
+        text = ass_path.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return out
+    for line in text.splitlines():
+        if not line.startswith("Dialogue:"):
+            continue
+        parts = line.split(",", 9)
+        if len(parts) < 10:
+            continue
+        try:
+            out.append((_secs(parts[1].strip()), _secs(parts[2].strip())))
+        except Exception:
+            continue
+    return out
+
+
+def _gaps(window, events, margin: float = 0.20):
+    """The parts of `window` with no text on screen.
+
+    main 2026-12-17: a frame from the finished video is the only honest source for a thumbnail -
+    the 17:00 Short's thumbnail showed a crocodile that is in no video frame, because the
+    thumbnail was the raw square still at full height while the video crops it to 9:16 and then
+    zooms in. Taking a real frame fixes that, but a real frame also carries the burned caption,
+    and Sherif asked on 2026-12-04 for no text on Shorts thumbnails. So the frame is taken from
+    a moment when nothing is on screen."""
+    a, b = window
+    busy = sorted((max(a, s), min(b, e)) for s, e in events if e > a and s < b)
+    free, cur = [], a
+    for s, e in busy:
+        if s - cur > 0.05:
+            free.append((cur, min(s - margin, b)))
+        cur = max(cur, e + margin)
+    if b - cur > 0.05:
+        free.append((cur, b))
+    return [(s, e) for s, e in free if e - s >= 0.20]
+
+
+def _candidates(gaps, n: int = 6):
+    """Sample times: the middle of the widest gaps first, so the frame is not mid-crossfade."""
+    ordered = sorted(gaps, key=lambda g: -(g[1] - g[0]))[:n]
+    return sorted((a + b) / 2.0 for a, b in ordered)
+
+
+def _sharpness(path: pathlib.Path) -> float:
+    """Edge energy on a small grey copy: crisp frame high, soft or blurred frame low."""
+    from PIL import Image, ImageFilter, ImageStat
+    im = Image.open(path).convert("L").resize((270, 480))
+    return float(ImageStat.Stat(im.filter(ImageFilter.FIND_EDGES)).var[0])
+
+
+def _exposed(path: pathlib.Path) -> bool:
+    """Reject a black, blown-out or blank frame - a crossfade end or a flash."""
+    from PIL import Image, ImageStat
+    im = Image.open(path).convert("L").resize((90, 160))
+    mean, sd = ImageStat.Stat(im).mean[0], ImageStat.Stat(im).stddev[0]
+    return 25.0 <= mean <= 232.0 and sd >= 12.0
+
+
+def _best_frame(video: pathlib.Path, window, events, tag: str = "thumb"):
+    """(path, time, score) of the crispest well-exposed caption-free frame in the window."""
+    times = _candidates(_gaps(window, events))
+    if not times:
+        return None
+    best = None
+    for k, t in enumerate(times):
+        out = pathlib.Path(f"/tmp/{tag}_cand{k}.jpg")
+        r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video),
+                            "-frames:v", "1", "-q:v", "2", str(out)],
+                           check=False, capture_output=True)
+        if r.returncode != 0 or not out.exists():
+            continue
+        if not _exposed(out):
+            continue
+        sc = _sharpness(out)
+        if best is None or sc > best[2]:
+            best = (out, t, sc)
+    return best
+
+
+def _scene_window(ep: dict, pick: int, dur: float):
+    """(start, end) of scene `pick` in the finished video, minus the crossfade edges."""
+    starts = ep.get("scene_starts_s")
+    durs = ep.get("scene_durs_s")
+    n = len(ep.get("scenes") or []) or 5
+    if isinstance(starts, list) and isinstance(durs, list) and len(starts) >= pick and len(durs) >= pick:
+        a = float(starts[pick - 1])
+        b = a + float(durs[pick - 1])
+    else:
+        # Older builds record no timings: divide the video evenly and say so.
+        if not dur:
+            return None
+        a, b = dur * (pick - 1) / n, dur * pick / n
+        print("thumbnail: no scene timings in episode.json, dividing the video evenly", flush=True)
+    a, b = max(0.0, a + 0.35), max(a + 0.5, b - 0.35)
+    return (a, min(b, dur or b))
+
+
+def _video_duration(video: pathlib.Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", str(video)], capture_output=True, text=True)
+    try:
+        return float((r.stdout or "").strip())
+    except Exception:
+        return 0.0
+
+
+def _frame_source(ep: dict, pick: int):
+    """The finished video's frame for scene `pick`, or None when it cannot be had."""
+    if not VIDEO.exists():
+        print("thumbnail: no finished video to take a frame from, using the scene image", flush=True)
+        return None
+    win = _scene_window(ep, pick, _video_duration(VIDEO))
+    if not win:
+        return None
+    got = _best_frame(VIDEO, win, _event_times(ASS), tag=f"thumb{pick}")
+    if not got:
+        print(f"thumbnail: no caption-free frame in scene {pick} "
+              f"({win[0]:.1f}-{win[1]:.1f}s), using the scene image", flush=True)
+        return None
+    path, t, sc = got
+    print(f"thumbnail frame: scene {pick} at {t:.2f}s of the finished video (edge {sc:.0f})", flush=True)
+    return path
 
 
 def _tall_from(src: pathlib.Path, out: pathlib.Path, keep: float = 1.0) -> None:
@@ -120,6 +291,7 @@ def main() -> None:
         src = ROOT / "scenes" / f"scene{pick}.png"
         if not src.exists():
             src = ROOT / "scenes" / "scene1.png"
+        src = _frame_source(ep, pick) or src
         out = ROOT / "thumb.jpg"
         # Warm, saturated, slightly darker background; keep the vertical frame whole.
         _tall_from(src, out)
@@ -133,6 +305,9 @@ def main() -> None:
         print("thumbnail 16:9:", wide, wide.stat().st_size, "bytes")
         _check_corner(wide, rebuild=lambda: _wide_from(src, wide, keep=0.82))
         return
+    # Long-slot thumbnail: same grounding as the Shorts path - a real frame from the finished
+    # video, so the thumbnail cannot show something the viewer never sees.
+    scene1 = _frame_source(ep, idx) or scene1
     # Emoji render as tofu boxes in Noto Naskh Arabic - strip them from the burned title.
     title = re.sub(r"[^0-9A-Za-z\u0600-\u06FF\u0750-\u077F\s?!.،:؛\-]", "", ep["title"].replace(" | بسبوسة", "")).strip()
     ass = ROOT / "thumb.ass"
