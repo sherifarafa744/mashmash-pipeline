@@ -34,11 +34,19 @@ For EACH image answer:
    scarf (the blue scarf belongs to Basbusa alone).
 5. people_or_hands: how many HUMANS appear - a person, a human hand, an arm,
    fingers or a human face. Never count the cat's paws or the cat's face.
+6. cats: one entry per cat in the image, each with "coat" (orange, cream, grey,
+   black or other), "eyes" (amber, green, blue, black or other) and "scarf"
+   (true only if that cat wears a blue scarf). Empty list when there is no cat.
 
 Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
   "shows_surprise": true, "other_cat_with_blue_scarf": false,
-  "people_or_hands": 0}, ...]"""
+  "people_or_hands": 0,
+  "cats": [{"coat": "orange", "eyes": "amber", "scarf": true}]}, ...]"""
+
+# Basbusa's established description (Sherif's character sheet, character.py). The cast check
+# compares against THIS, not against whatever scene 1 happened to draw.
+BASBUSA = {"coats": ("orange", "ginger"), "eyes": ("amber",)}
 
 
 def people_in(row) -> int:
@@ -143,6 +151,46 @@ def violations(rows, surprise: str = "", shots=None):
     return bad
 
 
+def cast_problems(rows, cast: str = ""):
+    """Cats that are not Basbusa and are not a named member of the episode's cast.
+
+    main 2026-12-18: the 18Z Karnak episode passed with "one Basbusa with the blue scarf in every
+    non-insert scene" while two frames showed a cream cat with green eyes and a grey kitten
+    holding the key. The prompt told the model "other characters are never orange (they are
+    cream, grey or black)", so any non-orange cat read as a legitimate companion - even in a
+    story whose cast is one cat and a crow. This compares every cat against Basbusa's own
+    description and against the cast named in the episode, and reports the rest.
+
+    Diagnostic only: it returns findings for the report and the log, and never stops a publish.
+    """
+    cast = (cast or "").lower()
+    out = []
+    for r in rows:
+        cats = r.get("cats")
+        if not isinstance(cats, list):
+            continue
+        for c in cats:
+            if not isinstance(c, dict):
+                continue
+            coat = str(c.get("coat") or "").lower().strip()
+            eyes = str(c.get("eyes") or "").lower().strip()
+            if coat in BASBUSA["coats"]:
+                # an orange cat is Basbusa; her eyes are the check that it is really her
+                if eyes and eyes not in BASBUSA["eyes"] and eyes != "other":
+                    out.append({"scene": r.get("scene"),
+                                "problem": f"an orange cat with {eyes} eyes - Basbusa's are amber",
+                                "cat": c})
+                continue
+            # a non-orange cat is only legitimate when the episode's cast names one
+            if coat and coat in cast:
+                continue
+            out.append({"scene": r.get("scene"),
+                        "problem": f"a cat that is not Basbusa: {coat or 'unknown'} coat, "
+                                   f"{eyes or 'unknown'} eyes",
+                        "cat": c})
+    return out
+
+
 def main() -> None:
     imgs = scene_images()
     if not imgs:
@@ -242,9 +290,21 @@ def main() -> None:
         if surprise and r.get("scene") == 1 and r.get("shows_surprise") is False:
             bad.append({"scene": 1, "problem": "the visual surprise is not visible in the first frame",
                         "surprise": surprise})
-    report = {"status": "checked", "scenes_checked": len(rows), "violations": bad, "stop": bool(bad)}
+    cast = ""
+    try:
+        cast = (json.loads(ep_path.read_text(encoding="utf-8")).get("image_cast") or "").strip()
+    except Exception:
+        pass
+    notes = cast_problems(rows, cast)
+    report = {"status": "checked", "scenes_checked": len(rows), "violations": bad,
+              "cast_notes": notes, "cast": cast, "stop": bool(bad)}
     (ROOT / "charcheck_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("CHARACTER CHECK:", "STOP" if bad else "OK", f"- {len(rows)} scene(s) checked")
+    if notes:
+        print(f"CAST NOTE (diagnostic, does not stop): {len(notes)} cat(s) that are not Basbusa",
+              flush=True)
+        for n in notes:
+            print("  cast note:", n, flush=True)
     for b in bad:
         print("  violation:", b)
     if bad:
