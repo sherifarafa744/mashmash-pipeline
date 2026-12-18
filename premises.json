@@ -147,7 +147,8 @@
       "id": "karnak-temple-pigeon",
       "setting": "بين أعمدة معبد الكرنك بالأقصر، يتبع بسبوسة خيط صوف متناثر حتى يعلق في فتحة جدارية مرتفعة.",
       "danger_kind": "الاحتجاز في مكان مرتفع وصعوبة النزول بمفرده (مفيش خطر جسدي)",
-      "villain": false
+      "villain": false,
+      "used_at": "2026-12-18T18:00:00.000Z"
     },
     {
       "id": "khan-el-khalili-lanterns",
