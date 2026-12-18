@@ -19,6 +19,14 @@ def _character_verdicts() -> dict:
         return {}
 
 
+def _style_ok_scenes(ep: dict, want=None):
+    """Scenes the character check left clean, so a neighbour is never a flagged one."""
+    n = len(ep.get("scenes") or []) or 5
+    verdicts = _character_verdicts()
+    clean = [s for s in range(1, n + 1) if verdicts.get(s, "clean") == "clean"]
+    return clean or list(range(1, n + 1))
+
+
 def _style_labels() -> dict:
     """scene number -> style label from this build's style check, {} when it did not run."""
     try:
@@ -104,7 +112,7 @@ def _event_times(ass_path: pathlib.Path):
     return out
 
 
-def _gaps(window, events, margin: float = 0.20):
+def _gaps(window, events, margin: float = 0.06):
     """The parts of `window` with no text on screen.
 
     main 2026-12-17: a frame from the finished video is the only honest source for a thumbnail -
@@ -122,10 +130,10 @@ def _gaps(window, events, margin: float = 0.20):
         cur = max(cur, e + margin)
     if b - cur > 0.05:
         free.append((cur, b))
-    return [(s, e) for s, e in free if e - s >= 0.20]
+    return [(s, e) for s, e in free if e - s >= 0.10]
 
 
-def _candidates(gaps, n: int = 6):
+def _candidates(gaps, n: int = 8):
     """Sample times: the middle of the widest gaps first, so the frame is not mid-crossfade."""
     ordered = sorted(gaps, key=lambda g: -(g[1] - g[0]))[:n]
     return sorted((a + b) / 2.0 for a, b in ordered)
@@ -194,22 +202,35 @@ def _video_duration(video: pathlib.Path) -> float:
         return 0.0
 
 
-def _frame_source(ep: dict, pick: int):
-    """The finished video's frame for scene `pick`, or None when it cannot be had."""
+def _frame_source(ep: dict, pick: int, neighbours=None):
+    """The finished video's frame for scene `pick`, or None when it cannot be had.
+
+    main 2026-12-18: when the chosen scene has no caption-free moment, try its neighbours before
+    falling back to a raw still - a nearby scene with a gap still gives a frame the viewer
+    actually sees. Bounded at three scenes, no extra generation."""
     if not VIDEO.exists():
         print("thumbnail: no finished video to take a frame from, using the scene image", flush=True)
         return None
-    win = _scene_window(ep, pick, _video_duration(VIDEO))
-    if not win:
-        return None
-    got = _best_frame(VIDEO, win, _event_times(ASS), tag=f"thumb{pick}")
-    if not got:
-        print(f"thumbnail: no caption-free frame in scene {pick} "
-              f"({win[0]:.1f}-{win[1]:.1f}s), using the scene image", flush=True)
-        return None
-    path, t, sc = got
-    print(f"thumbnail frame: scene {pick} at {t:.2f}s of the finished video (edge {sc:.0f})", flush=True)
-    return path
+    dur = _video_duration(VIDEO)
+    events = _event_times(ASS)
+    order = [pick] + [s for s in (neighbours or []) if s != pick][:2]
+    for sn in order:
+        win = _scene_window(ep, sn, dur)
+        if not win:
+            continue
+        got = _best_frame(VIDEO, win, events, tag=f"thumb{sn}")
+        if got:
+            path, t, sc = got
+            print(f"thumbnail frame: scene {sn} at {t:.2f}s of the finished video "
+                  f"(edge {sc:.0f})", flush=True)
+            if sn != pick:
+                print(f"thumbnail: scene {pick} had no caption-free moment, took scene {sn} "
+                      f"instead", flush=True)
+            return path
+        print(f"thumbnail: no caption-free frame in scene {sn} "
+              f"({win[0]:.1f}-{win[1]:.1f}s)", flush=True)
+    print("thumbnail: no caption-free frame in the scenes tried, using the scene image", flush=True)
+    return None
 
 
 def _tall_from(src: pathlib.Path, out: pathlib.Path, keep: float = 1.0) -> None:
@@ -291,7 +312,8 @@ def main() -> None:
         src = ROOT / "scenes" / f"scene{pick}.png"
         if not src.exists():
             src = ROOT / "scenes" / "scene1.png"
-        src = _frame_source(ep, pick) or src
+        _nb = sorted((s for s in _style_ok_scenes(ep) if s != pick), key=lambda s: abs(s - pick))
+        src = _frame_source(ep, pick, _nb) or src
         out = ROOT / "thumb.jpg"
         # Warm, saturated, slightly darker background; keep the vertical frame whole.
         _tall_from(src, out)
@@ -307,7 +329,8 @@ def main() -> None:
         return
     # Long-slot thumbnail: same grounding as the Shorts path - a real frame from the finished
     # video, so the thumbnail cannot show something the viewer never sees.
-    scene1 = _frame_source(ep, idx) or scene1
+    scene1 = _frame_source(ep, idx, sorted((s for s in _style_ok_scenes(ep) if s != idx),
+                                           key=lambda s: abs(s - idx))) or scene1
     # Emoji render as tofu boxes in Noto Naskh Arabic - strip them from the burned title.
     title = re.sub(r"[^0-9A-Za-z\u0600-\u06FF\u0750-\u077F\s?!.،:؛\-]", "", ep["title"].replace(" | بسبوسة", "")).strip()
     ass = ROOT / "thumb.ass"
