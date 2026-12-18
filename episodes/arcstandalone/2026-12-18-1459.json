@@ -1,0 +1,101 @@
+{
+  "story_sentence": "بسبوسة تريد استعادة بكرة صوفها الضخمة المفقودة في معبد الكرنك، لكن الخيط مشدود نحو فتحة جدارية شاهقة يصعب النزول منها، فتتسلق لتكتشف أن حمامة محبوسة نسجت منها عشاً بمساعدة الغراب.",
+  "story_sentence_en": "Basbusa wants to retrieve her giant ball of yarn lost in Karnak Temple, but the thread leads to a dangerously high wall opening, so she climbs up only to discover a trapped pigeon used it as a nest guarded by Ghorab.",
+  "want": "استعادة بكرة الصوف الكبيرة من بين أعمدة معبد الكرنك.",
+  "problem": "الخيط مشدود ومرتفع جداً داخل فتحة جدارية يستحيل النزول منها بسهولة.",
+  "turn": "بسبوسة تتسلق الخيط وتكتشف أن الغراب لم يسرقه بل يقف حارساً عند الفتحة.",
+  "ending": "تجد بسبوسة حمامة بيضاء عالقة داخل عش الصوف وتدرك أنها بحاجة لإنقاذ فوري.",
+  "clues": [
+    "خيط صوف أحمر سميك مشدود لأعلى جدار المعبد",
+    "ريشة غراب سوداء ملقاة فوق خيط الصوف"
+  ],
+  "open_end": "كيف ستتمكن بسبوسة من إنزال الحمامة العالقة من هذا الارتفاع الشاهق بدون أن تسقط؟",
+  "shock_scene": 4,
+  "title": "إزاي بسبوسة هتنقذ حمامة معبد الكرنك؟ 🏛️🕊️",
+  "title_en": "How will Basbusa save the Karnak pigeon? 🏛️🕊️",
+  "surprise": "بكرة صوف حمراء عملاقة بحجم عربة محشورة بين أعمدة الكرنك الشاهقة",
+  "surprise_en": "A giant red ball of yarn as big as a car wedged between the colossal sandstone columns of Karnak Temple",
+  "scenes": [
+    {
+      "caption": "بكرة صوف ضخمة ضاعت في الكرنك",
+      "caption_en": "Giant yarn vanished in Karnak",
+      "image_prompt": "A giant red ball of yarn as big as a car wedged between the colossal sandstone columns of Karnak Temple in Luxor Egypt, with its bright red wool strand unraveling upward into the shadows. Basbusa, a small cute orange female cartoon cat wearing a blue scarf, stands beside it looking shocked and looking up. 2D vibrant cartoon animation style, colorful painted ancient Egyptian temple background, sunny daylight. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant red ball of yarn as big as a car wedged between the colossal sandstone columns of Karnak Temple",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "خيط أحمر مشدود لأعلى الجدار",
+      "caption_en": "Red yarn stretched up wall",
+      "image_prompt": "A sharp detail close-up of a thick twisted red wool yarn tied tightly around an ancient hieroglyphic carving on a weathered sandstone temple pillar, stretching taut straight up into the air toward a high wall crevice. No characters in the frame, clean crisp 2D cartoon style, golden Egyptian stone textures.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة غراب سوداء فوق خيط الصوف",
+      "caption_en": "Black crow feather on red yarn",
+      "image_prompt": "A sharp detail insert of a single glossy black crow feather resting directly across the bright red wool strand on a narrow ancient stone cornice high above. No characters in the frame, dramatic soft daylight, 2D cartoon artwork with clean outlines.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة اتفاجئت بالغراب عند الفتحة",
+      "caption_en": "Basbusa surprised by Ghorab at niche",
+      "image_prompt": "Basbusa the small orange cartoon cat wearing her blue scarf clings to the high vertical stone wall ledge, eyes wide in absolute shock and ears pinned back. Right beside her on the narrow stone perch sits Ghorab the sly black cartoon crow, pointing his wing urgently inside a dark rectangular wall niche. Dramatic high-angle reaction shot, dizzying temple floor visible far below, 2D cartoon style.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "حمامة عالقة في عش الصوف المرتفع",
+      "caption_en": "Pigeon trapped in high yarn nest",
+      "image_prompt": "Inside the high rectangular stone niche of the temple wall, a gentle white cartoon pigeon is tangled snugly inside a cozy nest made entirely of tangled red wool yarn, unable to fly out and looking up with wide pleading eyes. The unraveling red thread dangles off the edge into empty air. Intimate close-up, warm temple light, 2D cartoon style.",
+      "shot": "close-up",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "مين هيساعد بسبوسة تنزل؟",
+  "end_question_en": "Who will help Basbusa down?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "karnak-temple-pigeon",
+  "opening_line": "بكرة صوف ضخمة ضاعت في الكرنك",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 0,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.3,
+  "loop_luma_diff": 18.9,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.8,
+  "loop_ok": false
+}
