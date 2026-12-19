@@ -1,0 +1,105 @@
+{
+  "story_sentence": "بسبوسة تريد تحرير ذيلها من الفوانيس الصاعدة، لكن الفوانيس ترتفع في سماء خان الخليلي، فتفاجئ الغراب ويسقط مفتاحاً غامضاً.",
+  "story_sentence_en": "Basbusa wants to free her tail from rising lanterns, but they lift into the sky, so she surprises Ghorab who flees dropping a mysterious key.",
+  "want": "بسبوسة تريد تحرير ذيلها المتشابك من حبال الفوانيس بأمان.",
+  "problem": "فانوس عملاق يرتفع ويسحب الفوانيس وبسبوسة نحو السماء.",
+  "turn": "بسبوسة تباغت الغراب على السطح فيهرب مذعوراً.",
+  "ending": "مفتاح ذهبي غامض يسقط على السطح تاركاً لغزاً جديداً.",
+  "clues": [
+    "حبل قنب مقطوع عمداً بأداة حادة",
+    "مفتاح ذهبي غامض سقط على السطح"
+  ],
+  "open_end": "ما الذي يفتحه المفتاح الذهبي الذي سقط فوق خان الخليلي؟",
+  "shock_scene": 4,
+  "title": "بسبوسة بتكشف سر فوانيس خان الخليلي 🏮🗝️",
+  "title_en": "Basbusa reveals the Khan el-Khalili lanterns secret 🏮🗝️",
+  "surprise": "فانوس نحاسي ضخم بحجم شاحنة يطفو في هواء خان الخليلي ويسحب الفوانيس المعلقة.",
+  "surprise_en": "A gigantic brass lantern as big as a minibus floats mid-air inside the narrow Khan el-Khalili alley, lifting dozens of glowing brass lanterns.",
+  "scenes": [
+    {
+      "caption": "فانوس عملاق يسحب بسبوسة في خان الخليلي.",
+      "caption_en": "Giant lantern pulls Basbusa in the bazaar.",
+      "image_prompt": "A gigantic brass lantern as big as a minibus floats mid-air inside the narrow Khan el-Khalili alley, lifting dozens of glowing brass lanterns. Basbusa, a small cute orange female cartoon cat wearing a blue scarf, dangles mid-air as her tail is tangled in the rising ornamental cords, desperately trying to pull free with wide surprised eyes. Painted 2D cartoon style, bustling Egyptian market archways, no text. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A gigantic brass lantern as big as a minibus floats mid-air inside the narrow Khan el-Khalili alley, lifting dozens of glowing brass lanterns. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A gigantic brass lantern as big as a minibus floats mid-air inside the narrow Khan el-Khalili alley, lifting dozens of glowing brass lanterns.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "حبل سميك مقطوع عمداً بأداة حادة.",
+      "caption_en": "Thick rope cut deliberately with sharp shears.",
+      "image_prompt": "Close-up detail shot of a thick hemp rope dangling beneath an ornate brass lantern, displaying fresh sharp scissor cuts on the frayed fibers, with warm glowing bazaar lanterns softly blurred in the background. Clean 2D cartoon style, no characters in frame, no text.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الفوانيس المعلقة تسحب بسبوسة نحو السطح.",
+      "caption_en": "Rising lanterns pull Basbusa toward the rooftop.",
+      "image_prompt": "Low-angle shot looking upward as the cluster of floating brass lanterns rises higher into the night sky, lifting Basbusa, the single orange cartoon cat wearing her blue scarf, her paws reaching downward as she floats toward an ancient carved stone rooftop ledge. Vibrant 2D cartoon style, no text.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة تباغت الغراب فيطير هارباً مذعوراً!",
+      "caption_en": "Basbusa startles Ghorab who flees in panic!",
+      "image_prompt": "Reaction shot, close-up of Basbusa's shocked face, the small orange female cartoon cat with wide round green eyes and ears forward, wearing her blue scarf on the stone rooftop, catching Ghorab the sly black crow who is flapping his wings in panic mid-flight away from a wooden winch. Expressive 2D cartoon style, no other cats, no text.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "مفتاح ذهبي غامض سقط على السطح.",
+      "caption_en": "A mysterious golden key dropped on roof.",
+      "image_prompt": "Detail shot of an antique ornate golden key lying on the weathered stone rooftop ledge, glinting beneath warm moonlight beside a single black crow feather. Painted 2D cartoon style, no characters in frame, no text.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "تفتكروا المفتاح الذهبي بيفتح إيه؟",
+  "end_question_en": "What do you think the golden key unlocks?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "khan-el-khalili-lanterns",
+  "opening_line": "فانوس عملاق يسحب بسبوسة في خان الخليلي.",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "narrated": null,
+  "mystery_slot": null,
+  "part_no": null,
+  "reworked": true,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.219,
+  "loop_luma_diff": 23.9,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.6,
+  "loop_ok": false
+}
