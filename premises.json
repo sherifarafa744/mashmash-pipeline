@@ -164,6 +164,15 @@
       "villain": false
     },
     {
+      "id": "rashid-mirror-room",
+      "setting": "في بيت عثماني قديم في رشيد، مرايا كبيرة في الصالة بتعكس أوضة مش موجودة في البيت، وكل ما بسبوسة تقف قصادها بتشوف نفسها جوه الأوضة التانية",
+      "danger_kind": "ضايعة جوه بيت كل أوضة فيه مرايا، وكل مرة تحاول تخرج ترجع لنفس الصالة (مفيش خطر جسدي)",
+      "villain": false,
+      "clue_object": "مرايا",
+      "clue_shot": "the line that names المرايا is spoken over the detail insert, and that insert's image_prompt must contain the word mirror: a close-up of the big mirror in the dark hall, dust in the light",
+      "payoff": "المرايا مش مرايا: ورا إطارها شباك صغير على أوضة مسدودة فيها حاجة من زمن البيت"
+    },
+    {
       "id": "karnak-tall-pillar",
       "setting": "في صالة الأعمدة الكبرى بمعبد الكرنك في الأقصر، يتسلق بسبوسة تاج عمود حجري ضخم ولا يعرف كيف يعود للأرض.",
       "danger_kind": "الارتفاع الشاهق وصعوبة النزول عن الحجر الأملس (طبيعة)",
