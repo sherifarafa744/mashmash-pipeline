@@ -162,6 +162,11 @@ def cast_problems(rows, cast: str = ""):
     description and against the cast named in the episode, and reports the rest.
 
     Diagnostic only: it returns findings for the report and the log, and never stops a publish.
+
+    First live proof, 2026-12-19 15Z (Khan el-Khalili Short): it named three cats - grey coat with
+    Basbusa's scarf in scene 2, orange with green eyes in 4 and 5 - and the published review saw
+    exactly those three, at 5s, 12s and 15s. A successful detection on one sample, not a fix to
+    the character continuity: the episode published with the flag and nothing was redrawn.
     """
     cast = (cast or "").lower()
     out = []

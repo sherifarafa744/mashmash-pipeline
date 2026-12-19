@@ -233,6 +233,82 @@ def _frame_source(ep: dict, pick: int, neighbours=None):
     return None
 
 
+def _corr(p1: pathlib.Path, p2: pathlib.Path, box=None) -> float:
+    """How alike two pictures are, 0-1, on a coarse colour copy: the composition check.
+
+    Colour, not grey: two scenes of the same character in the same street are laid out alike, and a
+    grey comparison passes them. The channel values are what separates the right scene from the
+    wrong one."""
+    from PIL import Image
+    vals = []
+    for p in (p1, p2):
+        im = Image.open(p).convert("RGB")
+        if box:
+            im = im.crop(box)
+        vals.append([v for px in im.resize((24, 24)).getdata() for v in px])
+    a, b = vals
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    da = sum((x - ma) ** 2 for x in a) ** 0.5
+    db = sum((y - mb) ** 2 for y in b) ** 0.5
+    return num / (da * db) if da and db else 0.0
+
+
+def _clean_match(ep: dict, pick: int, still: pathlib.Path, want_corr: float = 0.55):
+    """The scene's own still, cropped and zoomed the way the video crops and zooms it.
+
+    main 2026-12-19: a silent Short captions every scene from +0.10s to its last frame, so the
+    only caption-free moment in the finished video is the crossfade at the scene boundary. No
+    frame is both text-free and unblended, the frame search finds nothing, and the cover falls
+    back to the raw square still - which shows more than the video ever does. This reproduces the
+    video's own crop and zoom for the first moment the scene is fully itself, from the still the
+    image model drew: no generation, no text, the composition the viewer sees. It is labelled a
+    matching clean image, never a frame from the mp4, and it is used only when the composition
+    check against the video at that same moment passes - otherwise the plain still stands."""
+    motions = ep.get("scene_motion")
+    if not isinstance(motions, list) or len(motions) < pick or not motions[pick - 1]:
+        print("thumbnail: no recorded motion for scene", pick, "- cannot match the video crop", flush=True)
+        return None
+    starts = ep.get("scene_starts_s")
+    if not (isinstance(starts, list) and len(starts) >= pick) or not VIDEO.exists() or not still.exists():
+        return None
+    m = motions[pick - 1]
+    fr = int(m.get("frames") or 0)
+    if fr < 2:
+        return None
+    fade = float(ep.get("scene_fade") or 0.3)
+    rel = 0.05 if pick == 1 else fade + 0.02   # first moment the scene is fully itself
+    start = float(starts[pick - 1])
+    n = max(0, min(fr - 1, int(round(rel * 30))))
+    z = float(m["z0"]) + (float(m["z1"]) - float(m["z0"])) * n / (fr - 1)
+    frac = n / (fr - 1) if m.get("pan") == "ltr" else 1 - n / (fr - 1)
+    w, h = max(2, int(round(2160 / z))), max(2, int(round(3840 / z)))
+    x = int(round((2160 - w) * frac)) if m.get("pan") else (2160 - w) // 2
+    y = (3840 - h) // 2
+    out = pathlib.Path("/tmp/thumb_match.jpg")
+    vf = (f"scale=3840:3840:force_original_aspect_ratio=increase,crop=2160:3840,"
+          f"crop={w}:{h}:{x}:{y},scale=1080:1920")
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(still), "-vf", vf,
+                        "-frames:v", "1", "-q:v", "2", str(out)], capture_output=True)
+    if r.returncode != 0 or not out.exists():
+        print("thumbnail: could not reproduce the video crop from the still", flush=True)
+        return None
+    ref = pathlib.Path("/tmp/thumb_ref.jpg")
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{start + rel:.3f}", "-i", str(VIDEO),
+                        "-frames:v", "1", "-q:v", "2", str(ref)], capture_output=True)
+    if r.returncode != 0 or not ref.exists():
+        print("thumbnail: no video frame to check the matched crop against", flush=True)
+        return None
+    c = _corr(out, ref, box=(0, 0, 1080, 1300))  # above the caption band, which the still must not carry
+    if c < want_corr:
+        print(f"thumbnail: the matched crop does not match the video (composition {c:.2f} "
+              f"< {want_corr}), using the scene image", flush=True)
+        return None
+    print(f"thumbnail: matching clean image - scene {pick}'s still at the video's own crop and "
+          f"zoom for {start + rel:.2f}s (composition {c:.2f}), not a frame from the final mp4", flush=True)
+    return out
+
+
 def _tall_from(src: pathlib.Path, out: pathlib.Path, keep: float = 1.0) -> None:
     """The vertical thumbnail: the 9:16 window of the art, warm and slightly darker.
 
@@ -309,11 +385,13 @@ def main() -> None:
         pick = ep.get("beat_scene")
         pick = pick if isinstance(pick, int) and 1 <= pick <= n else 1
         pick = _thumbnail_scene(ep, pick)
-        src = ROOT / "scenes" / f"scene{pick}.png"
-        if not src.exists():
-            src = ROOT / "scenes" / "scene1.png"
+        still = ROOT / "scenes" / f"scene{pick}.png"
+        if not still.exists():
+            still = ROOT / "scenes" / "scene1.png"
         _nb = sorted((s for s in _style_ok_scenes(ep) if s != pick), key=lambda s: abs(s - pick))
-        src = _frame_source(ep, pick, _nb) or src
+        # A real frame first; when the video has none that is text-free and unblended, the same
+        # scene at the video's own crop and zoom; and the plain still only if that check fails.
+        src = _frame_source(ep, pick, _nb) or _clean_match(ep, pick, still) or still
         out = ROOT / "thumb.jpg"
         # Warm, saturated, slightly darker background; keep the vertical frame whole.
         _tall_from(src, out)

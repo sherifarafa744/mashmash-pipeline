@@ -104,6 +104,44 @@ if LOOP_END:
     FADE_A = 0.08
 
 
+def shot_motion(ep: dict, i: int, j: int, k: int, fr: int, hold: bool, hold_second: bool) -> dict:
+    """How shot j of scene i moves: zoom start/end, pan direction, shake, frame count.
+
+    main 2026-12-19: the silent Shorts caption every scene from +0.10s to its last frame, so the
+    only caption-free moment in the finished video is the crossfade at the scene boundary - no
+    frame is both text-free and unblended. The thumbnail then needs the video's own crop and zoom
+    applied to the still, which means these numbers must live in one place: this function feeds
+    the zoompan filter and is recorded in episode.json for the thumbnail to read."""
+    shock_i = int(ep.get("shock_scene") or 3)
+    shot_i = ((ep["scenes"][i - 1].get("shot") or "") if i - 1 < len(ep["scenes"]) else "").lower()
+    if hold and not (i == shock_i and j == 0):
+        m = {"z0": 1.12, "z1": 1.24} if hold_second else {"z0": 1.0, "z1": 1.12}
+    elif i == shock_i and j == 0:
+        m = {"z0": 1.15, "z1": 1.65, "shake": True}   # hard push-in on the face at the shock beat
+    elif i == 1 and j == 0:
+        m = {"z0": 1.12, "z1": 1.26}                  # punch-in
+    elif shot_i in ("close-up", "reaction") and j == 0:
+        m = {"z0": 1.1, "z1": 1.4}                    # slow push on faces
+    elif (j + i) % 2 == 0:
+        m = {"z0": 1.0, "z1": 1.12}                   # slow zoom-in
+    else:
+        m = {"z0": 1.22, "z1": 1.22, "pan": "ltr" if i % 2 else "rtl"}  # side pan
+    m["frames"] = fr
+    return m
+
+
+def zoompan_of(m: dict, fr: int) -> str:
+    """The zoompan filter for a motion from shot_motion - the only place the filter is written."""
+    z0, z1 = float(m["z0"]), float(m["z1"])
+    z = f"z={z0:g}" if z1 == z0 else f"z='min({z0:g}+{z1 - z0:g}*on/{fr - 1},{z1:g})'"
+    if m.get("pan"):
+        frac = f"on/{fr - 1}" if m["pan"] == "ltr" else f"(1-on/{fr - 1})"
+        x = f"x='(iw-iw/zoom)*{frac}'"
+    else:
+        x = "x='iw/2-(iw/zoom/2)'"
+    return f"zoompan={z}:{x}:y='ih/2-(ih/zoom/2)'"
+
+
 def main() -> None:
     global LOOP_END, LOOP_REUSE, FADE_V, FADE_A
     ep = json.loads((ROOT / "episode.json").read_text())
@@ -189,7 +227,9 @@ def main() -> None:
     _d = list(durs)
     _d[-1] = _d[-1] + last_extra
     ep["scene_durs_s"] = [round(x, 3) for x in _d]
-
+    ep["scene_fade"] = fade  # the thumbnail needs the crossfade length: it is the first moment a
+                             # scene is fully itself, and the caption is on screen by then
+    scene_motion = []
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1
@@ -201,36 +241,25 @@ def main() -> None:
         k = shot_count(d, _hold, i == 1)
 
         cuts = [int(total_frames * j / k) for j in range(k + 1)]
-        chains, labels = [], []
+        chains, labels, first_motion = [], [], None
         for j in range(k):
             fr = max(8, cuts[j + 1] - cuts[j])
-            shock_i = int(ep.get("shock_scene") or 3)
-            shot_i = ((ep["scenes"][i - 1].get("shot") or "") if i - 1 < len(ep["scenes"]) else "").lower()
-            if _hold and not (i == shock_i and j == 0):
-                zoom = (f"z='min(1.12+0.12*on/{fr - 1},1.24)':x='iw/2-(iw/zoom/2)'" if _hold_second
-                        else f"z='min(1+0.12*on/{fr - 1},1.12)':x='iw/2-(iw/zoom/2)'")
-            elif i == shock_i and j == 0:
-                zoom = f"z='min(1.15+0.5*on/{fr - 1},1.65)':x='iw/2-(iw/zoom/2)'"        # hard push-in on the face at the shock beat
-            elif i == 1 and j == 0:
-                zoom = f"z='min(1.12+0.14*on/{fr - 1},1.26)':x='iw/2-(iw/zoom/2)'"       # punch-in
-            elif shot_i in ("close-up", "reaction") and j == 0:
-                zoom = f"z='min(1.1+0.3*on/{fr - 1},1.4)':x='iw/2-(iw/zoom/2)'"          # slow push on faces
-            elif (j + i) % 2 == 0:
-                zoom = f"z='min(1+0.12*on/{fr - 1},1.12)':x='iw/2-(iw/zoom/2)'"          # slow zoom-in
-            else:
-                frac = f"on/{fr - 1}" if i % 2 else f"(1-on/{fr - 1})"
-                zoom = f"z=1.22:x='(iw-iw/zoom)*{frac}'"                                  # side pan
+            m = shot_motion(ep, i, j, k, fr, _hold, _hold_second)
+            if j == 0:
+                first_motion = dict(m)  # shot 0 is the scene's first fully-visible moment
             fxs = ""
-            if i == shock_i and j == 0:  # shake that dies out in ~1s + a white flash on the reveal
+            if m.get("shake"):  # shake that dies out in ~1s + a white flash on the reveal
                 fxs = (",scale=1123:1996,crop=1080:1920:x='21+22*exp(-4*t)*sin(70*t)':y='38+22*exp(-4*t)*cos(57*t)'"
                        ",fade=t=in:st=0:d=0.12:color=white")
-            chains.append(f"[s{j}]zoompan={zoom}:y='ih/2-(ih/zoom/2)':d={fr}:s=1080x1920:fps=30{fxs},format=yuv420p,setsar=1[c{j}]")
+            chains.append(f"[s{j}]{zoompan_of(m, fr)}:d={fr}:s=1080x1920:fps=30{fxs},format=yuv420p,setsar=1[c{j}]")
             labels.append(f"[c{j}]")
         fc = (f"[0:v]scale=3840:3840:force_original_aspect_ratio=increase,crop=2160:3840,split={k}"
               + "".join(f"[s{j}]" for j in range(k)) + ";" + ";".join(chains) + ";"
               + "".join(labels) + f"concat=n={k}:v=1:a=0[v]")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(img), "-filter_complex", fc, "-map", "[v]",
             "-c:v", "libx264", "-preset", "fast", "-crf", "18", str(ROOT / f"seg{i}.mp4")], check=True)
+        scene_motion.append(first_motion or {})
+    ep["scene_motion"] = scene_motion  # per scene: shot 0's zoom, pan and shake, for the thumbnail
     ep["motion_style"] = "v2_cuts_pan_sfx"
     # Crossfade chain. The last segment's extra length only extends the tail.
     total = base + last_extra
