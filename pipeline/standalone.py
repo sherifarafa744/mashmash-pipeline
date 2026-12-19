@@ -854,6 +854,77 @@ def problems(ep):
     return out
 
 
+TITLE_LIMIT = 100
+# English verbs a title can open with, so the name goes in front of a sentence that already reads
+# as one ("Basbusa saves the ..."), not in front of a fragment.
+_EN_VERB_FIRST = (
+    "saves", "save", "reveals", "reveal", "rescues", "rescue", "protects", "protect", "finds",
+    "find", "follows", "follow", "chases", "chase", "escapes", "escape", "stops", "stop",
+    "helps", "help", "guards", "guard", "uncovers", "uncover", "discovers", "discover",
+    "traps", "trap", "catches", "catch", "returns", "return", "solves", "solve",
+)
+
+
+def _title_ok(before: str, after: str, name: str) -> bool:
+    """Whether a repaired title keeps the story, names her once, reads and fits."""
+    if before.lower() not in after.lower():          # every word of the model's title survives
+        return False
+    if after.lower().count(name.lower()) != 1:       # never a repeated name
+        return False
+    if after.startswith(name + " و"):                # the shape the prompt already forbids
+        return False
+    if len(after) > TITLE_LIMIT:
+        return False
+    return True
+
+
+def repair_title(title: str, title_en: str):
+    """(title, title_en, notes): name Basbusa when the model's title left her out.
+
+    main 2026-12-19: "title must name بسبوسة" is one of the two hard script rules, and it cost
+    the 18Z slot after three attempts - every other problem in the last attempt was soft. A
+    missing name is a wording defect, not a story defect, and it is repairable without another
+    model call: her name goes in front of the sentence the model wrote, in the form that reads
+    naturally (in front of an Egyptian present-tense verb, a label with a colon otherwise), and
+    nothing else about the title changes. The repair is refused - so the rule still speaks - when
+    it would repeat the name, read as a fragment, break the 100-character limit, or drop any word
+    the model wrote. The place name and the part marker are carried over untouched."""
+    notes = []
+    title, title_en = title or "", title_en or ""
+    out_ar, out_en = title, title_en
+    if title and "بسبوسة" not in title:
+        first = title.split()[0] if title.split() else ""
+        cand = (f"بسبوسة {title}" if first.startswith(("بت", "هت"))
+                else f"بسبوسة: {title}")
+        if _title_ok(title, cand, "بسبوسة"):
+            out_ar = cand
+            notes.append(f"title repaired: {cand}")
+        else:
+            notes.append(f"title repair refused, leaving it to the rule: {title}")
+    if title_en and "basbusa" not in title_en.lower():
+        m = re.match(r"[^A-Za-z]*([A-Za-z][A-Za-z']*)", title_en)
+        verb = m.group(1).lower() if m else ""
+        if verb in _EN_VERB_FIRST:
+            cand = title_en[:m.start(1)] + "Basbusa " + verb + title_en[m.end(1):]
+        else:
+            cand = f"Basbusa: {title_en}"
+        if _title_ok(title_en, cand, "Basbusa"):
+            out_en = cand
+            notes.append(f"title_en repaired: {cand}")
+        else:
+            notes.append(f"title_en repair refused, leaving it to the rule: {title_en}")
+    return out_ar, out_en, notes
+
+
+def repair_titles(ep: dict) -> dict:
+    """Apply repair_title to an attempt before the rules see it, printing what it did."""
+    t, te, notes = repair_title(ep.get("title") or "", ep.get("title_en") or "")
+    ep["title"], ep["title_en"] = t, te
+    for n in notes:
+        print(n, flush=True)
+    return ep
+
+
 def one_pass(user):
     if not API_KEY:
         raise SystemExit("GEMINI_API_KEY is not set")
@@ -982,6 +1053,7 @@ def main() -> None:
             errs = f"unparseable JSON ({e})"
             print("attempt", attempt + 1, "unparseable:", e, flush=True)
             continue
+        repair_titles(ep)
         errs = problems(ep)
         if not errs:
             break
