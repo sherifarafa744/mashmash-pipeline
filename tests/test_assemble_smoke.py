@@ -77,6 +77,18 @@ dur = float(info["format"]["duration"])
 ok(4.0 < dur < 30.0, f"duration {dur:.1f}s is outside a sane short range")
 ok(info["streams"][0]["width"] == 1080 and info["streams"][0]["height"] == 1920, info["streams"][0])
 
+# 1b. the build records the motion the thumbnail reproduces (main 2026-12-19): one entry per
+#     scene, shot 0 only, and the crossfade length, so the cover can be cut from the still at the
+#     video's own crop when no caption-free frame exists
+_ep = json.loads((ROOT / "episode.json").read_text())
+ok(isinstance(_ep.get("scene_motion"), list) and len(_ep["scene_motion"]) == 3,
+   f"scene_motion is not one entry per scene: {_ep.get('scene_motion')}")
+ok(all(isinstance(m, dict) and m.get("z0") and m.get("frames") for m in _ep["scene_motion"]),
+   f"a scene has no usable motion: {_ep['scene_motion']}")
+ok(abs(float(_ep.get("scene_fade", 0)) - 0.3) < 0.01, f"scene_fade missing: {_ep.get('scene_fade')}")
+ok(_ep["scene_motion"][0]["z1"] > _ep["scene_motion"][0]["z0"],
+   "scene 1 should punch in, and the record says it does not")
+
 # 2. the static check must be able to read the file this build produced
 sys.path.insert(0, str(ROOT / "pipeline"))
 import static_check  # noqa: E402

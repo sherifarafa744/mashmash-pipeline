@@ -123,21 +123,74 @@ ok(gt.choose_scene(1, 5, [1, 2, 3, 4, 5], {1: "cel_3d", 2: "cel_3d"}, "flat_cart
 ok(gt.choose_scene(1, 5, [], _split, "flat_cartoon") == 4,
    "with no clean scenes at all the picker did not still prefer the intended style")
 
-# 8. the silent-Short caption geometry that caused the 2026-12-18 fallback
-# One caption per scene, on screen from +0.25s to -0.25s of the scene, crossfade 0.3s. The only
-# caption-free moment is the sliver between the caption ending and the scene ending, about 0.14s
-# long - which the old 0.20s margin rejected and the current 0.06s margin keeps.
-# (scene start, scene duration); the caption ends where the scene's crossfade to the next begins
+# 8. the real silent-Short caption geometry, measured on the 2026-12-19 15Z build
+# captions.chunk_caption_events puts a scene's caption on screen from +0.10s to
+# (scene end - crossfade - 0.13s), so the scene is captioned end to end and the only text-free
+# moment is the crossfade at the boundary. There is therefore no usable gap: the frame search
+# cannot succeed on these Shorts, which is why the matching-crop path exists.
+# (scene start, scene duration), crossfade 0.3s
 _karnak = [(0.0, 3.2), (2.9, 3.95), (6.55, 3.95), (10.2, 3.95), (13.85, 3.95)]
-_ev = [(a + 0.25, a + d - 0.3 - 0.25) for a, d in _karnak] + [(0.0, 2.6)]
+_ev = [(a + 0.10, a + d - 0.3 - 0.13) for a, d in _karnak]
 _g = gt._gaps((10.55, 13.80), _ev)
-ok(any(e - a >= 0.10 for a, e in _g), f"no usable gap in a silent-Short scene window: {_g}")
-ok(all(abs(e - 13.80) < 0.2 for a, e in _g), f"the gap is not the sliver at the scene end: {_g}")
-ok(gt._candidates(_g), "no candidate time came out of a real silent-Short window")
+ok(not any(e - a >= 0.10 for a, e in _g), f"the real caption geometry left a usable gap: {_g}")
+ok(not gt._candidates(_g), "a candidate time came out of a window the captions cover end to end")
 
 # 9. a scene with no gap of its own hands over to a clean neighbour, not straight to the still
 ok(gt.choose_scene(4, 5, [1, 2, 3, 4, 5], {}, None) == 4,
    "the neighbour path changed which scene is chosen in the first place")
+
+# 10. the matching clean image: the still, at the video's own crop and zoom
+if shutil.which("ffmpeg"):
+    import assemble as asm
+    from PIL import Image as _Image, ImageDraw as _ImageDraw
+    tmp2 = tempfile.mkdtemp()
+    try:
+        def art(path, hue, flip=False):
+            im = _Image.new("RGB", (1024, 1024), hue)
+            d = _ImageDraw.Draw(im)
+            for i in range(7):
+                x0 = 90 + i * 55
+                box = [x0, 120 + i * 110, 700 - i * 40, 330 + i * 110]
+                if flip:  # a different scene: same palette, different picture
+                    box = [1024 - box[2], 700 - box[3] + i * 40, 1024 - box[0], 940 - i * 40]
+                d.rectangle(box, fill=(240, 150, 40) if i % 2 else (30, 90, 160))
+            im.save(path)
+
+        still = __import__("pathlib").Path(os.path.join(tmp2, "scene1.png"))
+        other = __import__("pathlib").Path(os.path.join(tmp2, "scene2.png"))
+        art(still, (40, 80, 130))
+        art(other, (200, 40, 60), flip=True)
+        fr = 45  # 1.5s at 30fps
+        m = asm.shot_motion({"scenes": [{"shot": "wide"}], "shock_scene": 9}, 1, 0, 1, fr, False, False)
+        ok(m["z0"] < m["z1"], f"the fixture motion does not zoom: {m}")
+        fc = ("scale=3840:3840:force_original_aspect_ratio=increase,crop=2160:3840,split=1[s0];"
+              f"[s0]{asm.zoompan_of(m, fr)}:d={fr}:s=1080x1920:fps=30,format=yuv420p,setsar=1[v]")
+        vid = os.path.join(tmp2, "v.mp4")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-t", "1.5", "-i", str(still),
+                        "-filter_complex", fc, "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast",
+                        "-crf", "20", str(vid)], check=True, capture_output=True)
+        gt.VIDEO = __import__("pathlib").Path(vid)
+        ep = {"scenes": [{}], "scene_starts_s": [0.0], "scene_durs_s": [1.5], "scene_fade": 0.3,
+              "scene_motion": [dict(m)]}
+        got = gt._clean_match(ep, 1, still)
+        ok(got is not None, "the still could not be cropped to the video's own framing")
+        if got:
+            ref = os.path.join(tmp2, "ref.jpg")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0.05", "-i", str(vid),
+                            "-frames:v", "1", "-q:v", "2", ref], check=True, capture_output=True)
+            c = gt._corr(got, __import__("pathlib").Path(ref), box=(0, 0, 1080, 1300))
+            ok(c > 0.9, f"the matched crop does not reproduce the video's frame: {c:.2f}")
+        # a different scene's still must fail the composition check, so the plain still stands
+        wrong = gt._clean_match(ep, 1, other)
+        ok(wrong is None, "a still from another scene passed the composition check")
+        # an older build with no recorded motion cannot be matched at all
+        ok(gt._clean_match({"scenes": [{}], "scene_starts_s": [0.0]}, 1, still) is None,
+           "a build with no recorded motion still claimed a match")
+    finally:
+        gt.VIDEO = __import__("pathlib").Path("episode_final.mp4")
+        shutil.rmtree(tmp2, ignore_errors=True)
+else:
+    print("thumbnail matching crop: ffmpeg absent, end-to-end check skipped")
 
 if fails:
     print(f"{len(fails)} thumbnail-frame assertion(s) failed")
