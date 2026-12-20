@@ -1,132 +1,236 @@
 {
-  "story_sentence": "تبحث بسبوسة عن مأوى من العاصفة الترابية في الصحراء البيضاء، فتتبع ريشة وبوصلة تدلان على كهف، لتجد غراب مستقراً بداخلها فتجد لنفسها شقاً دافئاً بجانبه.",
-  "story_sentence_en": "Basbusa seeks shelter from a White Desert sandstorm, follows clues to a cave, finds Ghorab inside, and settles in a cozy adjacent nook.",
-  "want": "إيجاد مأوى آمن من العاصفة الترابية",
-  "problem": "العاصفة البيضاء تشتد والرؤية شبه معدومة",
-  "turn": "اكتشاف غراب ينام داخل الكهف الرئيسي",
-  "ending": "العثور على شق دافئ مجاور داخل نفس الصخرة",
+  "story_sentence": "بسبوسة تريد معرفة سر الغرفة السرية في معبد الكرنك، فيفتح الباب ويكشف أن الغراب استخدم الصوف ليصنع عشاً دافئاً لكتاكيت الحمام.",
+  "story_sentence_en": "Basbusa wants to solve the secret room mystery in Karnak temple, but when the stone door opens, she discovers Ghorab used the yarn to build a warm nest for baby pigeons.",
+  "want": "كشف سر الغرفة الحجرية وخيط الصوف",
+  "problem": "الباب مغلق والغراب يرفض التوضيح",
+  "turn": "الباب ينفتح ويكشف عش الحمام الصغير",
+  "ending": "بسبوسة تعتذر للغراب ويساعدانهما معاً",
   "clues": [
-    "ريشة سوداء غارسة في الرمل الأبيض",
-    "بوصلة برونزية على صخرة طباشيرية"
+    "مفتاح ذهبي يفتح القفل الحجري المصدي",
+    "عش صوف أحمر دافئ فوق الحجر القديم",
+    "فروخ حمام صغيرة تتجمع داخل العش الدافئ"
   ],
-  "open_end": "هل سيتقاسم غراب الدفء مع بسبوسة بعد استيقاظه؟",
-  "shock_scene": 4,
-  "title": "بسبوسة: العاصفة شديدة بس السر مدفون في الصحراء البيضاء! 🌪️🏜️",
-  "title_en": "Basbusa: The storm is fierce but the secret is buried in the White Desert!",
-  "surprise": "صخرة طباشيرية ضخمة على شكل مشروم تطفو معلقة في الهواء فوق رمال الصحراء البيضاء.",
-  "surprise_en": "A giant white chalk mushroom-shaped rock floating completely suspended in mid-air above the desert sand in the White Desert, with swirling white dust around it.",
+  "open_end": "كيف ستحمي بسبوسة وغراب الحمام في الشتاء؟",
+  "shock_scene": 7,
+  "title": "بسبوسة: دقائق قبل ما ينقطع الخيط في معبد الكرنك! 🏛️🧶 | الجزء 2",
+  "title_en": "Basbusa: Minutes Before the Yarn Breaks in Karnak! 🏛️🧶 | Part 2",
+  "surprise": "باب حجري سرّي ينفتح وحده في معبد الكرنك ويكشف غرفة صوف مشع",
+  "surprise_en": "A giant ancient stone door in Karnak temple swings open by itself, revealing a hidden chamber illuminated by glowing floating strands of red yarn with cartoon orange cat Basbusa in her blue scarf looking inside in astonishment.",
+  "end_question": "تفتكر غراب كان مظلوم من الأول؟",
+  "end_question_en": "Do you think Ghorab was misjudged from the start?",
+  "story_type": "silent_twist",
   "scenes": [
     {
-      "caption": "بسبوسة بتدور على مأوى في الصحراء",
-      "caption_en": "Basbusa looks for desert shelter.",
-      "image_prompt": "Wide shot in 2D Egyptian cartoon style: A giant white chalk mushroom-shaped rock is floating completely suspended in mid-air above the white sand dunes of the White Desert. A white sandstorm swirls in the background. Basbusa, a small orange cartoon cat with a blue scarf around her neck, stands below looking up in wonder. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant white chalk mushroom-shaped rock floating completely suspended in mid-air above the desert sand in the White Desert, with swirling white dust around it.",
+      "caption": "دقائق قبل ما ينقطع الخيط ونكشف سر الغرفة",
+      "caption_en": "Minutes before yarn breaks inside Karnak temple",
+      "image_prompt": "Wide shot inside Karnak Temple, a giant ancient stone door swings open by itself, revealing a hidden room illuminated by floating red yarn strands. Basbusa, a small cartoon orange cat with a blue scarf, stands at the threshold looking inside in shock. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant ancient stone door in Karnak temple swings open by itself, revealing a hidden chamber illuminated by glowing floating strands of red yarn with cartoon orange cat Basbusa in her blue scarf looking inside in astonishment.",
       "shot": "wide",
       "rival": false,
-      "hold": false
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "دقائق قبل ما ينقطع الخيط ونكشف سر الغرفة"
     },
     {
-      "caption": "ريشة سوداء غارسة في الرمل الأبيض",
-      "caption_en": "A black feather stuck in white sand.",
-      "image_prompt": "Detail insert shot in 2D cartoon style: A single large glossy black crow feather stuck upright in the fine white desert sand near a dark chalk cave entrance. Fine sand swirls around its base. No characters in the frame.",
+      "caption": "شوف القفل الحجري المصدي ومفتاح ذهبي بيفتح الباب",
+      "caption_en": "A golden key unlocking the rusty lock",
+      "image_prompt": "Extreme detail close-up shot of an ancient Egyptian stone door lock with a small shiny golden key inserted and turning inside the keyhole. No characters in the frame.",
       "shot": "detail",
       "rival": false,
-      "hold": false
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "شوف القفل الحجري المصدي ومفتاح ذهبي بيفتح الباب"
     },
     {
-      "caption": "بوصلة برونزية بتشير لجوه الكهف",
-      "caption_en": "A bronze compass points inside.",
-      "image_prompt": "Detail insert shot in 2D cartoon style: A small antique bronze compass resting on a smooth white chalk stone. Its glowing red needle points directly toward the shaded dark cave entrance. No characters in the frame.",
+      "caption": "إنت فاكرة إني سرقت الخيط عشان أضايقك يا بسبوسة",
+      "caption_en": "You thought I stole yarn to annoy you",
+      "image_prompt": "Over-the-shoulder shot from behind Basbusa looking up at Ghorab, a sly black crow sitting defensively on a pharaonic pillar inside the dim temple room.",
+      "shot": "over-shoulder",
+      "rival": true,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "إنت فاكرة إني سرقت الخيط عشان أضايقك يا بسبوسة"
+    },
+    {
+      "caption": "أومال ليه خبيت المفتاح وجمعت كل الصوف هنا",
+      "caption_en": "Then why did you hide the key here",
+      "image_prompt": "Reaction close-up shot of Basbusa the orange cat wearing her blue scarf, eyes wide with curiosity and suspicion as she questions the crow.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "أومال ليه خبيت المفتاح وجمعت كل الصوف هنا"
+    },
+    {
+      "caption": "بصي على عش صوف أحمر دافئ فوق الحجر",
+      "caption_en": "A warm red yarn nest built on stone",
+      "image_prompt": "Detail close-up shot of a cozy nest neatly woven from vibrant red yarn and dark feathers resting safely on a carved ancient Egyptian stone pedestal. No characters in frame.",
       "shot": "detail",
       "rival": false,
-      "hold": false
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "بصي على عش صوف أحمر دافئ فوق الحجر"
     },
     {
-      "caption": "غراب نايم ودفيان جوة الكهف",
-      "caption_en": "Ghorab sleeps warm inside the cave.",
-      "image_prompt": "Reaction shot close-up in 2D cartoon style: Inside the dark chalk cave, Ghorab the black crow is curled up sleeping soundly on a pile of colorful woven blankets. Basbusa, the orange cat with her blue scarf, has wide shocked eyes and ears back as she peeks from behind a chalk pillar.",
+      "caption": "وفيه فروخ حمام صغيرة تتجمع داخل العش دوت",
+      "caption_en": "Tiny baby pigeons snuggled in the nest",
+      "image_prompt": "Detail close-up shot of three cute tiny grey baby pigeon chicks chirping happily inside the red yarn nest. No characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "وفيه فروخ حمام صغيرة تتجمع داخل العش دوت"
+    },
+    {
+      "caption": "إنت عملت العش ده عشان تحمي الحمام الصغير",
+      "caption_en": "You built this nest to save chicks",
+      "image_prompt": "Medium reaction shot of Basbusa looking astonished and Ghorab standing beside the nest in the dim Karnak chamber. Basbusa's eyes are wide open with realization.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": true,
+      "speaker": "Basbusa",
+      "narration": "إنت عملت العش ده عشان تحمي الحمام الصغير"
+    },
+    {
+      "caption": "البرد كان هيموتهم وكان لازم أتصرف بسرعة للأسف",
+      "caption_en": "The cold would kill them, I acted fast",
+      "image_prompt": "Medium reaction shot of Basbusa looking astonished and Ghorab standing beside the nest in the dim Karnak chamber. Ghorab bows his head softly as Basbusa smiles warmly.",
       "shot": "reaction",
       "rival": true,
-      "hold": false
+      "hold": true,
+      "speaker": "Ghorab",
+      "narration": "البرد كان هيموتهم وكان لازم أتصرف بسرعة للأسف"
     },
     {
-      "caption": "بسبوسة لقت شق دافي في الصخرة",
-      "caption_en": "Basbusa found a cozy side nook.",
-      "image_prompt": "Low-angle shot in 2D cartoon style: Outside the main cave chamber, Basbusa the orange cat with her blue scarf is happily curled up inside a tiny, cozy natural shelf embedded in the side of the chalk rock, looking out safely at the howling sandstorm with a proud smile.",
+      "caption": "أنا آسفة يا غراب إني ظلمتك وشكيت فيك",
+      "caption_en": "I am sorry Ghorab, I misjudged you",
+      "image_prompt": "Low-angle shot looking up at Basbusa and Ghorab standing together near the stone nest pedestal in Karnak temple. Basbusa bows her head apologetically.",
       "shot": "low-angle",
-      "rival": false,
-      "hold": false
+      "rival": true,
+      "hold": true,
+      "speaker": "Basbusa",
+      "narration": "أنا آسفة يا غراب إني ظلمتك وشكيت فيك"
+    },
+    {
+      "caption": "يلا نساعد الحمام سوا قبل ما الليل يبرد هنا",
+      "caption_en": "Let us help the birds together tonight",
+      "image_prompt": "Low-angle shot looking up at Basbusa and Ghorab standing together near the stone nest pedestal in Karnak temple. Both look at the nest happily under the temple warm lights.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": true,
+      "speaker": "Ghorab",
+      "narration": "يلا نساعد الحمام سوا قبل ما الليل يبرد هنا"
     }
   ],
-  "end_question": "تفتكر غراب هيسيب بسبوسة في مكانها؟",
-  "end_question_en": "Do you think Ghorab will let Basbusa stay?",
-  "story_type": "silent_twist",
   "standalone": true,
-  "silent": true,
+  "silent": false,
+  "narrated": true,
+  "mystery_slot": true,
+  "part_no": 2,
+  "beat_scene": 7,
   "part": 0,
   "cliffhanger": "",
-  "premise_id": "white-desert-sandstorm",
-  "opening_line": "بسبوسة بتدور على مأوى في الصحراء",
-  "voice_s": 0,
-  "target_s": 15.8,
-  "art_style_idx": 0,
+  "premise_id": "karnak-temple-pigeon",
+  "opening_line": "دقائق قبل ما ينقطع الخيط ونكشف سر الغرفة",
+  "voice_style": "v2_dialogue_2voices",
+  "voice_name": "Leda+Charon",
+  "twist_silence_s": 0.7,
+  "voice_tempo": 1.0,
+  "voice_s": 40.5,
+  "art_style_idx": 1,
   "scene_starts_s": [
     0.0,
-    2.9,
-    6.55,
-    10.2,
-    13.85
+    4.31,
+    9.23,
+    12.53,
+    16.59,
+    19.99,
+    25.29,
+    28.78,
+    33.2,
+    37.17
   ],
   "scene_durs_s": [
-    3.2,
-    3.95,
-    3.95,
-    3.95,
-    3.95
+    4.613,
+    5.213,
+    3.608,
+    4.355,
+    3.698,
+    5.607,
+    3.789,
+    4.714,
+    4.267,
+    5.301
   ],
   "scene_fade": 0.3,
   "scene_motion": [
     {
       "z0": 1.12,
       "z1": 1.26,
-      "frames": 48
+      "frames": 69
     },
     {
       "z0": 1.0,
       "z1": 1.12,
-      "frames": 59
+      "frames": 78
     },
     {
       "z0": 1.22,
       "z1": 1.22,
       "pan": "ltr",
-      "frames": 59
+      "frames": 54
+    },
+    {
+      "z0": 1.1,
+      "z1": 1.4,
+      "frames": 66
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 56
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 84
     },
     {
       "z0": 1.15,
       "z1": 1.65,
       "shake": true,
-      "frames": 59
+      "frames": 115
     },
     {
-      "z0": 1.22,
-      "z1": 1.22,
-      "pan": "ltr",
-      "frames": 59
+      "z0": 1.12,
+      "z1": 1.24,
+      "frames": 142
+    },
+    {
+      "z0": 1.12,
+      "z1": 1.24,
+      "frames": 129
+    },
+    {
+      "z0": 1.12,
+      "z1": 1.24,
+      "frames": 160
     }
   ],
   "motion_style": "v2_cuts_pan_sfx",
-  "caption_style": "v4_scene_silent",
+  "caption_style": "v5_one_word",
   "music": "Curse of the Scarab",
-  "sfx_at_s": 0.35,
+  "sfx_at_s": 25.44,
   "opening_sfx": true,
+  "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_end": true,
   "loop_reuse_first": true,
-  "duration_s": 17.8,
-  "loop_ssim": 0.335,
-  "loop_luma_diff": 94.5,
+  "duration_s": 42.5,
+  "loop_ssim": 0.253,
+  "loop_luma_diff": 3.2,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -13.8,
+  "loop_audio_start_db": -16.8,
   "loop_ok": false
 }
