@@ -48,6 +48,42 @@ def _ends_clean(text: str) -> bool:
     return words[-1].strip(".,!?،؛:\"'()[]").lower() not in DANGLING
 
 
+MIN_ARABIC = 40  # the shortest Arabic half worth publishing beside a full English sentence
+
+
+def _english_ok(text: str) -> bool:
+    """Whether a phrase can stand as the English half.
+
+    main 2026-12-20: the 15Z Short published as "بسبوسة: ... | Basbusa" - the colon clause of
+    "Basbusa: The storm is fierce ..." is just the channel name, and the all-or-nothing builder
+    took it because it fit. An English half is a phrase about the story, never the name alone."""
+    words = [w for w in (text or "").split() if any(c.isalpha() for c in w)]
+    if len(words) < 3:
+        return False
+    if (text or "").strip().strip(".:!|").lower() in ("basbusa", "بسبوسة"):
+        return False
+    return _ends_clean(text)
+
+
+def _trim_to(text: str, room: int) -> str:
+    """The longest whole-word prefix of the Arabic inside `room`, keeping her name.
+
+    Only used to make room for the full English sentence, which is the format Sherif asked for:
+    the Arabic half gives way, never the English one and never her name."""
+    text = (text or "").strip()
+    if len(text) <= room:
+        return text
+    cut = text[:room].rstrip()
+    while cut and not _ends_clean(cut):
+        if " " not in cut:
+            return ""
+        cut = cut.rsplit(" ", 1)[0].rstrip()
+    cut = cut.strip(" -–—|,،")
+    if SUBJECT_AR not in cut or len(cut.split()) < 3:
+        return ""
+    return cut
+
+
 def fit_title(base: str, en: str, limit: int = LIMIT) -> str:
     """Arabic title, then the English one only when it fits WHOLE (main 2026-12-13).
 
@@ -70,9 +106,19 @@ def fit_title(base: str, en: str, limit: int = LIMIT) -> str:
     if comma and comma not in cands:
         cands.append(comma)
     for c in cands:
+        if not _english_ok(c):
+            continue  # a clause that is only her name is not an English half
         t = f"{base} | {c}"
-        if len(t) <= limit and _ends_clean(c):
+        if len(t) <= limit:
             return t
+    # The full English sentence is what the format wants, so the Arabic gives way for it rather
+    # than the English being dropped to a bare name.
+    if _english_ok(en):
+        room = limit - 3 - len(en)
+        if room >= MIN_ARABIC:
+            cut = _trim_to(base, room)
+            if cut:
+                return f"{cut} | {en}"
     return base
 
 

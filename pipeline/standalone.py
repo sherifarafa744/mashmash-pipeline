@@ -351,7 +351,8 @@ def title_shape():
 
 SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
               "speaker attribution", "clue mapping", "object mapping",
-              "caption_en over", "end_question too long", "title opens with the same word")
+              "caption_en over", "end_question too long", "title opens with the same word",
+              "100-character")
 
 # Main 2026-12-09: a problem worth another ask, but never worth the slot. The script loop
 # re-asks while one of these is open and, if it survives all three attempts, still publishes
@@ -814,6 +815,14 @@ def problems(ep):
         out.append("title must name بسبوسة: say what she does, e.g. 'بسبوسة بتنقذ...'")
     if "basbusa" not in (ep.get("title_en") or "").lower():
         out.append("title_en must name Basbusa: say what she does, e.g. 'Basbusa saves...'")
+    # main 2026-12-20: the 15Z Short went out as "بسبوسة: ... | Basbusa" because the pair did not
+    # fit and the builder kept the colon clause, which is only her name. The pair has to fit whole
+    # inside YouTube's 100 characters, so a title that eats the room is asked again - softly, so a
+    # long title can never cost the slot.
+    _en = (ep.get("title_en") or "").strip()
+    if title and _en and len(title) + 3 + len(_en) > 100:
+        out.append(f"title and title_en are {len(title) + 3 + len(_en)} characters together, over "
+                   f"YouTube's 100: shorten both so the English half fits whole (soft)")
     for i, sc in enumerate(scenes, 1):
         cap = (sc.get("caption") or "").strip()
         if mode.is_speaking():
