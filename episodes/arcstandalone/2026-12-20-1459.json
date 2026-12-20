@@ -1,0 +1,132 @@
+{
+  "story_sentence": "تبحث بسبوسة عن مأوى من العاصفة الترابية في الصحراء البيضاء، فتتبع ريشة وبوصلة تدلان على كهف، لتجد غراب مستقراً بداخلها فتجد لنفسها شقاً دافئاً بجانبه.",
+  "story_sentence_en": "Basbusa seeks shelter from a White Desert sandstorm, follows clues to a cave, finds Ghorab inside, and settles in a cozy adjacent nook.",
+  "want": "إيجاد مأوى آمن من العاصفة الترابية",
+  "problem": "العاصفة البيضاء تشتد والرؤية شبه معدومة",
+  "turn": "اكتشاف غراب ينام داخل الكهف الرئيسي",
+  "ending": "العثور على شق دافئ مجاور داخل نفس الصخرة",
+  "clues": [
+    "ريشة سوداء غارسة في الرمل الأبيض",
+    "بوصلة برونزية على صخرة طباشيرية"
+  ],
+  "open_end": "هل سيتقاسم غراب الدفء مع بسبوسة بعد استيقاظه؟",
+  "shock_scene": 4,
+  "title": "بسبوسة: العاصفة شديدة بس السر مدفون في الصحراء البيضاء! 🌪️🏜️",
+  "title_en": "Basbusa: The storm is fierce but the secret is buried in the White Desert!",
+  "surprise": "صخرة طباشيرية ضخمة على شكل مشروم تطفو معلقة في الهواء فوق رمال الصحراء البيضاء.",
+  "surprise_en": "A giant white chalk mushroom-shaped rock floating completely suspended in mid-air above the desert sand in the White Desert, with swirling white dust around it.",
+  "scenes": [
+    {
+      "caption": "بسبوسة بتدور على مأوى في الصحراء",
+      "caption_en": "Basbusa looks for desert shelter.",
+      "image_prompt": "Wide shot in 2D Egyptian cartoon style: A giant white chalk mushroom-shaped rock is floating completely suspended in mid-air above the white sand dunes of the White Desert. A white sandstorm swirls in the background. Basbusa, a small orange cartoon cat with a blue scarf around her neck, stands below looking up in wonder. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant white chalk mushroom-shaped rock floating completely suspended in mid-air above the desert sand in the White Desert, with swirling white dust around it.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة سوداء غارسة في الرمل الأبيض",
+      "caption_en": "A black feather stuck in white sand.",
+      "image_prompt": "Detail insert shot in 2D cartoon style: A single large glossy black crow feather stuck upright in the fine white desert sand near a dark chalk cave entrance. Fine sand swirls around its base. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "بوصلة برونزية بتشير لجوه الكهف",
+      "caption_en": "A bronze compass points inside.",
+      "image_prompt": "Detail insert shot in 2D cartoon style: A small antique bronze compass resting on a smooth white chalk stone. Its glowing red needle points directly toward the shaded dark cave entrance. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب نايم ودفيان جوة الكهف",
+      "caption_en": "Ghorab sleeps warm inside the cave.",
+      "image_prompt": "Reaction shot close-up in 2D cartoon style: Inside the dark chalk cave, Ghorab the black crow is curled up sleeping soundly on a pile of colorful woven blankets. Basbusa, the orange cat with her blue scarf, has wide shocked eyes and ears back as she peeks from behind a chalk pillar.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة لقت شق دافي في الصخرة",
+      "caption_en": "Basbusa found a cozy side nook.",
+      "image_prompt": "Low-angle shot in 2D cartoon style: Outside the main cave chamber, Basbusa the orange cat with her blue scarf is happily curled up inside a tiny, cozy natural shelf embedded in the side of the chalk rock, looking out safely at the howling sandstorm with a proud smile.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "تفتكر غراب هيسيب بسبوسة في مكانها؟",
+  "end_question_en": "Do you think Ghorab will let Basbusa stay?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "white-desert-sandstorm",
+  "opening_line": "بسبوسة بتدور على مأوى في الصحراء",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 0,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 48
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.335,
+  "loop_luma_diff": 94.5,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.8,
+  "loop_ok": false
+}
