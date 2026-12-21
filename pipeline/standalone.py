@@ -213,6 +213,57 @@ def _premise_avoid_text(n=3):
     return " ".join(p for p in parts if p)
 
 
+def _row_world(row):
+    return _premise_words(" ".join(str(row.get(k) or "") for k in ("setting", "opening_line", "title")))
+
+
+def today_rows(day=None):
+    """Every episode already built for one UTC day (both slots publish inside the same UTC day).
+
+    main 2026-12-21: the 17:00 Short and the 20:00 long used the same world on the same day,
+    Rashid and the mirrors, and the long was titled "Part 1" - so anyone who had watched the
+    Short had already seen the end of the story before its beginning. A repeated world inside
+    one day is now a rule, checked at script time where a re-ask costs nothing.
+    """
+    day = day or time.strftime("%Y-%m-%d", time.gmtime())
+    rows = []
+    try:
+        for line in (ROOT / "episode_log.jsonl").read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            if (r.get("publish_at") or "")[:10] == day:
+                rows.append(r)
+    except Exception:
+        pass
+    return rows
+
+
+def same_day_world(ep, day=None, share=2):
+    """Rule problems: this episode's world is already used in today's other slot.
+
+    Two ways to repeat: the same premise id, or a story whose setting, opening line and title
+    share distinctive words with the other slot's. The phrase below is in REASK_WORDS, so the
+    script loop asks again rather than failing; if it survives all three attempts the build
+    publishes with a flag, because continuity beats a strict review.
+    """
+    mine = _row_world({"setting": ep.get("setting") or "", "opening_line": ep.get("opening_line") or "",
+                       "title": ep.get("title") or ""})
+    out = []
+    for r in today_rows(day):
+        pid = r.get("premise_id")
+        if pid and ep.get("premise_id") and pid == ep["premise_id"]:
+            out.append(f"same world as today's other slot: premise '{pid}' already built today "
+                       f"({r.get('title')})")
+            continue
+        shared = mine & _row_world(r)
+        if len(shared) >= share:
+            out.append("same world as today's other slot (" + str(r.get("title")) + "): shares "
+                       + ", ".join(sorted(shared)))
+    return out
+
+
 def _premise_call(user: str) -> str:
     """One small Gemini call for premises. Separate from one_pass: the story system prompt is not
     the right instruction for writing seeds."""
@@ -297,13 +348,28 @@ def ensure_premises(min_unused: int = PREMISE_MIN_UNUSED, batch: int = PREMISE_B
 def pick_premise():
     path = ROOT / "premises.json"
     data = json.loads(path.read_text(encoding="utf-8"))
+    # main 2026-12-21: never hand this slot a world the other slot already used today.
+    _today = today_rows()
+    _today_ids = {r.get("premise_id") for r in _today if r.get("premise_id")}
+    _today_words = set()
+    for r in _today:
+        _today_words |= _row_world(r)
+
+    def used_today(p):
+        return p.get("id") in _today_ids or bool(_premise_words(p.get("setting")) & _today_words)
+
     for p in data["premises"]:
-        if not p.get("used_at"):
+        if not p.get("used_at") and not used_today(p):
             return p, data, path
     # main 2026-12-11: the pool ran dry and this used to kill the build (the 09Z slot was lost
     # in 30 seconds on exactly this). Continuity beats freshness: recycle the premise used
     # longest ago instead. The writer still sees the recent episodes, so it does not repeat them.
-    usable = [p for p in (data.get("premises") or []) if p.get("id")]
+    usable = [p for p in (data.get("premises") or []) if p.get("id") and not used_today(p)]
+    if not usable:
+        usable = [p for p in (data.get("premises") or []) if p.get("id")]
+        if usable:
+            print("PREMISE POOL: every premise is already used today - recycling from today's "
+                  "worlds rather than losing the slot", flush=True)
     if not usable:
         raise SystemExit("premises.json has no premises at all")
     avoid = _premise_words(_premise_avoid_text())
@@ -357,7 +423,7 @@ SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses
 # Main 2026-12-09: a problem worth another ask, but never worth the slot. The script loop
 # re-asks while one of these is open and, if it survives all three attempts, still publishes
 # the best attempt with its flag (continuity beats strict review).
-REASK_WORDS = ("face close-ups in a row",)
+REASK_WORDS = ("face close-ups in a row", "same world as today's other slot")
 
 
 def is_soft(err: str) -> bool:
@@ -866,6 +932,8 @@ def problems(ep):
     # Whether the surprise is actually in the first frame is judged on the image itself
     # by charcheck.py (the prompt is English, the surprise Arabic - text matching is
     # useless here).
+    # main 2026-12-21: one world per day, across both slots.
+    out.extend(same_day_world(ep))
     return out
 
 
@@ -1132,6 +1200,8 @@ def main() -> None:
             if _dropped:
                 print(f"silent slot: dropped narration from {_dropped} scene(s)", flush=True)
         repair_titles(ep)
+        ep["premise_id"] = premise["id"]
+        ep.setdefault("setting", premise.get("setting") or "")
         errs = problems(ep)
         if not errs:
             break
@@ -1150,6 +1220,15 @@ def main() -> None:
         print("publishing the best attempt with soft rule problems (flagged):", errs, flush=True)
     if ep is None:
         raise SystemExit(f"standalone script failed the rules after 3 attempts: {errs}")
+    _same = same_day_world(ep)
+    try:
+        (ROOT / "same_day_world.json").write_text(
+            json.dumps({"problems": _same}, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+    if _same:
+        print("SAME-DAY WORLD FLAG (publishing anyway, review after): " + "; ".join(_same),
+              flush=True)
 
     # The image model draws from English, so the surprise is attached to scene 1 verbatim.
     se = (ep.get("surprise_en") or "").strip()

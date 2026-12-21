@@ -98,6 +98,14 @@ for step in STEPS:
             flags.append("similarity")
         if chk.returncode != 0:
             flags.append("character")
+        # main 2026-12-21: one world per day. The script step re-asks when a premise or a setting
+        # was already used by today's other slot; if it survived, the review must see it.
+        try:
+            _sd = _json.loads((pathlib.Path("same_day_world.json")).read_text(encoding="utf-8"))
+            if _sd.get("problems"):
+                flags.append("same_world")
+        except Exception:
+            pass
         # main 2026-12-21: every cat in a scene must be Basbusa (orange coat, blue scarf). The
         # rule flags and never stops; a note in the log is not enough, because a note does not
         # reach the review that reads the flags.
