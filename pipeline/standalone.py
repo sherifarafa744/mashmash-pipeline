@@ -925,6 +925,36 @@ def repair_title(title: str, title_en: str):
     return out_ar, out_en, notes
 
 
+SILENT_BRIEF = (
+    "SILENT EPISODE - READ THIS FIRST. Nothing is spoken and nothing is voiced. Every scene has "
+    "NO \"narration\" field and no voiceover, dialogue or spoken line of any kind: do not write "
+    "one, not even an empty one. A scene carries exactly: caption (Arabic, the on-screen beat), "
+    "caption_en (the same beat in English), image_prompt, shot, rival, hold. The story is told by "
+    "the pictures and those two captions alone.\n\n"
+)
+
+
+def silent_prefix(speaking: bool) -> str:
+    """What goes in front of the script brief (main 2026-12-21)."""
+    return "" if speaking else SILENT_BRIEF
+
+
+def strip_silent_narration(ep: dict) -> int:
+    """Remove any narration a silent-slot script still wrote; return how many scenes it touched.
+
+    main 2026-12-21: the 15Z build died three attempts in a row on "scene N has narration (silent
+    format has no voice)". The brief already said "no voiceover, no spoken narration", but it sat
+    late in a long prompt while the JSON schema still showed a narration field, and the model
+    filled it. A silent episode has no use for that field anywhere downstream, so a script that
+    carries one is made silent rather than losing the slot - and the caption rules still have to
+    pass, so a story that lived only in the narration still fails on its captions."""
+    n = 0
+    for sc in ep.get("scenes") or []:
+        if isinstance(sc, dict) and sc.pop("narration", None) is not None:
+            n += 1
+    return n
+
+
 def repair_titles(ep: dict) -> dict:
     """Apply repair_title to an attempt before the rules see it, printing what it did."""
     t, te, notes = repair_title(ep.get("title") or "", ep.get("title_en") or "")
@@ -1052,6 +1082,7 @@ def main() -> None:
             "that is unmistakable in the first frame, short beat captions in Arabic with the "
             "English under them, the Egyptian place, exactly one orange cat, no part number, "
             "no part number, no continuation hook words. " + mode_note)
+    user = silent_prefix(mode.is_speaking()) + user
     ep, errs, best = None, None, None
     for attempt in range(3):
         txt = one_pass(user if attempt == 0 else
@@ -1062,6 +1093,10 @@ def main() -> None:
             errs = f"unparseable JSON ({e})"
             print("attempt", attempt + 1, "unparseable:", e, flush=True)
             continue
+        if not mode.is_speaking():
+            _dropped = strip_silent_narration(ep)
+            if _dropped:
+                print(f"silent slot: dropped narration from {_dropped} scene(s)", flush=True)
         repair_titles(ep)
         errs = problems(ep)
         if not errs:
