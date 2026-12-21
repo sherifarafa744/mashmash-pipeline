@@ -68,6 +68,22 @@ ok(len(base7) + 3 + len(en7) > up.LIMIT, "the fixture does not exercise the clau
 ok(t.endswith("| Basbusa runs from the storm"), f"the comma clause was not used: {t!r}")
 ok(len(t) <= up.LIMIT, f"the clause title is over the limit: {len(t)}")
 
+# 8. a two-part title: the English half sits BEFORE the part marker (2026-12-21 18Z)
+ep2 = {"opening_line": "بسبوسة في رشيد", "scenes": [{"caption": "بسبوسة"}]}
+two_part = "مين هينقذ بسبوسة في رشيد؟ 🪞 | الجزء 1 | Who saves Basbusa in Rashid? 🪞 | Part 1"
+ok(up.assert_subject(ep2, two_part) == two_part,
+   "a two-part title with its English before the marker was rejected")
+try:
+    up.assert_subject(ep2, "بسبوسة في رشيد | The mirror house | Part 1")
+    ok(False, "a subjectless English half passed on a two-part title")
+except SystemExit:
+    pass
+
+# 9. when the subject check fails, the part marker survives the fallback
+fb = up.finalize_title(ep2, "بسبوسة في رشيد | الجزء 1", "The mirror house | Part 1")
+ok(fb.endswith("| الجزء 1"), f"the fallback dropped the part marker: {fb!r}")
+ok("Basbusa" not in fb, f"the fallback kept a subjectless English half: {fb!r}")
+
 if fails:
     print(f"{len(fails)} title-format assertion(s) failed")
     raise SystemExit(1)
