@@ -218,11 +218,10 @@
     }
   ],
   "motion_style": "v2_cuts_pan_sfx",
-  "caption_style": "v5_one_word",
+  "caption_style": "v4_scene_silent",
   "music": "Curse of the Scarab",
   "sfx_at_s": 25.11,
   "opening_sfx": true,
-  "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_end": true,

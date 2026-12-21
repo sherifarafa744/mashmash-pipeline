@@ -52,7 +52,17 @@ def stats(path) -> dict:
     colours = len(set(small.getdata()))
     edge = ImageStat.Stat(luma.filter(ImageFilter.FIND_EDGES)).mean[0]
     sat = ImageStat.Stat(im.convert("HSV").split()[1]).mean[0]
-    return {"flat": round(flat, 3), "colours": colours, "edge": round(edge, 1), "sat": round(sat, 1)}
+    # main 2026-12-21: flatness and colour count both passed a Short whose reviewer saw three or
+    # four renderings in one 18-second video. A coarse palette histogram catches what those two
+    # miss: the same drawing rendered flat, soft and 3D-ish has a different palette in each.
+    q = im.resize((64, 64)).quantize(colors=64, method=Image.MEDIANCUT).convert("RGB")
+    hist = [0.0] * 64
+    for r, g, b in q.getdata():
+        hist[(r // 64) * 16 + (g // 64) * 4 + (b // 64)] += 1.0
+    total = sum(hist) or 1.0
+    hist = [round(h / total, 4) for h in hist]
+    return {"flat": round(flat, 3), "colours": colours, "edge": round(edge, 1), "sat": round(sat, 1),
+            "hist": hist}
 
 
 def spread(rows: list) -> dict:
@@ -113,6 +123,15 @@ def numeric_outliers(rows: dict, shots: dict = None, mad_k: float = 3.0) -> list
     cols = [r["colours"] for r in keep.values()]
     mf, mc = median(flats), median(cols)
     mad = median([abs(f - mf) for f in flats]) or 0.02
+    # Palette distance: how far each scene's colour mix sits from the set's median mix.
+    hists = {n: r.get("hist") for n, r in keep.items() if isinstance(r.get("hist"), list)}
+    hd, hmed, hmad = {}, 0.0, 0.0
+    if len(hists) >= 4:
+        hmed = [median([h[i] for h in hists.values()]) for i in range(64)]
+        hd = {n: round(sum(abs(h[i] - hmed[i]) for i in range(64)), 4) for n, h in hists.items()}
+        hmed_d = median(list(hd.values()))
+        hmad = median([abs(v - hmed_d) for v in hd.values()]) or 0.01
+        hd = {n: v for n, v in hd.items() if v > max(hmed_d + mad_k * hmad, 0.35)}
     out = []
     for n, r in keep.items():
         # Two-sided on both measures. The review of the Aswan episode put the drift at BOTH ends:
@@ -120,7 +139,8 @@ def numeric_outliers(rows: dict, shots: dict = None, mad_k: float = 3.0) -> list
         # 21.5 s (1384 colours, 0.45). A rule that only caught the "too simple" end would have
         # missed the painted cat, which is the more visible of the two.
         if (r["flat"] > mf + mad_k * mad
-                or (mc and (r["colours"] < 0.6 * mc or r["colours"] > 1.6 * mc))):
+                or (mc and (r["colours"] < 0.6 * mc or r["colours"] > 1.6 * mc))
+                or n in hd):
             out.append(n)
     return sorted(out)
 

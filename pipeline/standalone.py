@@ -352,7 +352,7 @@ def title_shape():
 SOFT_WORDS = ("(soft)", "over 30 words", "over 40 words", "uses ترام", "uses ساقية", "caption too long", "caption over",
               "speaker attribution", "clue mapping", "object mapping",
               "caption_en over", "end_question too long", "title opens with the same word",
-              "100-character")
+              "100-character", "different shots", "nearly the same picture")
 
 # Main 2026-12-09: a problem worth another ask, but never worth the slot. The script loop
 # re-asks while one of these is open and, if it survives all three attempts, still publishes
@@ -819,6 +819,12 @@ def problems(ep):
     # fit and the builder kept the colon clause, which is only her name. The pair has to fit whole
     # inside YouTube's 100 characters, so a title that eats the room is asked again - softly, so a
     # long title can never cost the slot.
+    # main 2026-12-21, from Sherif's review of 803PEr-xRlI: the Short was five scenes that read as
+    # two pictures in 18 seconds. The cut count is the assembler's business, but a set of scenes
+    # that all frame the same thing cannot look like more than one picture however often it is cut,
+    # so the script is asked for framing variety and for scenes that are actually different.
+    if not mode.is_long():
+        out.extend(variety_problems(scenes))
     _en = (ep.get("title_en") or "").strip()
     if title and _en and len(title) + 3 + len(_en) > 100:
         out.append(f"title and title_en are {len(title) + 3 + len(_en)} characters together, over "
@@ -953,6 +959,34 @@ def strip_silent_narration(ep: dict) -> int:
         if isinstance(sc, dict) and sc.pop("narration", None) is not None:
             n += 1
     return n
+
+
+def variety_problems(scenes: list, min_shots: int = 4, overlap: float = 0.72) -> list:
+    """Why a Short's scenes would read as one picture (main 2026-12-21).
+
+    From Sherif's review of 803PEr-xRlI: five scenes, 18 seconds, and the whole thing looked like
+    two pictures. However often the assembler cuts, a set that frames the same thing and describes
+    the same picture cannot look like more than one image, so the script is asked for framing
+    variety and for scenes that are actually different. Soft: this asks again, it never costs a
+    slot."""
+    out = []
+    shots = [(sc.get("shot") or "").strip().lower() for sc in scenes]
+    if len({x for x in shots if x}) < min_shots:
+        out.append(f"a 5-scene Short needs at least {min_shots} different shots, this has "
+                   f"{sorted({x for x in shots if x})}: the same framing repeated reads as one "
+                   f"still picture (soft)")
+    prompts = [" ".join((sc.get("image_prompt") or "").lower().split()) for sc in scenes]
+    for a in range(len(prompts)):
+        for b in range(a + 1, len(prompts)):
+            wa, wb = set(prompts[a].split()), set(prompts[b].split())
+            if len(wa) >= 8 and len(wb) >= 8:
+                j = len(wa & wb) / max(1, len(wa | wb))
+                if j > overlap:
+                    out.append(f"scenes {a + 1} and {b + 1} describe nearly the same picture "
+                               f"({j:.0%} the same words): change the framing or the place so the "
+                               f"episode does not read as one image (soft)")
+                    break
+    return out
 
 
 def repair_titles(ep: dict) -> dict:

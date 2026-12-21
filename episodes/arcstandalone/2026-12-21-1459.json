@@ -1,0 +1,133 @@
+{
+  "story_sentence": "بسبوسة عايزة تخرج من البيت العثماني في رشيد، لكن المرايا بتحبسها، لحد ما بتكتشف شباك ورا الزجاج",
+  "story_sentence_en": "Basbusa wants to escape the Ottoman house in Rashid, but mirrors trap her, until she discovers a window behind the glass.",
+  "want": "الخروج من البيت العثماني",
+  "problem": "المرايا بتحبسها في متاهة انعكاسات",
+  "turn": "بسبوسة بتزق الإطار بايديها",
+  "ending": "بلاقي شباك حقيقي بيفتح على الشارع",
+  "clues": [
+    "إطار المرايا المخلوع ع الحيطة",
+    "شق صغير ورا الزجاج"
+  ],
+  "open_end": "إيه اللي ورا الشباك؟",
+  "shock_scene": 4,
+  "title": "بسبوسة تهرب من بيت المرايا في رشيد 🪞🐱",
+  "title_en": "Basbusa escapes the mirror house in Rashid",
+  "surprise": "مرايا عملاقة في صالة بيت عثماني بتسحب الانعكاسات",
+  "surprise_en": "Giant mirrors in an old Ottoman house hall trapping reflections",
+  "scenes": [
+    {
+      "caption": "مرايا رشيد بتحبس بسبوسة جواها!",
+      "caption_en": "Rashid mirrors trap Basbusa inside!",
+      "image_prompt": "A whole Ottoman house hall in Rashid with giant mirrors on the wall trapping reflections, Basbusa the small orange cat with a blue scarf standing in front of the glass looking shocked, 2D cartoon style, clean shapes, painted backgrounds THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: Giant mirrors in an old Ottoman house hall trapping reflections",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة بتدور على مخرج ومش لاقية",
+      "caption_en": "Basbusa searches for an exit in vain",
+      "image_prompt": "Basbusa the orange cat with her blue scarf, ears back, eyes wide with worry, looking at the giant mirrors in the dark hall",
+      "shot": "close-up",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "إطار المرايا المخلوع ع الحيطة",
+      "caption_en": "The loose mirror frame on the wall",
+      "image_prompt": "A close-up of the loose wooden mirror frame on the wall with a crack, no characters",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "غراب بيلخبطها ويشير للمرايا بيك",
+      "caption_en": "Ghorab confuses her and points at the glass",
+      "image_prompt": "Ghorab the sly black crow pointing his beak at the mirror edge while Basbusa watches closely, low angle shot inside the old hall",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": true
+    },
+    {
+      "caption": "بسبوسة بتزق الإطار وتلاقي الشباك",
+      "caption_en": "Basbusa pushes the frame and finds the window",
+      "image_prompt": "Basbusa pushing open a small hidden window behind the tilted mirror frame into the bright street, soft push in, warm dust light",
+      "shot": "reaction",
+      "rival": false,
+      "hold": true
+    }
+  ],
+  "end_question": "هربت ولا لسه؟",
+  "end_question_en": "Did she escape yet?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "rashid-mirror-room",
+  "narrated": null,
+  "mystery_slot": null,
+  "part_no": null,
+  "opening_line": "مرايا رشيد بتحبس بسبوسة جواها!",
+  "reworked": true,
+  "art_style_idx": 2,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 48
+    },
+    {
+      "z0": 1.1,
+      "z1": 1.4,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 119
+    },
+    {
+      "z0": 1.12,
+      "z1": 1.24,
+      "frames": 119
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.209,
+  "loop_luma_diff": 5.6,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.6,
+  "loop_ok": false
+}

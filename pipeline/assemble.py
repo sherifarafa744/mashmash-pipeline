@@ -50,6 +50,30 @@ def max_piece() -> float:
     return 4.0 if os.environ.get("STATIC_RETRY") == "1" else 5.5
 
 
+MIN_SHOTS = 6  # a Short is never fewer pieces than this (Sherif 2026-12-21: it read as a still)
+
+
+def piece_counts(piece_d: list, piece_hold: list, long_slot: bool = False) -> list:
+    """How many pieces each scene is cut into, with a Short's floor applied.
+
+    main 2026-12-21: the 17:00 Short read as two pictures in 18 seconds and Sherif asked for at
+    least six shots in a Short. The top-up cuts the same stills sooner - no extra image, no extra
+    spend, nothing that can delay the slot - and it prefers the longest non-hold scene so a held
+    beat keeps its single slow push."""
+    n = len(piece_d)
+    ks = [shot_count(piece_d[i], piece_hold[i] if i < len(piece_hold) else False, i == 0)
+          for i in range(n)]
+    if long_slot or sum(ks) >= MIN_SHOTS:
+        return ks
+    while sum(ks) < MIN_SHOTS:
+        cands = [x for x in range(n)
+                 if not (piece_hold[x] if x < len(piece_hold) else False) and piece_d[x] >= 2.0]
+        cands = cands or list(range(n))
+        j = max(cands, key=lambda x: (piece_d[x], -x))
+        ks[j] += 1
+    return ks
+
+
 def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
     """How many moving pieces one scene is cut into (main 2026-12-13).
 
@@ -230,6 +254,17 @@ def main() -> None:
     ep["scene_fade"] = fade  # the thumbnail needs the crossfade length: it is the first moment a
                              # scene is fully itself, and the caption is on screen by then
     scene_motion = []
+    # main 2026-12-21: the 17:00 Short was five scenes cut into two visible pieces in 17.8s and
+    # read as a still picture. Sherif asked for at least six shots in a Short, and for more shots
+    # over a perfectly consistent look if the two ever compete. The top-up cuts the SAME stills
+    # sooner - no extra image is drawn, so it costs nothing and cannot delay the slot.
+    _piece_d = [durs[i - 1] + (last_extra if i == n else 0.0) for i in range(1, n + 1)]
+    _piece_hold = [bool((ep["scenes"][i - 1] or {}).get("hold")) if i - 1 < len(ep["scenes"]) else False
+                   for i in range(1, n + 1)]
+    _ks = piece_counts(_piece_d, _piece_hold, long_slot=_mode.is_long())
+    if sum(_ks) > sum(shot_count(_piece_d[i], _piece_hold[i], i == 0) for i in range(n)):
+        print(f"shots: {n} scene(s) cut into {sum(_ks)} pieces (minimum {MIN_SHOTS} for a Short)",
+              flush=True)
     for i, img in enumerate(scenes, 1):
         d = durs[i - 1] + (last_extra if i == n else 0.0)
         total_frames = int(round(d * 30)) + 1
@@ -238,7 +273,7 @@ def main() -> None:
         _sc = ep["scenes"][i - 1] if i - 1 < len(ep["scenes"]) else {}
         _hold = bool(_sc.get("hold"))
         _hold_second = _hold and i >= 2 and bool(ep["scenes"][i - 2].get("hold")) and not ep["scenes"][i - 2].get("_second")
-        k = shot_count(d, _hold, i == 1)
+        k = _ks[i - 1]
 
         cuts = [int(total_frames * j / k) for j in range(k + 1)]
         chains, labels, first_motion = [], [], None
