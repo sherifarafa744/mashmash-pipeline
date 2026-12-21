@@ -164,12 +164,14 @@ def assert_subject(ep, title: str) -> str:
     arabic = title.split(" | ", 1)[0]
     if SUBJECT_AR not in arabic:
         raise SystemExit(f"title does not name its subject ({SUBJECT_AR}): {title!r}")
-    # Only the LAST pipe segment can be the English half, and only when it actually has Latin
-    # letters. An Arabic title ends with " | الجزء 2", and treating that as English demanded
-    # "Basbusa" inside "الجزء 2" - which is how the 2026-12-14 18Z slot was lost 15 seconds
-    # before its publish.
-    tail = title.rsplit(" | ", 1)[1] if " | " in title else ""
-    if any(c.isascii() and c.isalpha() for c in tail) and SUBJECT_EN.lower() not in tail.lower():
+    # The English half is any pipe segment with Latin letters, except a bare part marker. Reading
+    # only the LAST segment is how the 2026-12-21 18Z title lost both its English sentence and its
+    # part number: the title ended "| Who saves Basbusa in Rashid? | Part 1", the check demanded
+    # "Basbusa" inside "Part 1", failed, and the fallback published the Arabic alone.
+    latin = [seg.strip() for seg in title.split(" | ")[1:]
+             if any(c.isascii() and c.isalpha() for c in seg)
+             and not re.fullmatch(r"(?:Part|الجزء)\s*\d+", seg.strip(), re.I)]
+    if latin and SUBJECT_EN.lower() not in " ".join(latin).lower():
         raise SystemExit(f"title's English half does not name the subject ({SUBJECT_EN}): {title!r}")
     return title
 
@@ -203,7 +205,13 @@ def finalize_title(ep, base: str, en: str):
         return assert_subject(ep, assert_title(title))
     except SystemExit as e:
         _flag_title(str(e))
+    # Dropping the English half must not drop the part marker with it: the 2026-12-21 18Z title
+    # published as the Arabic alone, so nothing in it said Part 1.
     arabic = title.split(" | ", 1)[0]
+    part = next((seg.strip() for seg in title.split(" | ")[1:]
+                 if re.fullmatch(r"(?:Part|الجزء)\s*\d+", seg.strip(), re.I)), "")
+    if part and len(arabic) + 3 + len(part) <= LIMIT:
+        arabic = f"{arabic} | {part}"
     try:
         return assert_subject(ep, assert_title(arabic))
     except SystemExit as e:
