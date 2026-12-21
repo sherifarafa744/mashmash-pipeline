@@ -98,6 +98,15 @@ for step in STEPS:
             flags.append("similarity")
         if chk.returncode != 0:
             flags.append("character")
+        # main 2026-12-21: every cat in a scene must be Basbusa (orange coat, blue scarf). The
+        # rule flags and never stops; a note in the log is not enough, because a note does not
+        # reach the review that reads the flags.
+        try:
+            _cc = _json.loads((pathlib.Path("charcheck_report.json")).read_text(encoding="utf-8"))
+            if _cc.get("cast_flags"):
+                flags.append("cast")
+        except Exception:
+            pass
         if cl.returncode == 2:
             raise SystemExit("hard checklist rule broken: the episode is not uploaded")
         if cl.returncode != 0:

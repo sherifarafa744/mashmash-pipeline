@@ -196,6 +196,59 @@ def cast_problems(rows, cast: str = ""):
     return out
 
 
+def cat_palette_flags(rows, cast: str = "", shots=None):
+    """Every cat in a scene must be Basbusa: orange coat, blue scarf (main 2026-12-21).
+
+    A FLAG, never a stop. The rule is decided in code from the vision answer's per-cat list, so
+    it reads the same on every build; the model only reports coat, eyes and scarf.
+
+    Why it exists: the 2026-12-21 18Z episode drew five cats in ten scenes and none of them was
+    Basbusa (black with amber eyes, cream with blue eyes, black with black eyes, cream with green
+    eyes and a scarf). cast_problems named all five and the build published, because a note is not
+    a flag. cast_problems also exempts a coat the episode's cast names; this rule does not, it
+    labels that cat "named_in_cast" so a reviewer can dismiss it in one glance.
+
+    A pixel-only version was tried first and does not work: the scenes are lit with an orange
+    floor and wall, so an orange share of the frame measures the room, not the cat (a frame whose
+    only cat is cream measured 0.55 orange, higher than a frame with Basbusa in it at 0.58).
+    """
+    shots = shots or {}
+    cast_l = (cast or "").lower()
+    out = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        if shots.get(r.get("scene")) == "detail":
+            continue  # an insert must hold no cat at all, and violations already says so
+        cats = r.get("cats")
+        if not isinstance(cats, list):
+            continue
+        for c in cats:
+            if not isinstance(c, dict):
+                continue
+            coat = str(c.get("coat") or "").lower().strip()
+            eyes = str(c.get("eyes") or "").lower().strip()
+            scarf = c.get("scarf") is True
+            if coat in BASBUSA["coats"] and scarf:
+                if eyes and eyes not in BASBUSA["eyes"] and eyes != "other":
+                    out.append({"scene": r.get("scene"), "cat": c,
+                                "problem": f"an orange cat with {eyes} eyes - Basbusa's are amber"})
+                continue
+            why = []
+            if coat not in BASBUSA["coats"]:
+                why.append(f"{coat or 'unknown'} coat")
+            if not scarf:
+                why.append("no blue scarf")
+            elif coat not in BASBUSA["coats"]:
+                why.append("wearing Basbusa's blue scarf")
+            flag = {"scene": r.get("scene"), "cat": c,
+                    "problem": "a cat that is not Basbusa: " + " and ".join(why)}
+            if coat and coat in cast_l:
+                flag["named_in_cast"] = True
+            out.append(flag)
+    return out
+
+
 def main() -> None:
     imgs = scene_images()
     if not imgs:
@@ -301,8 +354,9 @@ def main() -> None:
     except Exception:
         pass
     notes = cast_problems(rows, cast)
+    cast_flags = cat_palette_flags(rows, cast, shots)
     report = {"status": "checked", "scenes_checked": len(rows), "violations": bad,
-              "cast_notes": notes, "cast": cast, "stop": bool(bad)}
+              "cast_notes": notes, "cast_flags": cast_flags, "cast": cast, "stop": bool(bad)}
     (ROOT / "charcheck_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("CHARACTER CHECK:", "STOP" if bad else "OK", f"- {len(rows)} scene(s) checked")
     if notes:
@@ -310,6 +364,11 @@ def main() -> None:
               flush=True)
         for n in notes:
             print("  cast note:", n, flush=True)
+    if cast_flags:
+        print(f"CAST FLAG (publishing anyway, review after): {len(cast_flags)} cat(s) that are "
+              f"not Basbusa", flush=True)
+        for f in cast_flags:
+            print("  cast flag:", f, flush=True)
     for b in bad:
         print("  violation:", b)
     if bad:
