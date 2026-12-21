@@ -1,236 +1,236 @@
 {
-  "story_sentence": "بسبوسة تريد معرفة سر الغرفة السرية في معبد الكرنك، فيفتح الباب ويكشف أن الغراب استخدم الصوف ليصنع عشاً دافئاً لكتاكيت الحمام.",
-  "story_sentence_en": "Basbusa wants to solve the secret room mystery in Karnak temple, but when the stone door opens, she discovers Ghorab used the yarn to build a warm nest for baby pigeons.",
-  "want": "كشف سر الغرفة الحجرية وخيط الصوف",
-  "problem": "الباب مغلق والغراب يرفض التوضيح",
-  "turn": "الباب ينفتح ويكشف عش الحمام الصغير",
-  "ending": "بسبوسة تعتذر للغراب ويساعدانهما معاً",
+  "story_sentence": "بسبوسة عايزة تخرج من بيت رشيد، بس المرايا بتكرر نفس الأوضة، فبتبص ورا الإطار وبتكتشف سر الشباك المقفول، والجزء التاني بيكشف الحقيقة.",
+  "story_sentence_en": "Basbusa wants to exit Rashid's house, but mirrors trap her, so she checks behind the frame.",
+  "want": "الخروج من البيت",
+  "problem": "المرايا بتكرر نفس الأوضة",
+  "turn": "بتبص ورا الإطار وبتكتشف سر الشباك المقفول",
+  "ending": "بتكتشف سر الشباك المقفول",
   "clues": [
-    "مفتاح ذهبي يفتح القفل الحجري المصدي",
-    "عش صوف أحمر دافئ فوق الحجر القديم",
-    "فروخ حمام صغيرة تتجمع داخل العش الدافئ"
+    "مرايا قديمة تعكس غرفة مش موجودة في البيت",
+    "صوت هواء بارد بيعدي من ورا الإطار الخشبي",
+    "أثر مخلب قديم على تربيزة تراب تحت الإطار"
   ],
-  "open_end": "كيف ستحمي بسبوسة وغراب الحمام في الشتاء؟",
-  "shock_scene": 7,
-  "title": "بسبوسة: دقائق قبل ما ينقطع الخيط في معبد الكرنك! 🏛️🧶 | الجزء 2",
-  "title_en": "Basbusa: Minutes Before the Yarn Breaks in Karnak! 🏛️🧶 | Part 2",
-  "surprise": "باب حجري سرّي ينفتح وحده في معبد الكرنك ويكشف غرفة صوف مشع",
-  "surprise_en": "A giant ancient stone door in Karnak temple swings open by itself, revealing a hidden chamber illuminated by glowing floating strands of red yarn with cartoon orange cat Basbusa in her blue scarf looking inside in astonishment.",
-  "end_question": "تفتكر غراب كان مظلوم من الأول؟",
-  "end_question_en": "Do you think Ghorab was misjudged from the start?",
-  "story_type": "silent_twist",
+  "open_end": "إيه اللي ورا الشباك المقفول في البيت العثماني؟",
+  "shock_scene": 9,
+  "title": "مين هينقذ بسبوسة في رشيد؟ 🪞 | الجزء 1",
+  "title_en": "Who saves Basbusa in Rashid? 🪞 | Part 1",
+  "surprise": "مرايا كبيرة في الصالة بتعكس أوضة تانية مش موجودة في البيت.",
+  "surprise_en": "A huge mirror in the old Rashid hall reflects a missing second room.",
   "scenes": [
     {
-      "caption": "دقائق قبل ما ينقطع الخيط ونكشف سر الغرفة",
-      "caption_en": "Minutes before yarn breaks inside Karnak temple",
-      "image_prompt": "Wide shot inside Karnak Temple, a giant ancient stone door swings open by itself, revealing a hidden room illuminated by floating red yarn strands. Basbusa, a small cartoon orange cat with a blue scarf, stands at the threshold looking inside in shock. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant ancient stone door in Karnak temple swings open by itself, revealing a hidden chamber illuminated by glowing floating strands of red yarn with cartoon orange cat Basbusa in her blue scarf looking inside in astonishment.",
+      "caption": "فين باب الخروج من الصالة دي يا غراب؟",
+      "caption_en": "Old mirror reflects missing room.",
+      "image_prompt": "A close-up of the big mirror in the dark hall, dust in the light, reflecting a strange second room, Basbusa with her blue scarf standing in front of it in 2D cartoon style. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A huge mirror in the old Rashid hall reflects a missing second room.",
       "shot": "wide",
       "rival": false,
       "hold": false,
       "speaker": "Basbusa",
-      "narration": "دقائق قبل ما ينقطع الخيط ونكشف سر الغرفة"
+      "narration": "فين باب الخروج من الصالة دي يا غراب؟"
     },
     {
-      "caption": "شوف القفل الحجري المصدي ومفتاح ذهبي بيفتح الباب",
-      "caption_en": "A golden key unlocking the rusty lock",
-      "image_prompt": "Extreme detail close-up shot of an ancient Egyptian stone door lock with a small shiny golden key inserted and turning inside the keyhole. No characters in the frame.",
+      "caption": "البيت دا ملوش باب خروج يا قطة.",
+      "caption_en": "Why does this mirror repeat rooms?",
+      "image_prompt": "Ghorab the sly black crow perched on a wooden stool inside the Rashid hall, looking sideways, 2D cartoon style.",
+      "shot": "close-up",
+      "rival": true,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "البيت دا ملوش باب خروج يا قطة."
+    },
+    {
+      "caption": "مرايا قديمة تعكس غرفة مش موجودة في البيت.",
+      "caption_en": "Old mirror reflects a missing room.",
+      "image_prompt": "A close-up of the big mirror in the dark hall, dust in the light, reflecting a blank wall, 2D cartoon style.",
       "shot": "detail",
       "rival": false,
       "hold": false,
       "speaker": "Basbusa",
-      "narration": "شوف القفل الحجري المصدي ومفتاح ذهبي بيفتح الباب"
+      "narration": "مرايا قديمة تعكس غرفة مش موجودة في البيت."
     },
     {
-      "caption": "إنت فاكرة إني سرقت الخيط عشان أضايقك يا بسبوسة",
-      "caption_en": "You thought I stole yarn to annoy you",
-      "image_prompt": "Over-the-shoulder shot from behind Basbusa looking up at Ghorab, a sly black crow sitting defensively on a pharaonic pillar inside the dim temple room.",
+      "caption": "أنا سامعة صوت هواء بارد من هنا.",
+      "caption_en": "Cold wind passes behind the frame.",
+      "image_prompt": "Basbusa pressing her ear against the wooden frame of the mirror, worried expression, 2D cartoon style.",
       "shot": "over-shoulder",
-      "rival": true,
-      "hold": false,
-      "speaker": "Ghorab",
-      "narration": "إنت فاكرة إني سرقت الخيط عشان أضايقك يا بسبوسة"
-    },
-    {
-      "caption": "أومال ليه خبيت المفتاح وجمعت كل الصوف هنا",
-      "caption_en": "Then why did you hide the key here",
-      "image_prompt": "Reaction close-up shot of Basbusa the orange cat wearing her blue scarf, eyes wide with curiosity and suspicion as she questions the crow.",
-      "shot": "reaction",
       "rival": false,
       "hold": false,
       "speaker": "Basbusa",
-      "narration": "أومال ليه خبيت المفتاح وجمعت كل الصوف هنا"
+      "narration": "أنا سامعة صوت هواء بارد من هنا."
     },
     {
-      "caption": "بصي على عش صوف أحمر دافئ فوق الحجر",
-      "caption_en": "A warm red yarn nest built on stone",
-      "image_prompt": "Detail close-up shot of a cozy nest neatly woven from vibrant red yarn and dark feathers resting safely on a carved ancient Egyptian stone pedestal. No characters in frame.",
+      "caption": "صوت هواء بارد بيعدي من ورا الإطار الخشبي.",
+      "caption_en": "Cold air behind the wooden frame.",
+      "image_prompt": "A close-up of the wooden frame of the mirror showing a crack with wind blowing dust, 2D cartoon style.",
       "shot": "detail",
       "rival": false,
       "hold": false,
       "speaker": "Ghorab",
-      "narration": "بصي على عش صوف أحمر دافئ فوق الحجر"
+      "narration": "صوت هواء بارد بيعدي من ورا الإطار الخشبي."
     },
     {
-      "caption": "وفيه فروخ حمام صغيرة تتجمع داخل العش دوت",
-      "caption_en": "Tiny baby pigeons snuggled in the nest",
-      "image_prompt": "Detail close-up shot of three cute tiny grey baby pigeon chicks chirping happily inside the red yarn nest. No characters in frame.",
+      "caption": "إنت عارف حاجة تانية مخبيها يا غراب؟",
+      "caption_en": "Do you know something else, crow?",
+      "image_prompt": "Basbusa turning her head back with wide eyes, looking at Ghorab in the old Rashid hall, 2D cartoon style.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "إنت عارف حاجة تانية مخبيها يا غراب؟"
+    },
+    {
+      "caption": "دوري كويس تحت الإطار يا بسبوسة الذكية.",
+      "caption_en": "Old claw mark on dusty table.",
+      "image_prompt": "Ghorab laughing with his beak open, wings slightly spread inside the hall, 2D cartoon style.",
+      "shot": "close-up",
+      "rival": true,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "دوري كويس تحت الإطار يا بسبوسة الذكية."
+    },
+    {
+      "caption": "أثر مخلب قديم على تربيزة تراب تحت الإطار.",
+      "caption_en": "Old claw mark under the frame.",
+      "image_prompt": "A close-up of a dusty wooden table with an old claw scratch near the mirror base, 2D cartoon style.",
       "shot": "detail",
       "rival": false,
       "hold": false,
       "speaker": "Basbusa",
-      "narration": "وفيه فروخ حمام صغيرة تتجمع داخل العش دوت"
+      "narration": "أثر مخلب قديم على تربيزة تراب تحت الإطار."
     },
     {
-      "caption": "إنت عملت العش ده عشان تحمي الحمام الصغير",
-      "caption_en": "You built this nest to save chicks",
-      "image_prompt": "Medium reaction shot of Basbusa looking astonished and Ghorab standing beside the nest in the dim Karnak chamber. Basbusa's eyes are wide open with realization.",
+      "caption": "المرايا دي مش مرايا.. وراها شباك مسدود!",
+      "caption_en": "This mirror is a blocked window.",
+      "image_prompt": "Basbusa pulling the heavy mirror frame with her paws, eyes wide with shock, 2D cartoon style.",
       "shot": "reaction",
       "rival": false,
       "hold": true,
       "speaker": "Basbusa",
-      "narration": "إنت عملت العش ده عشان تحمي الحمام الصغير"
+      "narration": "المرايا دي مش مرايا.. وراها شباك مسدود!"
     },
     {
-      "caption": "البرد كان هيموتهم وكان لازم أتصرف بسرعة للأسف",
-      "caption_en": "The cold would kill them, I acted fast",
-      "image_prompt": "Medium reaction shot of Basbusa looking astonished and Ghorab standing beside the nest in the dim Karnak chamber. Ghorab bows his head softly as Basbusa smiles warmly.",
-      "shot": "reaction",
-      "rival": true,
+      "caption": "شوف بنفسك إيه اللي جوه الصندوق القديم.",
+      "caption_en": "What is behind this locked window?",
+      "image_prompt": "Basbusa staring into a dark secret opening behind the moved mirror frame, mysterious blue light glowing, 2D cartoon style.",
+      "shot": "wide",
+      "rival": false,
       "hold": true,
       "speaker": "Ghorab",
-      "narration": "البرد كان هيموتهم وكان لازم أتصرف بسرعة للأسف"
-    },
-    {
-      "caption": "أنا آسفة يا غراب إني ظلمتك وشكيت فيك",
-      "caption_en": "I am sorry Ghorab, I misjudged you",
-      "image_prompt": "Low-angle shot looking up at Basbusa and Ghorab standing together near the stone nest pedestal in Karnak temple. Basbusa bows her head apologetically.",
-      "shot": "low-angle",
-      "rival": true,
-      "hold": true,
-      "speaker": "Basbusa",
-      "narration": "أنا آسفة يا غراب إني ظلمتك وشكيت فيك"
-    },
-    {
-      "caption": "يلا نساعد الحمام سوا قبل ما الليل يبرد هنا",
-      "caption_en": "Let us help the birds together tonight",
-      "image_prompt": "Low-angle shot looking up at Basbusa and Ghorab standing together near the stone nest pedestal in Karnak temple. Both look at the nest happily under the temple warm lights.",
-      "shot": "low-angle",
-      "rival": true,
-      "hold": true,
-      "speaker": "Ghorab",
-      "narration": "يلا نساعد الحمام سوا قبل ما الليل يبرد هنا"
+      "narration": "شوف بنفسك إيه اللي جوه الصندوق القديم."
     }
   ],
+  "end_question": "إيه اللي ورا المرايا؟",
+  "end_question_en": "What is behind the mirrors?",
+  "story_type": "silent_twist",
   "standalone": true,
   "silent": false,
   "narrated": true,
   "mystery_slot": true,
-  "part_no": 2,
-  "beat_scene": 7,
+  "part_no": 1,
+  "beat_scene": 9,
   "part": 0,
   "cliffhanger": "",
-  "premise_id": "karnak-temple-pigeon",
-  "opening_line": "دقائق قبل ما ينقطع الخيط ونكشف سر الغرفة",
+  "premise_id": "rashid-mirror-room",
+  "opening_line": "فين باب الخروج من الصالة دي يا غراب؟",
   "voice_style": "v2_dialogue_2voices",
   "voice_name": "Leda+Charon",
   "twist_silence_s": 0.7,
   "voice_tempo": 1.0,
-  "voice_s": 40.5,
-  "art_style_idx": 1,
+  "voice_s": 31.6,
+  "art_style_idx": 2,
   "scene_starts_s": [
     0.0,
-    4.31,
-    9.23,
-    12.53,
-    16.59,
-    19.99,
-    25.29,
-    28.78,
-    33.2,
-    37.17
+    2.39,
+    5.15,
+    9.22,
+    11.46,
+    14.79,
+    17.46,
+    20.5,
+    24.96,
+    28.76
   ],
   "scene_durs_s": [
-    4.613,
-    5.213,
-    3.608,
-    4.355,
-    3.698,
-    5.607,
-    3.789,
-    4.714,
-    4.267,
-    5.301
+    3.266,
+    3.639,
+    4.949,
+    3.119,
+    4.205,
+    3.551,
+    3.91,
+    5.34,
+    4.681,
+    7.042
   ],
   "scene_fade": 0.3,
   "scene_motion": [
     {
       "z0": 1.12,
       "z1": 1.26,
-      "frames": 69
+      "frames": 49
     },
     {
-      "z0": 1.0,
-      "z1": 1.12,
-      "frames": 78
+      "z0": 1.1,
+      "z1": 1.4,
+      "frames": 55
     },
     {
       "z0": 1.22,
       "z1": 1.22,
       "pan": "ltr",
+      "frames": 74
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 95
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 63
+    },
+    {
+      "z0": 1.1,
+      "z1": 1.4,
       "frames": 54
     },
     {
       "z0": 1.1,
       "z1": 1.4,
-      "frames": 66
-    },
-    {
-      "z0": 1.22,
-      "z1": 1.22,
-      "pan": "ltr",
-      "frames": 56
+      "frames": 59
     },
     {
       "z0": 1.0,
       "z1": 1.12,
-      "frames": 84
+      "frames": 80
     },
     {
       "z0": 1.15,
       "z1": 1.65,
       "shake": true,
-      "frames": 115
+      "frames": 141
     },
     {
       "z0": 1.12,
       "z1": 1.24,
-      "frames": 142
-    },
-    {
-      "z0": 1.12,
-      "z1": 1.24,
-      "frames": 129
-    },
-    {
-      "z0": 1.12,
-      "z1": 1.24,
-      "frames": 160
+      "frames": 106
     }
   ],
   "motion_style": "v2_cuts_pan_sfx",
   "caption_style": "v5_one_word",
   "music": "Curse of the Scarab",
-  "sfx_at_s": 25.44,
+  "sfx_at_s": 25.11,
   "opening_sfx": true,
   "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_end": true,
   "loop_reuse_first": true,
-  "duration_s": 42.5,
-  "loop_ssim": 0.253,
-  "loop_luma_diff": 3.2,
+  "duration_s": 41.0,
+  "loop_ssim": 0.25,
+  "loop_luma_diff": 91.1,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -16.8,
+  "loop_audio_start_db": -14.7,
   "loop_ok": false
 }

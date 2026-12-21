@@ -171,7 +171,8 @@
       "villain": false,
       "clue_object": "مرايا",
       "clue_shot": "the line that names المرايا is spoken over the detail insert, and that insert's image_prompt must contain the word mirror: a close-up of the big mirror in the dark hall, dust in the light",
-      "payoff": "المرايا مش مرايا: ورا إطارها شباك صغير على أوضة مسدودة فيها حاجة من زمن البيت"
+      "payoff": "المرايا مش مرايا: ورا إطارها شباك صغير على أوضة مسدودة فيها حاجة من زمن البيت",
+      "used_at": "2026-12-21T18:00:00.000Z"
     },
     {
       "id": "karnak-tall-pillar",

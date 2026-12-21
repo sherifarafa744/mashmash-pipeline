@@ -1,0 +1,236 @@
+{
+  "story_sentence": "بسبوسة عايزة تخرج من بيت رشيد، بس المرايا بتكرر نفس الأوضة، فبتبص ورا الإطار وبتكتشف سر الشباك المقفول، والجزء التاني بيكشف الحقيقة.",
+  "story_sentence_en": "Basbusa wants to exit Rashid's house, but mirrors trap her, so she checks behind the frame.",
+  "want": "الخروج من البيت",
+  "problem": "المرايا بتكرر نفس الأوضة",
+  "turn": "بتبص ورا الإطار وبتكتشف سر الشباك المقفول",
+  "ending": "بتكتشف سر الشباك المقفول",
+  "clues": [
+    "مرايا قديمة تعكس غرفة مش موجودة في البيت",
+    "صوت هواء بارد بيعدي من ورا الإطار الخشبي",
+    "أثر مخلب قديم على تربيزة تراب تحت الإطار"
+  ],
+  "open_end": "إيه اللي ورا الشباك المقفول في البيت العثماني؟",
+  "shock_scene": 9,
+  "title": "مين هينقذ بسبوسة في رشيد؟ 🪞 | الجزء 1",
+  "title_en": "Who saves Basbusa in Rashid? 🪞 | Part 1",
+  "surprise": "مرايا كبيرة في الصالة بتعكس أوضة تانية مش موجودة في البيت.",
+  "surprise_en": "A huge mirror in the old Rashid hall reflects a missing second room.",
+  "scenes": [
+    {
+      "caption": "فين باب الخروج من الصالة دي يا غراب؟",
+      "caption_en": "Old mirror reflects missing room.",
+      "image_prompt": "A close-up of the big mirror in the dark hall, dust in the light, reflecting a strange second room, Basbusa with her blue scarf standing in front of it in 2D cartoon style. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A huge mirror in the old Rashid hall reflects a missing second room.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "فين باب الخروج من الصالة دي يا غراب؟"
+    },
+    {
+      "caption": "البيت دا ملوش باب خروج يا قطة.",
+      "caption_en": "Why does this mirror repeat rooms?",
+      "image_prompt": "Ghorab the sly black crow perched on a wooden stool inside the Rashid hall, looking sideways, 2D cartoon style.",
+      "shot": "close-up",
+      "rival": true,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "البيت دا ملوش باب خروج يا قطة."
+    },
+    {
+      "caption": "مرايا قديمة تعكس غرفة مش موجودة في البيت.",
+      "caption_en": "Old mirror reflects a missing room.",
+      "image_prompt": "A close-up of the big mirror in the dark hall, dust in the light, reflecting a blank wall, 2D cartoon style.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "مرايا قديمة تعكس غرفة مش موجودة في البيت."
+    },
+    {
+      "caption": "أنا سامعة صوت هواء بارد من هنا.",
+      "caption_en": "Cold wind passes behind the frame.",
+      "image_prompt": "Basbusa pressing her ear against the wooden frame of the mirror, worried expression, 2D cartoon style.",
+      "shot": "over-shoulder",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "أنا سامعة صوت هواء بارد من هنا."
+    },
+    {
+      "caption": "صوت هواء بارد بيعدي من ورا الإطار الخشبي.",
+      "caption_en": "Cold air behind the wooden frame.",
+      "image_prompt": "A close-up of the wooden frame of the mirror showing a crack with wind blowing dust, 2D cartoon style.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "صوت هواء بارد بيعدي من ورا الإطار الخشبي."
+    },
+    {
+      "caption": "إنت عارف حاجة تانية مخبيها يا غراب؟",
+      "caption_en": "Do you know something else, crow?",
+      "image_prompt": "Basbusa turning her head back with wide eyes, looking at Ghorab in the old Rashid hall, 2D cartoon style.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "إنت عارف حاجة تانية مخبيها يا غراب؟"
+    },
+    {
+      "caption": "دوري كويس تحت الإطار يا بسبوسة الذكية.",
+      "caption_en": "Old claw mark on dusty table.",
+      "image_prompt": "Ghorab laughing with his beak open, wings slightly spread inside the hall, 2D cartoon style.",
+      "shot": "close-up",
+      "rival": true,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "دوري كويس تحت الإطار يا بسبوسة الذكية."
+    },
+    {
+      "caption": "أثر مخلب قديم على تربيزة تراب تحت الإطار.",
+      "caption_en": "Old claw mark under the frame.",
+      "image_prompt": "A close-up of a dusty wooden table with an old claw scratch near the mirror base, 2D cartoon style.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "أثر مخلب قديم على تربيزة تراب تحت الإطار."
+    },
+    {
+      "caption": "المرايا دي مش مرايا.. وراها شباك مسدود!",
+      "caption_en": "This mirror is a blocked window.",
+      "image_prompt": "Basbusa pulling the heavy mirror frame with her paws, eyes wide with shock, 2D cartoon style.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": true,
+      "speaker": "Basbusa",
+      "narration": "المرايا دي مش مرايا.. وراها شباك مسدود!"
+    },
+    {
+      "caption": "شوف بنفسك إيه اللي جوه الصندوق القديم.",
+      "caption_en": "What is behind this locked window?",
+      "image_prompt": "Basbusa staring into a dark secret opening behind the moved mirror frame, mysterious blue light glowing, 2D cartoon style.",
+      "shot": "wide",
+      "rival": false,
+      "hold": true,
+      "speaker": "Ghorab",
+      "narration": "شوف بنفسك إيه اللي جوه الصندوق القديم."
+    }
+  ],
+  "end_question": "إيه اللي ورا المرايا؟",
+  "end_question_en": "What is behind the mirrors?",
+  "story_type": "silent_twist",
+  "standalone": true,
+  "silent": false,
+  "narrated": true,
+  "mystery_slot": true,
+  "part_no": 1,
+  "beat_scene": 9,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "rashid-mirror-room",
+  "opening_line": "فين باب الخروج من الصالة دي يا غراب؟",
+  "voice_style": "v2_dialogue_2voices",
+  "voice_name": "Leda+Charon",
+  "twist_silence_s": 0.7,
+  "voice_tempo": 1.0,
+  "voice_s": 31.6,
+  "art_style_idx": 2,
+  "scene_starts_s": [
+    0.0,
+    2.39,
+    5.15,
+    9.22,
+    11.46,
+    14.79,
+    17.46,
+    20.5,
+    24.96,
+    28.76
+  ],
+  "scene_durs_s": [
+    3.266,
+    3.639,
+    4.949,
+    3.119,
+    4.205,
+    3.551,
+    3.91,
+    5.34,
+    4.681,
+    7.042
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 49
+    },
+    {
+      "z0": 1.1,
+      "z1": 1.4,
+      "frames": 55
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 74
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 95
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 63
+    },
+    {
+      "z0": 1.1,
+      "z1": 1.4,
+      "frames": 54
+    },
+    {
+      "z0": 1.1,
+      "z1": 1.4,
+      "frames": 59
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 80
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 141
+    },
+    {
+      "z0": 1.12,
+      "z1": 1.24,
+      "frames": 106
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v5_one_word",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 25.11,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 41.0,
+  "loop_ssim": 0.25,
+  "loop_luma_diff": 91.1,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.7,
+  "loop_ok": false
+}
