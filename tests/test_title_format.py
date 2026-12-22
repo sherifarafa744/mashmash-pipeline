@@ -84,6 +84,32 @@ fb = up.finalize_title(ep2, "بسبوسة في رشيد | الجزء 1", "The mi
 ok(fb.endswith("| الجزء 1"), f"the fallback dropped the part marker: {fb!r}")
 ok("Basbusa" not in fb, f"the fallback kept a subjectless English half: {fb!r}")
 
+# 8. a two-part title: the English half sits BEFORE the part marker (2026-12-21 18Z)
+ep2 = {"opening_line": "بسبوسة في رشيد", "scenes": [{"caption": "بسبوسة"}]}
+two_part = "مين هينقذ بسبوسة في رشيد؟ 🪞 | الجزء 1 | Who saves Basbusa in Rashid? 🪞 | Part 1"
+ok(up.assert_subject(ep2, two_part) == two_part,
+   "a two-part title with its English before the marker was rejected")
+try:
+    up.assert_subject(ep2, "بسبوسة في رشيد | The mirror house | Part 1")
+    ok(False, "a subjectless English half passed on a two-part title")
+except SystemExit:
+    pass
+
+# 9. when the subject check fails, the part marker survives the fallback
+fb = up.finalize_title(ep2, "بسبوسة في رشيد | الجزء 1", "The mirror house | Part 1")
+ok(fb.endswith("| الجزء 1"), f"the fallback dropped the part marker: {fb!r}")
+ok("Basbusa" not in fb, f"the fallback kept a subjectless English half: {fb!r}")
+
+# 10. the Arabic is never cut inside a word (2026-12-22 09Z)
+LIVE = "بسبوسة بتتسلق عمود الكرنك المستحيل في الأقصر 🏛️🐾"
+EN = "Basbusa Climbs the Impossible Karnak Pillar in Luxor 🏛️🐾"
+cut = up._trim_to(LIVE, 42)
+ok(cut.split()[-1] == "المستحيل", f"the Arabic still ends on a dangling word: {cut!r}")
+made = up.fit_title(LIVE, EN)
+ok(len(made) <= 100, f"over the limit: {len(made)} {made!r}")
+ok(not made.split(" | ")[0].endswith("الأ"), f"the live title would still cut a word: {made!r}")
+ok("Basbusa" in made, f"the English half was dropped: {made!r}")
+
 if fails:
     print(f"{len(fails)} title-format assertion(s) failed")
     raise SystemExit(1)
