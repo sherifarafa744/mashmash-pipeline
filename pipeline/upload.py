@@ -6,11 +6,12 @@ videos.insert has its own bucket: 100 uploads/day/project (post-Jun-2026).
 OAuth consent screen must be 'In production' or refresh tokens die in 7 days.
 With PUBLISH_AT the video is uploaded private and scheduled (publishAt).
 """
-import json, os, pathlib, re, sys, urllib.parse, urllib.request
+import datetime as dt, json, os, pathlib, re, sys, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import music as music_lib
+from slot import DAILY_LATE_GRACE_S
 
 def access_token() -> str:
     body = urllib.parse.urlencode({
@@ -333,14 +334,31 @@ def snippet(ep) -> tuple:
     return title, desc
 
 
+def daily_deadline(at):
+    if not at or os.environ.get("DAILY_DEFER_LATE") != "1":
+        return None
+    return dt.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() + DAILY_LATE_GRACE_S
+
+
+def park_if_overdue(at, now=None):
+    deadline = daily_deadline(at)
+    if deadline is None or (time.time() if now is None else now) <= deadline:
+        return False
+    (ROOT / "daily_slot_deferred.json").write_text(json.dumps({"publish_at": at}), encoding="utf-8")
+    print(f"DAILY SLOT OVERDUE {at}: do not submit video to YouTube; save for next day's same slot", flush=True)
+    return True
+
+
 def main() -> None:
+    at = os.environ.get("PUBLISH_AT")
+    if park_if_overdue(at):
+        return
     ep = json.loads((ROOT / "episode.json").read_text())
     video = (ROOT / "episode_final.mp4").read_bytes()
     if os.environ.get("UPLOAD_MODE") == "direct" and os.environ.get("PUBLISH_AT"):
         # Direct public upload at slot time: wait (video is built), then upload
         # ~15s early so it is public right at the slot.
-        import time, datetime as dt
-        t = dt.datetime.fromisoformat(os.environ["PUBLISH_AT"].replace("Z", "+00:00")).timestamp() - 15
+        t = dt.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() - 15
         wait = t - time.time()
         print(f"UPLOAD_MODE=direct: waiting {max(0, wait):.0f}s, then uploading PUBLIC", flush=True)
         if wait > 0:
@@ -352,6 +370,8 @@ def main() -> None:
             "categoryId": "24", "tags": ["بسبوسة","بسبوس","قصص بسبوس","مسلسل بسبوس","قصص قطط","حكايات بسبوسة","قطط","حكايات","شورتس","Shorts"]},
         "status": status_block()}).encode()
     tok = access_token()
+    if park_if_overdue(at):
+        return
     init = urllib.request.Request(
         "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
         data=meta, method="POST",
@@ -359,11 +379,19 @@ def main() -> None:
                  "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(len(video))})
     with urllib.request.urlopen(init, timeout=60) as r:
         session_uri = r.headers["Location"]
+    # An empty resumable session does not publish a video. Recheck before sending it.
+    now = time.time()
+    if park_if_overdue(at, now):
+        return
+    deadline = daily_deadline(at)
+    media_timeout = 600 if deadline is None else min(600, max(0.1, deadline - now))
     put = urllib.request.Request(session_uri, data=video, method="PUT",
                                  headers={"Content-Type": "video/mp4"})
-    with urllib.request.urlopen(put, timeout=600) as r:
+    with urllib.request.urlopen(put, timeout=media_timeout) as r:
         vid = json.load(r)["id"]
     print("uploaded video:", f"https://youtu.be/{vid}")
+    if os.environ.get("DAILY_DEFER_LATE") == "1":
+        (ROOT / "daily_slot_uploaded.json").write_text(json.dumps({"video_id": vid}), encoding="utf-8")
     if not ep.get("celebration"):
         if ep.get("standalone"):
             # main 2026-12-11: a standalone had no playlist at all; it has one now.

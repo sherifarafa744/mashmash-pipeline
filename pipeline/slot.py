@@ -20,6 +20,7 @@ import datetime as dt, json, os, sys, urllib.request
 # else is unchanged: same silent format, length and checks.
 SLOT_HOURS = (9, 18)
 SCHEDULE_SLOTS = {"15,30,45 4 * * *": 9, "15,30,45 13 * * *": 18}
+DAILY_LATE_GRACE_S = 2 * 3600
 BUFFER = 2 * 3600  # target = first slot more than 2h away; builds start ~4h ahead
 # Runs before the build-ahead switch served slots in the old way; ignore them.
 PAUSE_UNTIL = "2026-11-28T23:00:00Z"
@@ -172,8 +173,9 @@ def main() -> None:
         # upload. On 2026-12-09 a delayed 06:44Z fire started at 09:00Z, targeted 18:00Z, and
         # would have died at 15:00Z without publishing. Too early is a skip, not a build.
         lead = (want - now).total_seconds()
-        if lead <= 0:
-            print(f"guard: pinned slot {iso(want)} has passed; no late build", file=sys.stderr)
+        can_publish_saved = os.environ.get("CARRY_READY") == "true" and lead >= -DAILY_LATE_GRACE_S
+        if lead <= 0 and not can_publish_saved:
+            print(f"guard: pinned slot {iso(want)} has passed; no late new build", file=sys.stderr)
             print("skip")
             return
         if lead > 5 * 3600:
