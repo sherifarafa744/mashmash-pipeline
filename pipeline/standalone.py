@@ -769,6 +769,73 @@ def fix_clue_mapping(ep):
     return ep
 
 
+CAPTION_PARTICLES = ("في", "من", "على", "الى", "إلى", "مع", "عن", "بين", "عند", "قبل", "بعد",
+                      "فوق", "تحت", "و", "او", "أو", "اللي", "زي", "عشان", "لما")
+
+
+def caption_problems(ep):
+    """Captions that are not a complete, readable line (main 2026-12-22).
+
+    Two captions published burned into the picture were broken - "مقطوع تسقط الهواية" and
+    "محفورة بإيد النمور". These are the mechanical faults a string can prove: a line too short to
+    be a sentence, a line that stops on a particle or a conjunction, and a line that repeats a
+    word. Meaning is not decidable here: "محفورة بإيد النمور" is grammatical and still nonsense, so
+    that class needs a review call, not a rule.
+    """
+    out = []
+    for i, sc in enumerate(ep.get("scenes") or [], 1):
+        cap = (sc.get("caption") or sc.get("narration") or "").strip()
+        if not cap:
+            continue
+        words = cap.split()
+        if len(words) < 3:
+            out.append(f"scene {i} caption is a fragment, not a sentence: {cap!r} (soft)")
+            continue
+        last = words[-1].strip(".,!?،؛:")
+        if last in CAPTION_PARTICLES:
+            out.append(f"scene {i} caption stops on a particle: {cap!r} (soft)")
+        low = [w.strip(".,!?،؛:").lower().removeprefix("ال") for w in words
+               if len(w.strip(".,!?،؛:")) > 2]
+        if len(low) != len(set(low)):
+            out.append(f"scene {i} caption repeats a word: {cap!r} (soft)")
+    return out
+
+
+CAPTION_REVIEW_PROMPT = """These are the on-screen captions of one Arabic cartoon Short, one per
+scene, in order. Some are broken: a fragment with no verb, two verbs jammed together, or a line
+that reads as nonsense in Egyptian Arabic.
+
+For each caption say whether it is a COMPLETE, understandable Egyptian Arabic line a viewer can
+read on screen. A line may be short and still be complete ("الريشة وقعت").
+Reply STRICT JSON only: {"bad": [scene numbers]}
+"""
+
+
+def caption_review(ep):
+    """Captions a model judge says are not readable (main 2026-12-22).
+
+    The mechanical rules in caption_problems cannot see meaning, and both lines that published
+    broken - "مقطوع تسقط الهواية", "محفورة بإيد النمور" - are grammatical strings. This is one small
+    text call over the captions: no image, no extra spend. It is a SOFT problem, so it re-asks,
+    and an outage or a bad answer never costs the slot.
+    """
+    if os.environ.get("CAPTION_REVIEW", "1") == "0":
+        return []
+    caps = [(i, (sc.get("caption") or sc.get("narration") or "").strip())
+            for i, sc in enumerate(ep.get("scenes") or [], 1)]
+    caps = [(i, c) for i, c in caps if c]
+    if not caps:
+        return []
+    try:
+        text = _premise_call(CAPTION_REVIEW_PROMPT + "\n" + "\n".join(f"{i}: {c}" for i, c in caps))
+        s = text[text.find("{"): text.rfind("}") + 1]
+        bad = json.loads(s).get("bad") or []
+        return [f"scene {int(i)} caption is not a complete readable line (soft)" for i in bad]
+    except Exception as e:
+        print("caption review skipped:", e, flush=True)
+        return []
+
+
 def problems(ep):
     out = []
     title = ep.get("title") or ""
@@ -932,6 +999,10 @@ def problems(ep):
     # Whether the surprise is actually in the first frame is judged on the image itself
     # by charcheck.py (the prompt is English, the surprise Arabic - text matching is
     # useless here).
+    # main 2026-12-22: a caption that is not a readable line is a defect, not a style choice.
+    out.extend(caption_problems(ep))
+    if not out:
+        out.extend(caption_review(ep))
     # main 2026-12-21: one world per day, across both slots.
     out.extend(same_day_world(ep))
     return out
