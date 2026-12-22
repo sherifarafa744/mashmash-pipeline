@@ -19,6 +19,7 @@ import datetime as dt, json, os, sys, urllib.request
 # Dec 22 - main assigned the revert on 2026-12-20 so the 11:00 Short is not missed. Everything
 # else is unchanged: same silent format, length and checks.
 SLOT_HOURS = (9, 18)
+SCHEDULE_SLOTS = {"15,30,45 4 * * *": 9, "15,30,45 13 * * *": 18}
 BUFFER = 2 * 3600  # target = first slot more than 2h away; builds start ~4h ahead
 # Runs before the build-ahead switch served slots in the old way; ignore them.
 PAUSE_UNTIL = "2026-11-28T23:00:00Z"
@@ -41,6 +42,59 @@ def parse(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def resolve(created_at: str, schedule: str = "", override: str = "") -> str:
+    """Pin the slot before the episode job waits on concurrency; never use its start time."""
+    created = parse(created_at).astimezone(dt.timezone.utc)
+    if override:
+        intended = parse(override)
+        if intended.tzinfo is None:
+            raise ValueError("publish_at needs a timezone")
+        intended = intended.astimezone(dt.timezone.utc)
+        if intended.hour not in SLOT_HOURS or intended.minute or intended.second or intended.microsecond:
+            raise ValueError("publish_at must name an exact normal slot")
+        return iso(intended)
+    if schedule:
+        hour = SCHEDULE_SLOTS.get(schedule)
+        if hour is None or created.hour < int(schedule.split()[1]):
+            raise ValueError("scheduled run could not be matched to its nominal UTC slot")
+        return iso(created.replace(hour=hour, minute=0, second=0, microsecond=0))
+    return iso(target(created))
+
+
+def claim_ref(publish_at: str) -> str:
+    """One durable attempt marker per slot, independent of the workflow result."""
+    return "refs/tags/slot-claim-" + parse(publish_at).astimezone(dt.timezone.utc).strftime("%Y-%m-%d-%H%MZ")
+
+
+def claim(publish_at: str, sha: str) -> bool:
+    # Create, don't update. GitHub atomically refuses an existing ref even if a run
+    # outside the normal concurrency path is racing. Leave the ref after failure.
+    from urllib.error import HTTPError, URLError
+    ref = claim_ref(publish_at)
+    base = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    url = f"{base}/repos/{os.environ['GITHUB_REPOSITORY']}/git"
+    headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+               "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
+    try:
+        req = urllib.request.Request(url + "/refs", data=json.dumps({"ref": ref, "sha": sha}).encode(),
+                                     headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as res:
+            if res.status == 201:
+                return True
+            raise RuntimeError(f"unexpected ref creation status {res.status}")
+    except (HTTPError, URLError, TimeoutError) as err:
+        # An uncertain write is not retried. A confirmed existing ref always skips,
+        # even if it was created by this request before a network failure.
+        req = urllib.request.Request(url + "/ref/" + ref.removeprefix("refs/"), headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as res:
+                if json.load(res).get("ref") == ref:
+                    return False
+        except (HTTPError, URLError, TimeoutError):
+            pass
+        raise RuntimeError(f"slot claim unverified; not starting a build: {err}") from err
+
+
 def finale_for(cfg, arc, ep):
     """Last part of a storyline. Explicit config.finale wins; otherwise config.episodes_per_arc
     caps every arc at N parts (an arc already past the cap gets its next part as the finale)."""
@@ -54,7 +108,12 @@ def finale_for(cfg, arc, ep):
 
 def main() -> None:
     cmd = sys.argv[1]
-    if cmd == "target":
+    if cmd == "resolve":
+        print(resolve(os.environ["RUN_CREATED_AT"], os.environ.get("SCHEDULE_CRON", ""),
+                      os.environ.get("REQUESTED_SLOT", "")))
+    elif cmd == "claim":
+        print("acquired" if claim(os.environ["PUBLISH_AT"], os.environ["GITHUB_SHA"]) else "exists")
+    elif cmd == "target":
         now = parse(sys.argv[2]) if len(sys.argv) > 2 else dt.datetime.now(dt.timezone.utc)
         print(iso(target(now)))
     elif cmd == "arcfor":  # arcfor 2 -> 3 once the arc2 finale has run and arc3 is set up
@@ -103,11 +162,6 @@ def main() -> None:
                     return
         except Exception:
             pass
-        if os.environ.get("FORCE") == "1":
-            print("run")
-            return
-        wf = os.environ.get("WORKFLOW_FILE", "daily.yml")
-        me = int(os.environ["GITHUB_RUN_ID"])
         now = dt.datetime.now(dt.timezone.utc)
         # Main 2026-12-09: a dispatch carries its own publish_at. Judge the guard against the
         # slot the workflow will actually use instead of recomputing it from wall time, or a
@@ -118,6 +172,10 @@ def main() -> None:
         # upload. On 2026-12-09 a delayed 06:44Z fire started at 09:00Z, targeted 18:00Z, and
         # would have died at 15:00Z without publishing. Too early is a skip, not a build.
         lead = (want - now).total_seconds()
+        if lead <= 0:
+            print(f"guard: pinned slot {iso(want)} has passed; no late build", file=sys.stderr)
+            print("skip")
+            return
         if lead > 5 * 3600:
             print(f"guard: slot {iso(want)} is {lead / 3600:.1f}h away, more than the 5h build "
                   f"lead; a run this early would be killed before its own upload", file=sys.stderr)
@@ -140,39 +198,8 @@ def main() -> None:
                     pass
         except Exception:
             pass
-        def _runs(status: str) -> list:
-            req = urllib.request.Request(
-                f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{wf}/runs?status={status}&per_page=30",
-                headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
-            return json.load(urllib.request.urlopen(req, timeout=60)).get("workflow_runs", [])
-
-        # Main 2026-12-09: only a run that has actually STARTED and is building this slot may
-        # claim it. A queued fire must never displace the build that is running now, or the
-        # run holding the slot skips itself and hands the slot to a fire that may never land.
-        try:
-            active = _runs("in_progress")
-        except Exception as e:  # an API blip must not cost the slot; the log check still stands
-            print(f"guard: could not list in_progress runs ({e}); continuing", file=sys.stderr)
-            active = []
-        for r in active:
-            if r["id"] == me:
-                continue
-            started = r.get("run_started_at")
-            if not started:  # not actually building anything yet
-                continue
-            try:
-                if target(parse(started)) == want:
-                    print(f"guard: run {r['id']} started {started} and is building slot {iso(want)}",
-                          file=sys.stderr)
-                    print("skip")
-                    return
-            except Exception:
-                pass
-
-        # No completed-run fallback on purpose (main, 2026-12-09): a guard-skipped run also
-        # concludes success, so a successful run is not evidence that the slot was uploaded and
-        # counting it would let one skip cascade into a second skip and lose the slot. The
-        # episode_log row above is the evidence that a slot actually went out.
+        # Daily jobs are serialized by the pinned slot in daily.yml, then acquire a
+        # durable atomic claim just before the expensive generation step.
         print("run")
 
 if __name__ == "__main__":
