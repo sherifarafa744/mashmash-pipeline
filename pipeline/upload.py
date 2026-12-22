@@ -38,7 +38,11 @@ LIMIT = 100  # YouTube's title limit
 # A title must never end on one of these (main 2026-12-13: "...Vanished on Port" went out).
 DANGLING = {"on", "in", "at", "to", "of", "and", "or", "the", "a", "an", "with", "for", "by",
             "from", "into", "onto", "over", "under", "after", "before", "as", "but", "so",
-            "than", "then", "when", "while", "its", "his", "her", "their", "our", "my", "your"}
+            "than", "then", "when", "while", "its", "his", "her", "their", "our", "my", "your",
+            # main 2026-12-22: an Arabic half that ends on a preposition reads as broken too, and
+            # the 09Z title was about to publish as "... المستحيل في | Basbusa Climbs ...".
+            "في", "من", "على", "الى", "إلى", "مع", "عن", "بين", "عند", "قبل", "بعد",
+            "فوق", "تحت", "حتى", "لما", "زي"}
 
 
 def _ends_clean(text: str) -> bool:
@@ -73,7 +77,13 @@ def _trim_to(text: str, room: int) -> str:
     text = (text or "").strip()
     if len(text) <= room:
         return text
-    cut = text[:room].rstrip()
+    # main 2026-12-22: the 09Z title published as "... المستحيل في الأ | Basbusa Climbs ..." - the
+    # cut fell inside the last word (الأقصر), and _ends_clean only knows a fixed list of stop
+    # words, so a half word survived. A cut is now always at a space boundary.
+    cut = text[:room]
+    if not cut.endswith(" "):
+        cut = cut.rsplit(" ", 1)[0] if " " in cut else ""
+    cut = cut.rstrip()
     while cut and not _ends_clean(cut):
         if " " not in cut:
             return ""
