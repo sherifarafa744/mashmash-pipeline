@@ -863,6 +863,44 @@ def long_length_problems(ep, long_slot=None):
     return []
 
 
+ARABIC_TITLE_MAX = 55
+TITLE_PAIR_MAX = 100
+
+
+def title_shape_problems(ep, part_no=None):
+    """The Arabic title must be short enough for the English half, and name the place.
+
+    main 2026-12-22: the 18Z title came out 56 characters of Arabic, the Arabic + English pair
+    was 135, and the English half was dropped to fit - so the published title had no English at
+    all. Asking for a short Arabic title here, where a re-ask costs one text call, keeps both
+    halves. And the place: the checklist wants the Egyptian place in the title, so it is asked for
+    at the same moment instead of being flagged after the build.
+    """
+    out = []
+    title = (ep.get("title") or "").strip()
+    if len(title) > ARABIC_TITLE_MAX:
+        out.append(f"Arabic title is {len(title)} characters; keep it to {ARABIC_TITLE_MAX} so the "
+                   f"English half and the part marker still fit in 100 (soft)")
+    english = (ep.get("title_en") or "").strip()
+    size = len(title) + len(" | ") + len(english)
+    if title and english and size > TITLE_PAIR_MAX:
+        out.append(f"bilingual title is {size} characters; shorten both phrases to fit "
+                   f"{TITLE_PAIR_MAX} including separators and part markers (soft)")
+    import upload
+    if not upload.complete_title_pair(title, english, part_no):
+        out.append("the title needs two complete halves naming Basbusa and the correct part markers (soft)")
+    place = upload.title_place(ep.get("setting"))
+    expected = place[0] if place else None
+    if expected and expected not in title:
+        out.append(f"name the premise's Egyptian place ({expected}) in the Arabic title (soft)")
+    elif not expected:
+        import playbook
+        places = ((playbook.load().get("place") or {}).get("examples") or [])
+        if not any(pl in title for pl in places):
+            out.append("the Arabic title names no Egyptian place (soft)")
+    return out
+
+
 def problems(ep):
     out = []
     title = ep.get("title") or ""
@@ -898,11 +936,6 @@ def problems(ep):
         if "Basbusa" not in spk or spk.count("Ghorab") < (2 if mode.is_long() else 1):
             out.append("both speakers must talk (Basbusa and Ghorab, Ghorab at least twice)")
     pn = mode.long_part()
-    if pn:
-        if f"الجزء {pn}" not in title:
-            out.append(f"title must contain 'الجزء {pn}' (this is part {pn} of a two-part mystery)")
-        if f"Part {pn}" not in (ep.get("title_en") or ""):
-            out.append(f"title_en must contain 'Part {pn}'")
     if mode.is_long():  # shot plan (soft: published with a flag, never costs a slot)
         shots_l = [(sc.get("shot") or "").lower() for sc in scenes]
         if shots_l.count("detail") < 3:
@@ -955,26 +988,12 @@ def problems(ep):
         out.append("missing surprise")
     if not (ep.get("surprise_en") or "").strip():
         out.append("missing surprise_en (the English description the image is drawn from)")
-    if "الجزء" in (title or "") and not mode.long_part():
-        out.append("title contains الجزء")
     if "انتظروا" in json.dumps(ep, ensure_ascii=False):
         out.append("contains انتظروا (continuation hook)")
     if ep.get("cliffhanger"):
         out.append("cliffhanger is not empty")
-    if not (ep.get("title_en") or "").strip():
-        out.append("missing title_en")
-    # main 2026-12-14: "بتوقف كارثة القصب في سكة حديد المنيا" named nobody and read as a fragment.
-    # The title has to say what SHE does, in both languages. Re-asked here (a text-only retry, no
-    # images spent) and enforced again at upload by upload.assert_subject.
-    # main 2026-12-14: the only hard checklist rule ("never frame it as for children") was checked
-    # at upload, so a single stray word could kill a finished build seconds before its slot. It is
-    # re-asked here, where it costs one text attempt instead of an episode.
     if "للأطفال" in json.dumps(ep, ensure_ascii=False):
         out.append("contains للأطفال: never frame the episode as for children")
-    if "بسبوسة" not in (title or ""):
-        out.append("title must name بسبوسة: say what she does, e.g. 'بسبوسة بتنقذ...'")
-    if "basbusa" not in (ep.get("title_en") or "").lower():
-        out.append("title_en must name Basbusa: say what she does, e.g. 'Basbusa saves...'")
     # main 2026-12-20: the 15Z Short went out as "بسبوسة: ... | Basbusa" because the pair did not
     # fit and the builder kept the colon clause, which is only her name. The pair has to fit whole
     # inside YouTube's 100 characters, so a title that eats the room is asked again - softly, so a
@@ -985,10 +1004,6 @@ def problems(ep):
     # so the script is asked for framing variety and for scenes that are actually different.
     if not mode.is_long():
         out.extend(variety_problems(scenes))
-    _en = (ep.get("title_en") or "").strip()
-    if title and _en and len(title) + 3 + len(_en) > 100:
-        out.append(f"title and title_en are {len(title) + 3 + len(_en)} characters together, over "
-                   f"YouTube's 100: shorten both so the English half fits whole (soft)")
     for i, sc in enumerate(scenes, 1):
         cap = (sc.get("caption") or "").strip()
         if mode.is_speaking():
@@ -1028,6 +1043,7 @@ def problems(ep):
     # useless here).
     # main 2026-12-22: the long slot's word count decides its voice length; check it here.
     out.extend(long_length_problems(ep))
+    out.extend(title_shape_problems(ep, pn))
     # main 2026-12-22: a caption that is not a readable line is a defect, not a style choice.
     out.extend(caption_problems(ep))
     if not out:
@@ -1249,6 +1265,14 @@ def main() -> None:
     else:
         ensure_premises()
         premise, data, path = pick_premise()
+    setting = premise.get("setting") or ""
+    if not setting and premise.get("continues"):
+        setting = premise["continues"].get("title") or ""
+        try:
+            pool = json.loads((ROOT / "premises.json").read_text(encoding="utf-8")).get("premises", [])
+            setting = next((p.get("setting") for p in pool if p.get("id") == premise["id"]), None) or setting
+        except (OSError, ValueError):
+            pass
     shp = title_shape()
     pn = mode.long_part()
     if mode.is_long():
@@ -1274,16 +1298,20 @@ def main() -> None:
                      "on-screen caption.")
     else:
         mode_note = "NORMAL EPISODE: exactly 5 scenes, 15-22 seconds."
-    user = ("Write one SILENT standalone Basbusa Short now, from this premise only.\n"
+    user = ("Write one Basbusa Short now, from this premise only.\n"
             f"TITLE SHAPE for this episode: {shp[0]} - {shp[1]}. Do not open the title with \"بسبوسة و\".\n"
+            f"Title: name the actual Egyptian place in Arabic. Keep the Arabic at most {ARABIC_TITLE_MAX} characters "
+            f"and BOTH titles together at most {TITLE_PAIR_MAX} characters including the separator and any part markers. "
+            "Keep a complete English phrase that names Basbusa; do not omit it.\n"
             "PREMISE: " + json.dumps(premise, ensure_ascii=False) + "\n"
             "RECENT EPISODES (do not reuse their setting, title shape, first-frame idea or "
             "kind of surprise): " + json.dumps(recent_episodes(), ensure_ascii=False) + "\n"
             "Remember: this is a MYSTERY (loss in line 1, 2-3 visible clues, a twist, an open last beat, Ghorab the crow as suspect or red herring, varied shots). First write the one-sentence story (want, obstacle, turn, ending), "
-            "and make the pictures show all four. No voiceover, no spoken narration, 15-22 seconds, ONE visual surprise "
+            "and make the pictures show all four. ONE visual surprise "
             "that is unmistakable in the first frame, short beat captions in Arabic with the "
-            "English under them, the Egyptian place, exactly one orange cat, no part number, "
-            "no part number, no continuation hook words. " + mode_note)
+            "English under them, the Egyptian place, exactly one orange cat, no continuation hook words. "
+            + ("No part number. " if not pn else
+               f"End title with ' | الجزء {pn}' and title_en with ' | Part {pn}'. ") + mode_note)
     user = silent_prefix(mode.is_speaking()) + user
     ep, errs, best = None, None, None
     for attempt in range(3):
@@ -1301,14 +1329,14 @@ def main() -> None:
                 print(f"silent slot: dropped narration from {_dropped} scene(s)", flush=True)
         repair_titles(ep)
         ep["premise_id"] = premise["id"]
-        ep.setdefault("setting", premise.get("setting") or "")
+        ep["setting"] = setting
         errs = problems(ep)
         if not errs:
             break
         print("attempt", attempt + 1, "rule problems:", errs, flush=True)
         if all(is_soft(e) or is_reask(e) for e in errs):
             # main 2026-12-10: the attempt that names every clue beats the one with fewer problems.
-            key = (_unnamed_clues(errs), len(errs))
+            key = (bool(title_shape_problems(ep, pn)), _unnamed_clues(errs), len(errs))
             if best is None or key < best[2]:
                 best = (ep, errs, key)
         ep = None
@@ -1320,6 +1348,11 @@ def main() -> None:
         print("publishing the best attempt with soft rule problems (flagged):", errs, flush=True)
     if ep is None:
         raise SystemExit(f"standalone script failed the rules after 3 attempts: {errs}")
+    if title_shape_problems(ep, pn):
+        from upload import fallback_title_pair
+        ep["title"], ep["title_en"] = fallback_title_pair(setting, pn)
+        ep["title_fallback"] = True
+        print("TITLE FALLBACK:", ep["title"], "|", ep["title_en"], flush=True)
     _same = same_day_world(ep)
     try:
         (ROOT / "same_day_world.json").write_text(
@@ -1399,7 +1432,6 @@ def rework() -> None:
         rep = json.loads((ROOT / "story_check_report.json").read_text(encoding="utf-8"))
     except Exception:
         pass
-    pn_rw = mode.long_part()
     kind = "two-voice mystery Short (Basbusa and Ghorab speak every line)" if ep.get("narrated") else "silent Basbusa Short"
     user = (f"This {kind} FAILED the story check: a viewer could not follow it from "
             "the pictures and captions alone.\nWHAT THE VIEWER SAW: " + json.dumps(rep, ensure_ascii=False) +
@@ -1408,7 +1440,7 @@ def rework() -> None:
             "the picture, the turn is visible, and the last scene shows how it turned out. Keep the format rules. "
             "Every line that names a clue must have a frame that CONTAINS that clue object as the subject of the "
             "picture (shot \"detail\"), never a reaction face: that is what failed the check. "
-            + (f"The title keeps 'الجزء {pn_rw}'. " if pn_rw else ""))
+            "The approved title pair is kept unchanged. Rewrite only the story. ")
     errs, new = None, None
     for attempt in range(3):
         txt = one_pass(user if attempt == 0 else user + f"\nYour previous answer broke: {errs}. Fix it.")
@@ -1418,7 +1450,16 @@ def rework() -> None:
             errs = f"unparseable JSON ({e})"
             new = None
             continue
+        if "للأطفال" in json.dumps(new, ensure_ascii=False):
+            errs, new = ["contains للأطفال: never frame the episode as for children"], None
+            continue
+        for k in ("title", "title_en", "setting", "title_fallback"):
+            new[k] = ep.get(k)
         errs = problems(new)
+        if ep.get("title_fallback"):
+            title_errors = title_shape_problems(new, mode.long_part())
+            errs = [e for e in errs if e not in title_errors
+                    and not e.startswith("title opens with the same word")]
         if not errs:
             break
         new = None

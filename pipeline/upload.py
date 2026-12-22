@@ -35,6 +35,7 @@ def status_block() -> dict:
     return st
 
 LIMIT = 100  # YouTube's title limit
+ARABIC_TITLE_MAX = 55
 # A title must never end on one of these (main 2026-12-13: "...Vanished on Port" went out).
 DANGLING = {"on", "in", "at", "to", "of", "and", "or", "the", "a", "an", "with", "for", "by",
             "from", "into", "onto", "over", "under", "after", "before", "as", "but", "so",
@@ -186,19 +187,66 @@ def assert_subject(ep, title: str) -> str:
     return title
 
 
-def _flag_title(reason: str) -> None:
+def _flag_title(reason: str, flag: str = "title") -> None:
     """Record a title problem as a gate flag instead of failing the build (main 2026-12-14)."""
     print("TITLE FLAG:", reason, flush=True)
     try:
         path = pathlib.Path("gate_flags.json")
         data = json.loads(path.read_text()) if path.exists() else {"flags": []}
         flags = data.get("flags") or []
-        if "title" not in flags:
-            flags.append("title")
+        if flag not in flags:
+            flags.append(flag)
         data["flags"] = flags
         path.write_text(json.dumps(data), encoding="utf-8")
     except Exception as e:
         print("title flag not recorded:", e, flush=True)
+
+
+# Short place labels for a deterministic bilingual title, most specific first.
+TITLE_PLACES = (
+    ("خان الخليلي", "Khan El Khalili"), ("السيدة زينب", "Sayeda Zeinab"),
+    ("الصحراء البيضاء", "the White Desert"), ("وادي الريان", "Wadi El Rayan"),
+    ("الكرنك", "Karnak"), ("رشيد", "Rashid"), ("ميت غمر", "Mit Ghamr"),
+    ("المنصورة", "Mansoura"), ("منصورية", "Mansoura"), ("القاهرة", "Cairo"),
+    ("الجيزة", "Giza"), ("الإسكندرية", "Alexandria"), ("طنطا", "Tanta"),
+    ("الأقصر", "Luxor"), ("أسوان", "Aswan"), ("سيوة", "Siwa"),
+    ("بلطيم", "Baltim"), ("المنيا", "Minya"), ("الفيوم", "Fayoum"),
+    ("بورسعيد", "Port Said"), ("دمياط", "Damietta"), ("السويس", "Suez"),
+    ("دمنهور", "Damanhur"), ("بني سويف", "Beni Suef"), ("كوم أمبو", "Kom Ombo"),
+    ("إدفو", "Edfu"), ("العريش", "Al Arish"), ("مرسى مطروح", "Marsa Matruh"),
+)
+
+
+def title_place(setting):
+    return next((("المنصورة" if ar == "منصورية" else ar, en)
+                 for ar, en in TITLE_PLACES if ar in (setting or "")), None)
+
+
+def fallback_title_pair(setting, part_no=None):
+    ar, en = title_place(setting) or ("مصر", "Egypt")
+    title, english = f"بسبوسة في {ar}", f"Basbusa in {en}"
+    if part_no in (1, 2):
+        title += f" | الجزء {part_no}"
+        english += f" | Part {part_no}"
+    return title, english
+
+
+def complete_title_pair(base, en, part_no=None):
+    """Verify the full pair before the upload path can shorten or drop a half."""
+    base, en = base.strip(), en.strip()
+    ar_parts, en_parts = base.split(" | "), en.split(" | ")
+    suffix = 2 if part_no in (1, 2) else 1
+    if len(ar_parts) != suffix or len(en_parts) != suffix:
+        return False
+    if part_no in (1, 2) and (ar_parts[1] != f"الجزء {part_no}" or en_parts[1] != f"Part {part_no}"):
+        return False
+    if part_no not in (1, 2) and (re.search(r"الجزء\s*\d", base) or re.search(r"\bPart\s*\d", en, re.I)):
+        return False
+    return (len(base) <= ARABIC_TITLE_MAX and len(base) + 3 + len(en) <= LIMIT
+            and SUBJECT_AR in ar_parts[0] and len(ar_parts[0].split()) >= 2
+            and "للأطفال" not in base
+            and _ends_clean(ar_parts[0]) and SUBJECT_EN.lower() in en_parts[0].lower()
+            and _english_ok(en_parts[0]) and not any(c in base + en for c in "<>\r\n"))
 
 
 def finalize_title(ep, base: str, en: str):
@@ -210,6 +258,12 @@ def finalize_title(ep, base: str, en: str):
     a bad title costs one text re-ask. Here a bad title degrades: drop the English half first, and
     if the Arabic alone still breaks a rule, publish it with a "title" gate flag.
     """
+    if ep.get("standalone"):
+        part_no = ep.get("part_no")
+        if not complete_title_pair(base, en, part_no):
+            base, en = fallback_title_pair(ep.get("setting"), part_no)
+            _flag_title("using a complete bilingual fallback", "title_fallback")
+        return f"{base.strip()} | {en.strip()}"
     title = fit_title(base, en)
     try:
         return assert_subject(ep, assert_title(title))
@@ -244,9 +298,9 @@ def snippet(ep) -> tuple:
         # Self-contained story (Sherif 2026-12-03): no part number anywhere, no arc
         # playlist, no cliffhanger line in the description.
         if ep.get("part_no"):  # two-part mystery: the part number stays in the title
-            base = ep["title"].strip()
+            base = (ep.get("title") or "").strip()
         else:
-            base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
+            base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep.get("title") or "")
             base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         en = (ep.get("title_en") or "").strip()
         full_en = en
@@ -260,7 +314,7 @@ def snippet(ep) -> tuple:
         part = int(ep.get("part", 1) or 1)
         # Drop a part reference the script already wrote (finales say ".. الجزء 11 الخاتمة"),
         # so the number never appears in the title.
-        base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep["title"])
+        base = re.sub(r"[\s\-–—|]*الجزء\s*\d+[\s\-–—|]*", " ", ep.get("title") or "")
         base = re.sub(r"\s{2,}", " ", base).strip(" -–—|")
         # Title (user rule 2026-12-03): no fixed "الجزء N" pattern in the title - the part
         # number lives in the description and the playlist. Arabic title first, then the

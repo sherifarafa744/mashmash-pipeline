@@ -92,6 +92,11 @@ for step in STEPS:
         # (an explicit manual dispatch) still pauses for a go/nogo tag.
         import json as _json
         flags = []
+        try:
+            if _json.loads(pathlib.Path("episode.json").read_text(encoding="utf-8")).get("title_fallback"):
+                flags.append("title_fallback")
+        except (OSError, ValueError):
+            pass
         if static_flag:
             flags.append("static")
         if sim.returncode != 0:

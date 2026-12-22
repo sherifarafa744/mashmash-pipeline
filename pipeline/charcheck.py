@@ -23,6 +23,9 @@ MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MO
 PROMPT = """You check cartoon scene images of the same story before it is
 published. The main character is Basbusa: a SMALL orange/ginger kitten who wears a
 BLUE scarf. Other characters are never orange (they are cream, grey or black).
+Ghorab is a glossy black crow (a bird), with a beak, wings, a chipped gold ring
+on one leg and one white wing feather. Never include him or any other bird in
+the cats list or cat counts. A real black cat is still a cat, even next to Ghorab.
 
 For EACH image answer:
 1. orange_cats: how many orange/ginger cats appear in it.
