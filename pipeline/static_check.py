@@ -22,6 +22,7 @@ FPS = 4
 W, H = 108, 192          # enough to see motion, small enough to read in pure Python
 STATIC_DIFF = 1.2        # mean abs gray difference below this = the picture did not move
 MAX_RUN = 2.0
+LONG_RETRY_RUN = 3.0
 MAX_SHARE = 0.12
 MAX_RUN_LAST_THIRD = 1.5
 HELD_CUT = 10.0          # mean abs diff that marks a cut rather than motion inside a shot
@@ -129,7 +130,8 @@ def main() -> None:
         print(f"  {a:.1f}-{b:.1f}s  {n:.1f}s", flush=True)
     if problems:
         print("STATIC CHECK: FAIL - " + "; ".join(problems), flush=True)
-        raise SystemExit(1)
+        # The long slot tries a tighter cut only when a measured hold exceeds 3s.
+        raise SystemExit(3 if any(r[2] > LONG_RETRY_RUN for r in runs) else 1)
     print("STATIC CHECK: PASS - the picture keeps moving", flush=True)
 
 

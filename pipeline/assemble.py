@@ -50,6 +50,8 @@ def max_piece() -> float:
     return 4.0 if os.environ.get("STATIC_RETRY") == "1" else 5.5
 
 
+LONG_PIECE_S = 1.85  # margin for frame rounding and the 2-second rendered limit
+LONG_CARD_S = 3.0
 MIN_SHOTS = 6  # a Short is never fewer pieces than this (Sherif 2026-12-21: it read as a still)
 
 
@@ -61,9 +63,12 @@ def piece_counts(piece_d: list, piece_hold: list, long_slot: bool = False) -> li
     spend, nothing that can delay the slot - and it prefers the longest non-hold scene so a held
     beat keeps its single slow push."""
     n = len(piece_d)
+    if long_slot:
+        cap = 1.4 if os.environ.get("STATIC_RETRY") == "1" else LONG_PIECE_S
+        return [max(2 if i == 0 else 1, math.ceil(d / cap)) for i, d in enumerate(piece_d)]
     ks = [shot_count(piece_d[i], piece_hold[i] if i < len(piece_hold) else False, i == 0)
           for i in range(n)]
-    if long_slot or sum(ks) >= MIN_SHOTS:
+    if sum(ks) >= MIN_SHOTS:
         return ks
     while sum(ks) < MIN_SHOTS:
         cands = [x for x in range(n)
@@ -89,6 +94,16 @@ def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
     if d < 3.4:
         return 1
     return max(2, int(math.ceil(d / piece)))
+
+
+def closing_card_windows(total, voice_dur, part_one, long_slot):
+    """Question, then Part 2 teaser where applicable; total closing overlay <=3s."""
+    g0 = max(0.0, total - (1.45 if long_slot else 1.9)) if part_one else total
+    end = max(0.0, g0 - (0.05 if long_slot else 0.1)) if part_one else total
+    start = max(0.0, voice_dur + 0.25)
+    if long_slot:
+        start = max(start, total - (LONG_CARD_S if part_one else 2.0))
+    return ((start, end) if end > start else None), ((g0, total) if part_one else None)
 
 
 def slot_target(ep: dict) -> float:
@@ -144,6 +159,13 @@ def shot_motion(ep: dict, i: int, j: int, k: int, fr: int, hold: bool, hold_seco
         m = {"z0": 1.15, "z1": 1.65, "shake": True}   # hard push-in on the face at the shock beat
     elif i == 1 and j == 0:
         m = {"z0": 1.12, "z1": 1.26}                  # punch-in
+    elif _mode.is_long():
+        # Long shots alternate wide motion and a distinctly tighter moving crop.
+        # Never stretch the same slow push through a held pair or closing card.
+        if j % 2 == 0:
+            m = {"z0": 1.0, "z1": 1.30}
+        else:
+            m = {"z0": 1.42, "z1": 1.52, "pan": "ltr" if i % 2 else "rtl"}
     elif shot_i in ("close-up", "reaction") and j == 0:
         m = {"z0": 1.1, "z1": 1.4}                    # slow push on faces
     elif (j + i) % 2 == 0:
@@ -177,7 +199,6 @@ def main() -> None:
         if ep.get("part_no") == 1:
             tail = 3.6  # question card, then the gold PART 2 end card
         vd = wav_duration(ROOT / "voice_clean.wav") if (ROOT / "voice_clean.wav").exists() else 0.0
-        import mode as _mode
         if vd and vd + tail > 34.5 and not _mode.is_long():  # keep the final Short inside the 18-35s gate
             tail = max(1.2, 34.5 - vd)
     if _FIN and _FIN == ep.get("part"):
@@ -271,7 +292,7 @@ def main() -> None:
         # Quick cuts: a hard cut every ~2-3s inside each scene (same image, alternating
         # zoom-in and side pan), so the picture keeps moving like a viral Short.
         _sc = ep["scenes"][i - 1] if i - 1 < len(ep["scenes"]) else {}
-        _hold = bool(_sc.get("hold"))
+        _hold = bool(_sc.get("hold")) and not _mode.is_long()
         _hold_second = _hold and i >= 2 and bool(ep["scenes"][i - 2].get("hold")) and not ep["scenes"][i - 2].get("_second")
         k = _ks[i - 1]
 
@@ -295,7 +316,7 @@ def main() -> None:
             "-c:v", "libx264", "-preset", "fast", "-crf", "18", str(ROOT / f"seg{i}.mp4")], check=True)
         scene_motion.append(first_motion or {})
     ep["scene_motion"] = scene_motion  # per scene: shot 0's zoom, pan and shake, for the thumbnail
-    ep["motion_style"] = "v2_cuts_pan_sfx"
+    ep["motion_style"] = "v3_long_cuts_pan" if _mode.is_long() else "v2_cuts_pan_sfx"
     # Crossfade chain. The last segment's extra length only extends the tail.
     total = base + last_extra
     fx, prev, off = [], "0:v", 0.0
@@ -343,16 +364,17 @@ def main() -> None:
             cap_events = None
             ep["caption_style"] = "v1_sentence"
     end_events = []
-    if endq:
+    question_window, teaser_window = closing_card_windows(total, voice_dur, ep.get("part_no") == 1, _mode.is_long())
+    if endq and question_window:
         try:
             import captions as _cap
             end_events = _cap.end_card_events(endq, "" if ep.get("silent") else (ep.get("end_question_en") or "").strip(),
-                                              voice_dur + 0.25, (total - 2.0) if ep.get("part_no") == 1 else total)
+                                              *question_window)
         except Exception as e:
             print("end card skipped:", e)
-    if ep.get("part_no") == 1 and endq:
+    if endq and teaser_window:
         # Gold PART 2 end card (reel analysis, Sherif 2026-12-05): dim the frame, gold "PART 2".
-        g0, g1 = ts(max(0.0, total - 1.9)), ts(total)
+        g0, g1 = map(ts, teaser_window)
         end_events = list(end_events or [])
         end_events.append(f"Dialogue: 3,{g0},{g1},PartCard,,0,0,0,,{{\\an7\\pos(0,0)\\1c&H000000&\\1a&H70&\\bord0\\p1}}m 0 0 l 1080 0 1080 1920 0 1920{{\\p0}}")
         end_events.append(f"Dialogue: 4,{g0},{g1},PartCard,,0,0,0,,{{\\an5\\pos(540,900)\\fad(200,0)}}PART 2")

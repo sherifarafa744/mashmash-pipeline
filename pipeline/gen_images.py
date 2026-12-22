@@ -69,7 +69,7 @@ def gen_one(i: int, scene: dict, style_idx: int, extra: str = "", seed=None) -> 
                 # only the scene sentence that tripped the filter.
                 safe_prompt = build_prompt(
                     SHOTS.get((scene.get("shot") or "").strip().lower(), "") +
-                    " A simple, friendly scene", style_idx)
+                    " A simple, friendly scene", style_idx, still=still)
                 print(f"scene {i}: prompt flagged by the image filter, retrying with a plain scene prompt", flush=True)
                 req = urllib.request.Request(
                     req.full_url, data=json.dumps({"prompt": safe_prompt, "steps": 4}).encode(),
@@ -186,9 +186,6 @@ def insert_fix(ep: dict, style_idx: int) -> None:
         print("insert reframed:", sn, flush=True)
 
 
-MAX_CHARACTER_REDRAW = 3
-
-
 def _record_character_state(verdicts: dict, redrawn=None, note: str = "") -> None:
     """Record the per-scene character verdict for the rest of the build (main 2026-12-12).
 
@@ -207,110 +204,56 @@ def _record_character_state(verdicts: dict, redrawn=None, note: str = "") -> Non
         print("character state not written:", e, flush=True)
 
 
-def _verdict(r: dict):
-    """(scene, verdict) for one vision row, or (None, None) when it cannot be read."""
-    try:
-        sn = int(r.get("scene"))
-    except Exception:
-        return None, None
-    try:
-        n = int(r.get("orange_cats"))
-    except Exception:
-        return sn, None
-    scarf = r.get("basbusa_has_blue_scarf")
-    if n == 0:
-        return sn, "missing"
-    if n > 1:
-        return sn, "duplicate"
-    if scarf is False:
-        return sn, "scarf"
-    return sn, "clean"
-
-
 def character_fix(ep: dict, style_idx: int) -> None:
-    """Every NON-insert scene carries exactly one Basbusa, blue scarf on (Sherif 2026-12-10).
-
-    The still-life block is scoped to detail inserts only (gen_one passes still=True only when
-    shot == "detail"), so a normal scene that drops her, drops the scarf, or draws her twice is
-    the image model drifting, not the block leaking. Redraw ONLY those scenes, once, at most
-    three, and take whatever comes back - the same bounded redraw an insert with a character
-    gets. Never blocks the publish: the pre-publish charcheck still runs.
-
-    main 2026-12-12: the redraw is now re-checked once and its outcome is written to
-    scenes/character_state.json, so (a) the log says what really happened instead of always
-    claiming the set is dirty, and (b) the thumbnail can avoid a scene that stayed off-model.
-    The redraw itself stays at one bounded pass: a second pass is what empties the daily image
-    quota, and an empty quota drops the slot."""
+    """Check the final art after style corrections. Redraw each definite mismatch at most once."""
     import charcheck
     shots = {i: (sc.get("shot") or "").strip().lower()
              for i, sc in enumerate(ep.get("scenes") or [], 1)}
-    verdicts = {i: ("detail" if s == "detail" else "unknown") for i, s in shots.items()}
-    normal = [i for i, s in shots.items() if s != "detail"]
-    imgs = [(i, ROOT / "scenes" / f"scene{i}.png") for i in normal
-            if (ROOT / "scenes" / f"scene{i}.png").exists()]
-    if not imgs:
-        return
-    rows = charcheck.vision_rows(imgs, "")
-    if not rows:
-        print("character check unavailable - continuing, the pre-publish gate still runs")
-        return
-    problems = {}
-    for r in rows:
-        sn, v = _verdict(r)
-        if sn is None or shots.get(sn) == "detail":
-            continue
-        verdicts[sn] = v or "unknown"
-        if v in ("missing", "duplicate", "scarf"):
-            problems[sn] = v
-    if not problems:
-        _record_character_state(verdicts, [], "one Basbusa with the blue scarf in every non-insert scene")
-        print("character check: one Basbusa with the blue scarf in every non-insert scene")
-        return
-    bad = sorted(problems)
-    if len(bad) > MAX_CHARACTER_REDRAW:
-        print(f"character check: {len(bad)} scenes off-model, redrawing the first {MAX_CHARACTER_REDRAW}")
-        bad = bad[:MAX_CHARACTER_REDRAW]
-    print(f"character check: redrawing scene(s) {bad} once ({problems})", flush=True)
-    for sn in bad:
-        extra = ONE_CAT
-        if problems[sn] == "missing":
-            extra += (" Basbusa, the small orange kitten, stands in this scene with her BLUE "
-                      "scarf around her neck, clearly visible.")
-        elif problems[sn] == "scarf":
-            extra += (" Basbusa wears her BLUE scarf around her neck, clearly visible - the only "
-                      "cat in the frame is her.")
-        elif problems[sn] == "duplicate":
-            # main 2026-12-12: the duplicate case used to get only the generic ONE_CAT line, and
-            # the redraw came back with two cats again. Say what to remove, not just what to keep.
-            extra += (" Basbusa is the ONLY cat in this scene: there is no kitten, no second "
-                      "orange cat and no copy of her anywhere in the frame. Remove the extra cat.")
-        gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
-        print("scene redrawn:", sn, problems[sn], flush=True)
+    files = {i: ROOT / "scenes" / f"scene{i}.png" for i, shot in shots.items() if shot != "detail"}
+    verdicts = {i: ("detail" if shot == "detail" else "unknown") for i, shot in shots.items()}
 
-    # Round 2: check the redraws once. No second redraw - that is the quota wall.
-    again = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in bad
-             if (ROOT / "scenes" / f"scene{sn}.png").exists()]
-    rows2 = charcheck.vision_rows(again, "") if again else None
-    if not rows2:
-        print("character check round 2 unavailable - the redraws are unchecked, the pre-publish "
-              "gate still runs", flush=True)
-        _record_character_state(verdicts, bad, "redraws unchecked (vision unavailable)")
-        return
-    left = {}
-    for r in rows2:
-        sn, v = _verdict(r)
-        if sn is None or sn not in bad:
-            continue
-        verdicts[sn] = v or "unknown"
-        if v in ("missing", "duplicate", "scarf"):
-            left[sn] = v
-    if left:
-        print(f"character check round 2: scene(s) {sorted(left)} still off-model ({left}) - "
-              "publishing with the flag, review after", flush=True)
-        _record_character_state(verdicts, bad, f"still off-model after the bounded redraw: {left}")
-    else:
-        print("character check round 2: the redraws came back on-model", flush=True)
-        _record_character_state(verdicts, bad, "clean after the bounded redraw")
+    def observe(ids):
+        imgs = [(i, files[i]) for i in ids if files[i].exists()]
+        rows = charcheck.vision_rows(imgs, "") if imgs else None
+        indexed = {str(r.get("scene")): r for r in (rows or []) if isinstance(r, dict)}
+        defects = {}
+        for i in ids:
+            bad, unseen = charcheck.identity_issues(indexed.get(str(i)))
+            if bad:
+                defects[i] = bad
+                verdicts[i] = "off-model: " + ", ".join(bad)
+            elif unseen:
+                verdicts[i] = "unverified: " + ", ".join(unseen)
+            else:
+                verdicts[i] = "clean"
+        return defects
+
+    bad = observe(files)
+    redrawn = []
+    for i, reasons in sorted(bad.items()):
+        print(f"character check: scene {i} off-model ({', '.join(reasons)}); one redraw", flush=True)
+        original = files[i].read_bytes() if files[i].exists() else None
+        try:
+            gen_one(i, ep["scenes"][i - 1], style_idx,
+                    ONE_CAT + " Show the cream muzzle, amber irises and blue scarf as clearly as the shot allows. "
+                    "Use the exact cartoon cat design fixed in the prompt, not realistic fur.")
+        except QuotaOut:
+            if original is not None:
+                files[i].write_bytes(original)
+            print("character redraw quota exhausted; keeping remaining scenes with flags", flush=True)
+            break
+        except (SystemExit, Exception) as e:
+            if original is not None:
+                files[i].write_bytes(original)
+            print(f"character redraw {i} failed; keeping previous image with flag: {e}", flush=True)
+        else:
+            redrawn.append(i)
+    if redrawn:
+        observe(redrawn)
+    off = {i: v for i, v in verdicts.items() if v not in ("clean", "detail")}
+    _record_character_state(verdicts, redrawn, "written design; unresolved scenes flagged" if off else "written design matches")
+    if off:
+        print(f"CHARACTER IDENTITY FLAG: {off}", flush=True)
 
 
 def draw_order(n: int) -> list:
@@ -398,16 +341,6 @@ def main() -> None:
         except (SystemExit, Exception) as e:
             print("insert redraw skipped:", e, flush=True)
 
-    # Sherif 2026-12-10: a normal scene that loses Basbusa, loses her scarf or draws her twice
-    # gets the same bounded single redraw an insert gets. Off with CHARACTER_FIX=0.
-    if os.environ.get("IMAGE_CHECK", "1") == "1" and os.environ.get("CHARACTER_FIX", "1") != "0":
-        try:
-            character_fix(ep, style_idx)
-        except QuotaOut:
-            print("character redraw skipped (image quota out): keeping the images we have", flush=True)
-        except (SystemExit, Exception) as e:
-            print("character redraw skipped:", e, flush=True)
-
     # main 2026-12-15: one style per episode, MEASURED. The style is locked at the source
     # (character.style_text) and this labels every scene against it, names any scene that reads
     # differently, redraws it once and re-checks. Never blocks the slot; off with STYLE_CHECK=0.
@@ -420,15 +353,15 @@ def main() -> None:
         except (SystemExit, Exception) as e:
             print("style check skipped:", e, flush=True)
 
-    surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
-    if os.environ.get("IMAGE_CHECK", "1") != "1":
-        return
-    try:
-        import charcheck
-    except Exception as e:
-        print("image check skipped:", e)
-        return
-    surprise = (ep.get("surprise_en") or ep.get("surprise") or "").strip()
+    # This is last so repairs made by the style check also get compared to the written design.
+    if os.environ.get("IMAGE_CHECK", "1") == "1" and os.environ.get("CHARACTER_FIX", "1") != "0":
+        try:
+            character_fix(ep, style_idx)
+        except QuotaOut:
+            print("character redraw skipped (image quota out): keeping the images we have", flush=True)
+        except (SystemExit, Exception) as e:
+            print("character redraw skipped:", e, flush=True)
+
     if os.environ.get("IMAGE_CHECK", "1") != "1":
         return
     # main 2026-12-12: this line used to sit after a zero-iteration loop, so it always reported

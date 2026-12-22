@@ -60,9 +60,7 @@ def style_text(style_idx: int = 0) -> str:
 
 
 def image_prompt(scene_description: str, style_idx: int = 0, still: bool = False) -> str:
-    if still:
-        return f"{STILL} Scene: {scene_description}. {style_text(style_idx)}."
-    return f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. {style_text(style_idx)}."
+    return build_prompt(scene_description, style_idx, still=still)
 
 
 def build_prompt(scene_description: str, style_idx: int = 0, extra: str = "",
@@ -75,8 +73,9 @@ def build_prompt(scene_description: str, style_idx: int = 0, extra: str = "",
     is how one episode shipped five styles in forty seconds, so the style is appended here and
     nowhere else. tests/test_style_lock.py fails if any other module indexes STYLES directly."""
     style = style_text(style_idx)
-    head = f"{STILL} Scene: {scene_description}." if still else \
-        f"{CHARACTER}. {DISTINCT} Scene: {scene_description}."
+    head = f"{STILL} Scene: {scene_description}." if still else (
+        f"{CHARACTER}. {DISTINCT} Scene: {scene_description}. "
+        "Keep the exact Basbusa design described above, even if the scene description conflicts.")
     extra = (extra or "").strip().rstrip(".")
     if extra:
         return f"{head} {extra}. {style}."

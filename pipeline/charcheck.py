@@ -45,11 +45,38 @@ Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
   "shows_surprise": true, "other_cat_with_blue_scarf": false,
   "people_or_hands": 0,
-  "cats": [{"coat": "orange", "eyes": "amber", "scarf": true}]}, ...]"""
+  "cats": [{"coat": "orange", "eyes": "amber", "scarf": true, "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]}, ...]"""
 
 # Basbusa's established description (Sherif's character sheet, character.py). The cast check
 # compares against THIS, not against whatever scene 1 happened to draw.
 BASBUSA = {"coats": ("orange", "ginger"), "eyes": ("amber",)}
+
+
+def identity_issues(row):
+    """Deterministic comparison of reported visible traits, not a free-form vision verdict.
+
+    A hidden belly or an out-of-frame eye is not evidence of a different character.
+    Missing data makes the result unverified, never clean. Return known defects separately.
+    """
+    if not isinstance(row, dict) or not isinstance(row.get("cats"), list):
+        return [], ["vision row unavailable"]
+    cats = row["cats"]
+    if len(cats) != 1 or not isinstance(cats[0], dict):
+        return [f"expected one cat, saw {len(cats)}"], []
+    cat = cats[0]
+    expected = {"coat": BASBUSA["coats"], "eyes": BASBUSA["eyes"], "scarf": (True,),
+                "muzzle": ("cream",), "belly": ("cream",), "fur": ("cartoon",)}
+    defects, unseen = [], []
+    for key, allowed in expected.items():
+        value = cat.get(key)
+        if isinstance(value, str):
+            value = value.strip().lower()
+        if value in (None, "", "hidden", "unknown"):
+            unseen.append(key)
+        elif (key == "scarf" and value is not True) or value not in allowed:
+            defects.append(f"{key}={value}")
+    return defects, unseen
+
 
 
 def people_in(row) -> int:
@@ -184,7 +211,7 @@ def cast_problems(rows, cast: str = ""):
             eyes = str(c.get("eyes") or "").lower().strip()
             if coat in BASBUSA["coats"]:
                 # an orange cat is Basbusa; her eyes are the check that it is really her
-                if eyes and eyes not in BASBUSA["eyes"] and eyes != "other":
+                if eyes and eyes not in BASBUSA["eyes"] and eyes not in ("other", "hidden", "unknown"):
                     out.append({"scene": r.get("scene"),
                                 "problem": f"an orange cat with {eyes} eyes - Basbusa's are amber",
                                 "cat": c})
@@ -233,7 +260,7 @@ def cat_palette_flags(rows, cast: str = "", shots=None):
             eyes = str(c.get("eyes") or "").lower().strip()
             scarf = c.get("scarf") is True
             if coat in BASBUSA["coats"] and scarf:
-                if eyes and eyes not in BASBUSA["eyes"] and eyes != "other":
+                if eyes and eyes not in BASBUSA["eyes"] and eyes not in ("other", "hidden", "unknown"):
                     out.append({"scene": r.get("scene"), "cat": c,
                                 "problem": f"an orange cat with {eyes} eyes - Basbusa's are amber"})
                 continue

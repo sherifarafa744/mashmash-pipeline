@@ -11,6 +11,7 @@ import mode as _mode
 if os.environ.get("STANDALONE") == "1" and _mode.is_speaking():
     # Long mystery slot (Sherif 2026-12-05): Arabic voiceover (Gemini TTS, no weaker fallback).
     STEPS = [("gen_voice.py" if s == "gen_silence.py" else s) for s in STEPS]
+static_flag = False
 for step in STEPS:
     if step == "assemble.py" and os.environ.get("STANDALONE") == "1":
         # Story check (Sherif 2026-12-04): want, obstacle, turn, ending visible in the
@@ -60,6 +61,31 @@ for step in STEPS:
                 shutil.rmtree(sc_bak, ignore_errors=True)
                 ep_bak.unlink(missing_ok=True)
                 subprocess.run([sys.executable, str(HERE / "storycheck.py")], check=False)
+    if step == "loop_check.py":
+        # Measure the actual MP4; any >2s freeze flags. A long gets one faster render
+        # only if a single freeze exceeds 3s; failed retries keep the playable original.
+        stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
+        static_flag = stc.returncode != 0
+        retry = stc.returncode == 3 if _mode.is_long() else static_flag
+        if retry:
+            print("== static frames: rebuilding the assembly once with faster cuts", flush=True)
+            vid, ep = pathlib.Path("episode_final.mp4"), pathlib.Path("episode.json")
+            vid_bak, ep_bak = pathlib.Path("episode.pre_static.mp4"), pathlib.Path("episode.pre_static.json")
+            shutil.copy2(vid, vid_bak)
+            shutil.copy2(ep, ep_bak)
+            asm = subprocess.run([sys.executable, str(HERE / "assemble.py")], check=False,
+                                 env={**os.environ, "STATIC_RETRY": "1"})
+            if asm.returncode != 0:
+                shutil.move(vid_bak, vid)
+                shutil.move(ep_bak, ep)
+                print("tighter assembly failed; keeping the original render", flush=True)
+            else:
+                vid_bak.unlink(missing_ok=True)
+                ep_bak.unlink(missing_ok=True)
+                stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
+                static_flag = stc.returncode != 0
+        if static_flag:
+            print("STATIC FLAG: publishing the checked render with a stillness flag", flush=True)
     if step == "upload.py":
         # Pre-publish similarity gate (Sherif 2026-12-03): a stop is not a skipped
         # slot - park at the manual gate and let the user decide via go-/nogo- tag.
@@ -67,21 +93,6 @@ for step in STEPS:
         # Character consistency (Sherif 2026-12-03): one Basbusa, scarf on her, no
         # second orange cat. A violation stops the publish the same way.
         chk = subprocess.run([sys.executable, str(HERE / "charcheck.py")], check=False)
-        # Static frames (main 2026-12-13): a frozen stretch is the most likely reason these
-        # episodes stall. Main's rule: one rebuild with a tighter cut plan, then publish with the
-        # flag rather than lose the slot - a flagged episode beats no episode.
-        static_flag = False
-        stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
-        if stc.returncode != 0:
-            print("== static frames: rebuilding the assembly once with a tighter cut plan", flush=True)
-            asm = subprocess.run([sys.executable, str(HERE / "assemble.py")], check=False,
-                                 env={**os.environ, "STATIC_RETRY": "1"})
-            print("assemble rebuild exit:", asm.returncode, flush=True)
-            stc = subprocess.run([sys.executable, str(HERE / "static_check.py")], check=False)
-            if stc.returncode != 0:
-                static_flag = True
-                print("STATIC FLAG: the second assembly is still static - publishing with the "
-                      "flag, review after", flush=True)
         # Pre-publish checklist (playbook/PLAYBOOK.md): the agreed format rules, checked
         # on the built episode. A failure parks the slot exactly like a gate stop.
         cl = subprocess.run([sys.executable, str(HERE / "checklist.py")], check=False)
@@ -103,6 +114,12 @@ for step in STEPS:
             flags.append("similarity")
         if chk.returncode != 0:
             flags.append("character")
+        try:
+            identity = _json.loads((pathlib.Path("scenes") / "character_state.json").read_text(encoding="utf-8"))
+            if any(v not in ("clean", "detail") for v in identity.get("verdicts", {}).values()):
+                flags.append("character_identity")
+        except (OSError, ValueError):
+            flags.append("character_identity")
         # main 2026-12-21: one world per day. The script step re-asks when a premise or a setting
         # was already used by today's other slot; if it survived, the review must see it.
         try:
