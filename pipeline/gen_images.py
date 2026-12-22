@@ -313,6 +313,49 @@ def character_fix(ep: dict, style_idx: int) -> None:
         _record_character_state(verdicts, bad, "clean after the bounded redraw")
 
 
+def draw_order(n: int) -> list:
+    """The order the scenes are drawn in: 2..n, then scene 1 (main 2026-12-22).
+
+    The first frame is the one that drifts, and it is also the thumbnail: on the 2026-12-22 09Z
+    Short scene 1 came back as a 3D render while scenes 2-5 were flat vector cartoon, so the
+    episode opened in one style and the cover carried the odd one out. Scene 1 is drawn last now,
+    after the rest of the set exists, and its prompt carries the episode's look spelled out."""
+    if n <= 0:
+        return []
+    return list(range(2, n + 1)) + [1]
+
+
+def scene_seeds(ep: dict) -> dict:
+    """A seed per scene, computed in scene order so a held pair keeps sharing one.
+
+    The seeds used to be assigned inside the draw loop, so reordering the draws would have split
+    a held pair that straddles the new order (scenes 1 and 2)."""
+    seeds, hold_n = {}, 0
+    for i, scene in enumerate(ep.get("scenes") or [], 1):
+        if scene.get("hold"):
+            seeds[i] = 7000 + (hold_n // 2) * 131 + len(ep.get("title") or "")
+            hold_n += 1
+    return seeds
+
+
+def first_frame_extra(style_idx: int) -> str:
+    """The style sentence scene 1 is drawn with, on top of the episode's locked style.
+
+    Text only: the model takes no reference image, so the lever is naming the look and, for the
+    flat styles, naming what it must not be - the same wording the style check's redraw uses."""
+    try:
+        import stylecheck
+        lab = stylecheck.intended_label(style_idx)
+        if lab == "flat_cartoon":
+            return stylecheck.REDRAW
+        if lab == "painterly":
+            return ("Draw this as a painted illustration, the same look as every other scene of "
+                    "this episode: visible brush texture, soft edges, no 3D render, no photorealism.")
+    except Exception:
+        pass
+    return ""
+
+
 def main() -> None:
     ep = json.loads((ROOT / "episode.json").read_text())
     # Rotate the art style by publish order so consecutive episodes never share a style.
@@ -327,14 +370,13 @@ def main() -> None:
     for old in (ROOT / "scenes").glob("scene*.png"):  # never reuse a stale image from an earlier build
         old.unlink()
     (ROOT / "scenes" / "character_state.json").unlink(missing_ok=True)  # nor a stale verdict
-    hold_n, drawn = 0, 0
+    drawn = 0
+    _seeds = scene_seeds(ep)
+    _extra1 = first_frame_extra(style_idx)
     try:
-        for i, scene in enumerate(ep["scenes"], 1):
-            seed = None
-            if scene.get("hold"):
-                seed = 7000 + (hold_n // 2) * 131 + len(ep.get("title") or "")
-                hold_n += 1
-            gen_one(i, scene, style_idx, seed=seed)
+        for i in draw_order(len(ep["scenes"])):
+            scene = ep["scenes"][i - 1]
+            gen_one(i, scene, style_idx, extra=(_extra1 if i == 1 else ""), seed=_seeds.get(i))
             drawn += 1
     except QuotaOut:
         # Sherif 2026-12-06: the fallback runs only when the FIRST image fails (nothing of
