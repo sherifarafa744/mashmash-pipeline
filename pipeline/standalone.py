@@ -836,6 +836,33 @@ def caption_review(ep):
         return []
 
 
+LONG_WORDS = (65, 90)  # spoken words that give the long slot 35-40s of voice at ~1.85 words/s
+
+
+def long_length_problems(ep, long_slot=None):
+    """The long slot's script must carry enough words to fill 35-40 seconds of voice.
+
+    main 2026-12-22: the 18Z build wrote 50 spoken words, the voice came back at 24.1s, and the
+    build died at gen_voice on VOICE LENGTH STOP - 14 minutes in, with no time left to rebuild
+    before the slot. The band that stopped it lives at the end of the build; the word count that
+    decides it is known here, at script time, where a re-ask costs one text call. Asking for more
+    words, never fewer: the slot wants about 40 seconds of voice, and 50 words cannot fill it.
+    """
+    if long_slot is None:
+        long_slot = mode.is_long()
+    if not long_slot:
+        return []
+    words = sum(len((sc.get("narration") or "").split()) for sc in ep.get("scenes") or [])
+    low, high = LONG_WORDS
+    if words < low:
+        return [f"long-slot script has {words} spoken words; the voice would come out short of "
+                f"the 35-40s band (needs {low}-{high} words) (soft)"]
+    if words > high:
+        return [f"long-slot script has {words} spoken words; the voice would run long for the "
+                f"35-40s band (needs {low}-{high} words) (soft)"]
+    return []
+
+
 def problems(ep):
     out = []
     title = ep.get("title") or ""
@@ -999,6 +1026,8 @@ def problems(ep):
     # Whether the surprise is actually in the first frame is judged on the image itself
     # by charcheck.py (the prompt is English, the surprise Arabic - text matching is
     # useless here).
+    # main 2026-12-22: the long slot's word count decides its voice length; check it here.
+    out.extend(long_length_problems(ep))
     # main 2026-12-22: a caption that is not a readable line is a defect, not a style choice.
     out.extend(caption_problems(ep))
     if not out:
