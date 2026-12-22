@@ -17,7 +17,11 @@ on:
     # delayed fire still lands with 3h10m-4h45m of lead.
     # 3 fires per slot; pipeline/slot.py guard lets only the first started run through.
     # 04:15-04:45 gives the 09Z slot the same 4h45 lead the 15Z slot was given during the test.
-    - cron: '15,30,45 4,7 * * *'
+    # main 2026-12-22: the second window is 13, not 7. slot.py's guard refuses a run whose slot is
+    # more than 5h away ("a run this early would be killed before its own upload"), so the 07:15
+    # fire targeted 18Z and was skipped every time - the 18Z slot had no build on the first
+    # reverted day. 13:15-13:45 is the 4h45 lead the 18Z slot always had.
+    - cron: '15,30,45 4,13 * * *'
   workflow_dispatch:
     inputs:
       arc:
