@@ -15,13 +15,15 @@ on:
     # and 15:38, 15:47, 15:42, 15:07, 15:08 for fires at 14:07-14:52), so the fires were
     # landing too late to be the first build of a slot. The window moved an hour earlier so a
     # delayed fire still lands with 3h10m-4h45m of lead.
-    # 3 fires per slot; pipeline/slot.py guard lets only the first started run through.
+    # 3 fires per slot; the pinned-slot group and durable claim allow one build attempt.
     # 04:15-04:45 gives the 09Z slot the same 4h45 lead the 15Z slot was given during the test.
     # main 2026-12-22: the second window is 13, not 7. slot.py's guard refuses a run whose slot is
     # more than 5h away ("a run this early would be killed before its own upload"), so the 07:15
     # fire targeted 18Z and was skipped every time - the 18Z slot had no build on the first
     # reverted day. 13:15-13:45 is the 4h45 lead the 18Z slot always had.
-    - cron: '15,30,45 4,13 * * *'
+    # Keep one expression per slot so github.event.schedule identifies the slot.
+    - cron: '15,30,45 4 * * *'
+    - cron: '15,30,45 13 * * *'
   workflow_dispatch:
     inputs:
       arc:
@@ -37,16 +39,41 @@ on:
         description: 'Set 1 to pause before upload for a manual check (preview branch, go-/nogo- tag)'
         default: ''
       force:
-        description: 'Set 1 to rebuild a slot the guard already served'
+        description: 'Legacy input. An attempted slot cannot be rebuilt here.'
         default: ''
-concurrency:
-  group: daily-episode
-  cancel-in-progress: false
 permissions:
   contents: write
   actions: write
 jobs:
+  resolve_slot:
+    name: Pin daily episode slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      publish_at: ${{ steps.slot.outputs.publish_at }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: slot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          REQUESTED_SLOT: ${{ inputs.publish_at }}
+        run: |
+          set -euo pipefail
+          RUN_CREATED_AT=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq '.created_at')
+          export RUN_CREATED_AT
+          PUBLISH_AT=$(python3 pipeline/slot.py resolve)
+          echo "publish_at=$PUBLISH_AT" >> "$GITHUB_OUTPUT"
+          echo "Pinned daily episode slot $PUBLISH_AT"
   episode:
+    needs: resolve_slot
+    name: episode ${{ needs.resolve_slot.outputs.publish_at }}
+    concurrency:
+      group: daily-episode-${{ needs.resolve_slot.outputs.publish_at }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     # Sherif 2026-12-09: a run that starts too early sits in upload.py's sleep until its slot.
     # 330 minutes is a backstop under the 6h default, with slot.py's 5h lead guard as the real fix.
@@ -55,6 +82,7 @@ jobs:
       # 2 parallel story arcs alternate by slot: arc1 at 9+15 UTC, arc2 at 12+18 UTC.
       # Exception 2026-11-25: the 18:00 UTC run is arc1 part 3 (user-confirmed plan).
       ARC: ${{ github.event.inputs.arc || '' }}
+      PINNED_SLOT: ${{ needs.resolve_slot.outputs.publish_at }}
     steps:
       - uses: actions/checkout@v4
       - name: post any parked vote comment whose video is public now
@@ -71,8 +99,7 @@ jobs:
           git diff --cached --quiet || { git commit -m "comment posted $(date -u +%F-%H%M)"; git pull --rebase --autostash; git push; }
       - id: arc
         run: |
-          PUBLISH_AT=$(python3 pipeline/slot.py target)
-          if [ -n "${{ github.event.inputs.publish_at }}" ]; then PUBLISH_AT="${{ github.event.inputs.publish_at }}"; fi
+          PUBLISH_AT="$PINNED_SLOT"
           H=$(date -u -d "$PUBLISH_AT" +%H)
           if [ -n "$ARC" ]; then arc="$ARC"; else
             # Sherif 2026-12-04: the arc format is retired - every slot is a
@@ -100,14 +127,14 @@ jobs:
       - id: guard
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FORCE: ${{ github.event.inputs.force }}
           ARC_NUM: ${{ steps.arc.outputs.arc }}
           # Main 2026-12-09: the guard judges the slot this run will actually use, including a
           # publish_at supplied by a dispatch, instead of recomputing it from wall time.
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
         run: |
-          if [ "$(python3 pipeline/slot.py guard)" = "skip" ]; then
-            echo "a run already succeeded for slot ${{ steps.arc.outputs.publish_at }}; skipping"
+          DECISION=$(python3 pipeline/slot.py guard)
+          if [ "$DECISION" = "skip" ]; then
+            echo "slot $PUBLISH_AT was skipped by the pre-build guard"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
@@ -120,7 +147,25 @@ jobs:
         run: python3 -m pip install --quiet --disable-pip-version-check pillow
       - if: steps.guard.outputs.skip != 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
-      - if: steps.guard.outputs.skip != 'true' && steps.milestone.outputs.celebrate == 'true'
+      - id: claim
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
+        run: |
+          set -euo pipefail
+          if [ "$(date -u +%s)" -ge "$(date -u -d "$PUBLISH_AT" +%s)" ]; then
+            echo "Pinned slot has passed during preparation; skipping"
+            exit 0
+          fi
+          RESULT=$(python3 pipeline/slot.py claim)
+          if [ "$RESULT" = acquired ]; then
+            echo "acquired=true" >> "$GITHUB_OUTPUT"
+            echo "Build attempt claimed for $PUBLISH_AT"
+          else
+            echo "Build attempt already claimed for $PUBLISH_AT; skipping"
+          fi
+      - if: steps.claim.outputs.acquired == 'true' && steps.milestone.outputs.celebrate == 'true'
         run: python pipeline/celebrate.py
         env:
           STORY_STATE: milestone_tmp.json
@@ -132,7 +177,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      - if: steps.guard.outputs.skip != 'true' && steps.milestone.outputs.celebrate != 'true'
+      - if: steps.claim.outputs.acquired == 'true' && steps.milestone.outputs.celebrate != 'true'
         run: python pipeline/main.py
         env:
           STORY_STATE: ${{ steps.arc.outputs.story_state }}
@@ -148,7 +193,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      - if: steps.guard.outputs.skip != 'true'
+      - if: steps.claim.outputs.acquired == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -165,7 +210,7 @@ jobs:
             --title "$TAG" --notes "cross-post kit. YouTube publish time (UTC): ${{ steps.arc.outputs.publish_at }}. Post elsewhere AT or AFTER this time." --target "$GITHUB_SHA"
           gh release list --limit 100 --json tagName --jq '.[20:][].tagName' \
             | while read t; do gh release delete "$t" --cleanup-tag -y; done
-      - if: steps.guard.outputs.skip != 'true'
+      - if: steps.claim.outputs.acquired == 'true'
         env:
           ARC_DIR: arc${{ steps.arc.outputs.arc }}
           STORY_STATE: ${{ steps.arc.outputs.story_state }}
@@ -193,7 +238,7 @@ jobs:
           # -X ours keeps this run's episode.json + state; .gitattributes makes episode_log a union merge.
           git pull --no-rebase --no-edit -X ours origin main
           git push
-      - if: steps.guard.outputs.skip != 'true' && (github.event.inputs.upload_mode || 'direct') == 'scheduled'
+      - if: steps.claim.outputs.acquired == 'true' && (github.event.inputs.upload_mode || 'direct') == 'scheduled'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
