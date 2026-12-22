@@ -42,10 +42,11 @@ ks = a.piece_counts([3.2, 2.0, 2.0], [False, True, False])
 ok(sum(ks) >= 6, f"the floor was not reached around a held scene: {ks}")
 ok(ks[1] == 1, f"a held scene was split by the top-up: {ks}")
 
-# 3. the long slot is untouched
-ks = a.piece_counts([2.0, 2.0, 2.0], [False] * 3, long_slot=True)
-ok(ks == [a.shot_count(2.0, False, True), a.shot_count(2.0), a.shot_count(2.0)],
-   f"the long slot was topped up: {ks}")
+# 3. the long still has one piece plan per scene, with no piece over two seconds.
+ds = [2.0, 6.3, 8.8]
+ks = a.piece_counts(ds, [False, True, True], long_slot=True)
+ok(len(ks) == len(ds) and max(d / k for d, k in zip(ds, ks)) < 2.0,
+   f"the long slot keeps a piece longer than two seconds: {ks}")
 
 # 4. framing variety is asked for, softly
 same = [{"shot": "wide", "image_prompt": "a cat stands in a long mirror hall with a lamp above her"} for _ in range(5)]
