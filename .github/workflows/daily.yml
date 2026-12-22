@@ -76,13 +76,14 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     # Sherif 2026-12-09: a run that starts too early sits in upload.py's sleep until its slot.
-    # 330 minutes is a backstop under the 6h default, with slot.py's 5h lead guard as the real fix.
-    timeout-minutes: 330
+    # GitHub-hosted execution still has a six-hour cap; only completed renders can carry over.
+    timeout-minutes: 360
     env:
       # 2 parallel story arcs alternate by slot: arc1 at 9+15 UTC, arc2 at 12+18 UTC.
       # Exception 2026-11-25: the 18:00 UTC run is arc1 part 3 (user-confirmed plan).
       ARC: ${{ github.event.inputs.arc || '' }}
       PINNED_SLOT: ${{ needs.resolve_slot.outputs.publish_at }}
+      DAILY_DEFER_LATE: "1"
     steps:
       - uses: actions/checkout@v4
       - name: post any parked vote comment whose video is public now
@@ -124,10 +125,16 @@ jobs:
             echo "milestone celebration pending: this slot runs the celebration Short"
             echo "celebrate=true" >> "$GITHUB_OUTPUT"
           fi
+      - id: carry_check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
+        run: python3 pipeline/carryover.py check
       - id: guard
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARC_NUM: ${{ steps.arc.outputs.arc }}
+          CARRY_READY: ${{ steps.carry_check.outputs.ready }}
           # Main 2026-12-09: the guard judges the slot this run will actually use, including a
           # publish_at supplied by a dispatch, instead of recomputing it from wall time.
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
@@ -143,19 +150,22 @@ jobs:
       # Pillow: every scene reported "Pillow is not importable (ModuleNotFoundError: No module
       # named 'PIL')" and the numbers never appeared. The vision style check does not need it.
       - name: install Pillow for the style stats
-        if: steps.guard.outputs.skip != 'true'
+        if: steps.guard.outputs.skip != 'true' && steps.carry_check.outputs.ready != 'true'
         run: python3 -m pip install --quiet --disable-pip-version-check pillow
-      - if: steps.guard.outputs.skip != 'true'
+      - if: steps.guard.outputs.skip != 'true' && steps.carry_check.outputs.ready != 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
       - id: claim
         if: steps.guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
+          ARC_NUM: ${{ steps.arc.outputs.arc }}
+          CARRY_READY: ${{ steps.carry_check.outputs.ready }}
         run: |
           set -euo pipefail
-          if [ "$(date -u +%s)" -ge "$(date -u -d "$PUBLISH_AT" +%s)" ]; then
-            echo "Pinned slot has passed during preparation; skipping"
+          DECISION=$(python3 pipeline/slot.py guard)
+          if [ "$DECISION" = skip ]; then
+            echo "Pinned slot is no longer eligible; skipping"
             exit 0
           fi
           RESULT=$(python3 pipeline/slot.py claim)
@@ -165,11 +175,28 @@ jobs:
           else
             echo "Build attempt already claimed for $PUBLISH_AT; skipping"
           fi
-      - if: steps.claim.outputs.acquired == 'true' && steps.milestone.outputs.celebrate == 'true'
+      - name: Restore and publish the saved video at its replacement slot
+        if: steps.claim.outputs.acquired == 'true' && steps.carry_check.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
+          UPLOAD_MODE: direct
+          STORY_STATE: ${{ steps.arc.outputs.story_state }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 pipeline/carryover.py restore
+          python3 pipeline/upload.py
+          if [ -s daily_slot_uploaded.json ]; then
+            python3 pipeline/carryover.py mark-consumed || echo "Carryover published; premise-state update needs review"
+          fi
+      - if: steps.claim.outputs.acquired == 'true' && steps.carry_check.outputs.ready != 'true' && steps.milestone.outputs.celebrate == 'true'
         run: python pipeline/celebrate.py
         env:
           STORY_STATE: milestone_tmp.json
           ARC_DIR: celebrations
+          UPLOAD_MODE: direct
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -177,7 +204,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      - if: steps.claim.outputs.acquired == 'true' && steps.milestone.outputs.celebrate != 'true'
+      - if: steps.claim.outputs.acquired == 'true' && steps.carry_check.outputs.ready != 'true' && steps.milestone.outputs.celebrate != 'true'
         run: python pipeline/main.py
         env:
           STORY_STATE: ${{ steps.arc.outputs.story_state }}
@@ -193,7 +220,22 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      - if: steps.claim.outputs.acquired == 'true'
+      - id: publish_result
+        if: steps.claim.outputs.acquired == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
+        run: |
+          set -euo pipefail
+          if [ -s daily_slot_deferred.json ]; then
+            python3 pipeline/carryover.py save
+          elif [ -s daily_slot_uploaded.json ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No verified daily upload or saved carryover outcome" >&2
+            exit 1
+          fi
+      - if: steps.publish_result.outputs.published == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -208,19 +250,20 @@ jobs:
           if [ -f social/captions.srt ]; then FILES="$FILES social/captions.srt"; fi
           gh release create "$TAG" $FILES \
             --title "$TAG" --notes "cross-post kit. YouTube publish time (UTC): ${{ steps.arc.outputs.publish_at }}. Post elsewhere AT or AFTER this time." --target "$GITHUB_SHA"
-          gh release list --limit 100 --json tagName --jq '.[20:][].tagName' \
+          gh release list --limit 100 --json tagName,isDraft --jq '[.[] | select(.isDraft == false and (.tagName | startswith("reel-")))][20:][].tagName' \
             | while read t; do gh release delete "$t" --cleanup-tag -y; done
-      - if: steps.claim.outputs.acquired == 'true'
+      - if: steps.publish_result.outputs.published == 'true'
         env:
           ARC_DIR: arc${{ steps.arc.outputs.arc }}
           STORY_STATE: ${{ steps.arc.outputs.story_state }}
+          CARRIED: ${{ steps.carry_check.outputs.ready }}
         run: |
           git config user.name "mashmash-bot"
           git config user.email "bot@users.noreply.github.com"
-          if [ -f milestone.json ]; then
+          if [ "$(jq -r '.celebration // false' episode.json)" = true ]; then
             mkdir -p episodes/celebrations
             cp episode.json "episodes/celebrations/$(date -u +%F-%H%M).json"
-            git rm -q milestone.json
+            if [ "$CARRIED" != true ] && [ -f milestone.json ]; then git rm -q milestone.json; fi
             git add -A episode.json episodes/ episode_log.jsonl
             git commit -m "milestone celebration $(date -u +%F-%H%M)" || true
           else
@@ -238,7 +281,7 @@ jobs:
           # -X ours keeps this run's episode.json + state; .gitattributes makes episode_log a union merge.
           git pull --no-rebase --no-edit -X ours origin main
           git push
-      - if: steps.claim.outputs.acquired == 'true' && (github.event.inputs.upload_mode || 'direct') == 'scheduled'
+      - if: steps.publish_result.outputs.published == 'true' && (github.event.inputs.upload_mode || 'direct') == 'scheduled'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
