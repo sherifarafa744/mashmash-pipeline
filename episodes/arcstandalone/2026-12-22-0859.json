@@ -1,0 +1,133 @@
+{
+  "story_sentence": "بسبوسة تريد النزول من قمة عمود الكرنك بعد انقطاع الحبل، لكن الارتفاع شاهق، فتكتشف درجات سرية ويساعدها الغراب بحلقة حجرية، لتصل للأرض وتجد نقشًا تاريخيًا لوشاحها.",
+  "story_sentence_en": "Basbusa wants to climb down from the tall Karnak pillar, but the drop is sheer, so she follows secret carved steps with the crow's help, discovering an ancient relief wearing her scarf.",
+  "want": "النزول بأمان من قمة عمود الكرنك الشاهق",
+  "problem": "انقطاع حبل النزول والارتفاع الشاهق الأملس",
+  "turn": "ظهور درجات سرية وتدخل الغراب لشد حلقة الأمان الحجرية",
+  "ending": "الوصول للأرض واكتشاف نقش قطة تاريخية ترتدي وشاحها الأزرق",
+  "clues": [
+    "ريشة سوداء عالقة في حبل مقطوع بالعمود",
+    "درجات حجرية سرية محفورة على شكل مخالب قطط"
+  ],
+  "open_end": "كيف وُجد نقش لقطة بنفس الوشاح الأزرق على جدران الكرنك منذ آلاف السنين؟",
+  "shock_scene": 4,
+  "title": "بسبوسة بتتسلق عمود الكرنك المستحيل في الأقصر 🏛️🐾",
+  "title_en": "Basbusa Climbs the Impossible Karnak Pillar in Luxor 🏛️🐾",
+  "surprise": "عمود حجري ضخم يرتفع كالبرج في الكرنك وتتعلق بسبوسة بقمته.",
+  "surprise_en": "A gigantic ancient Karnak sandstone pillar stretching impossibly high into the open sky, with tiny Basbusa clinging to its massive carved lotus capital.",
+  "scenes": [
+    {
+      "caption": "بسبوسة علقت فوق أعلى عمود بالكرنك",
+      "caption_en": "Basbusa is trapped atop Karnak's pillar.",
+      "image_prompt": "Low-angle dramatic shot inside the Great Hypostyle Hall of Karnak Temple in Luxor. A colossal ancient sandstone pillar rises impossibly high into the sky, towering like a skyscraper. At the very summit, clinging nervously to the massive carved lotus capital, is Basbusa, a small orange cartoon cat wearing a fluttering blue scarf, looking down with wide terrified eyes. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A gigantic ancient Karnak sandstone pillar stretching impossibly high into the open sky, with tiny Basbusa clinging to its massive carved lotus capital.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة سوداء بحبل مقطوع تسقط للهاوية",
+      "caption_en": "A black feather on a cut rope.",
+      "image_prompt": "Detail shot of the sheer weathered sandstone side of the ancient Egyptian pillar. A thick frayed rope has been cleanly severed and hangs wedged in a stone joint, with a single sleek black crow feather stuck in the fraying hemp fibers against ancient hieroglyphic carvings. No characters in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "درجات حجرية سرية محفورة ببدن العمود",
+      "caption_en": "Secret stone steps carved into the column.",
+      "image_prompt": "Over-the-shoulder shot from behind Basbusa atop the dizzying column, looking straight down the vertiginous sandstone drop. The view reveals a hidden sequence of small recessed steps carved down the stone surface in the shape of cat paw prints, illuminated by warm Egyptian sunlight.",
+      "shot": "over-shoulder",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الغراب يشد حلقة حجرية وينقذها فجأة",
+      "caption_en": "The crow pulls a ring to save her.",
+      "image_prompt": "Reaction shot. Basbusa's face in stunned astonishment with wide eyes and open jaw, holding onto the capital edge, as Ghorab the sleek cartoon black crow swoops past in mid-air, gripping an ancient carved stone ring with his beak to pull it downward and swing open a sturdy stone platform beneath her.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "نقش فرعوني لقطة بنفس الوشاح الأزرق",
+      "caption_en": "An ancient carving wears her blue scarf.",
+      "image_prompt": "Wide shot at the sunlit sandy base of the Karnak Hypostyle Hall. Basbusa the orange cartoon cat stands safely on the ground, reaching her paw in amazement toward a prominent ancient sandstone wall relief that clearly depicts a sacred cat wearing an identical blue scarf.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    }
+  ],
+  "end_question": "مين رسم وشاح بسبوسة على جدران الكرنك؟",
+  "end_question_en": "Who carved Basbusa's scarf in Karnak?",
+  "story_type": "silent_twist",
+  "premise_id": "karnak-tall-pillar",
+  "setting": "في صالة الأعمدة الكبرى بمعبد الكرنك في الأقصر، يتسلق بسبوسة تاج عمود حجري ضخم ولا يعرف كيف يعود للأرض.",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "opening_line": "بسبوسة علقت فوق أعلى عمود بالكرنك",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 1,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 48
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.256,
+  "loop_luma_diff": 46.2,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.6,
+  "loop_ok": false
+}
