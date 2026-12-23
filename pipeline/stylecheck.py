@@ -312,13 +312,21 @@ def recheck_final(ep: dict, style_idx: int) -> dict:
         targets |= {int(x) for x in (st.get("redrawn") or [])}
     except Exception:
         pass
-    want = intended_label(style_idx)
+    # The reference is the style the episode is actually drawn in, not the label the descriptor
+    # happens to spell out. The 18Z long tonight was drawn flat_cartoon in all ten scenes while its
+    # style descriptor read "painterly": comparing the end card against "painterly" redrew it with
+    # the painterly wording, which is why that redraw could not pull it flat. The first pass
+    # already recorded the reference it used, so that wins; the descriptor is only the fallback.
+    want, why = None, "no reference"
+    try:
+        prev = json.loads((ROOT / "scenes" / "style_state.json").read_text(encoding="utf-8")) or {}
+    except Exception:
+        prev = {}
+    if prev.get("reference"):
+        want, why = prev["reference"], "the first pass's reference"
     if not want:
-        try:
-            want = (json.loads((ROOT / "scenes" / "style_state.json").read_text(encoding="utf-8"))
-                    or {}).get("reference")
-        except Exception:
-            want = None
+        want = intended_label(style_idx)
+        why = "the episode's intended style" if want else "no reference"
     imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in sorted(targets)
             if (ROOT / "scenes" / f"scene{sn}.png").exists()]
     if not imgs:
@@ -326,7 +334,7 @@ def recheck_final(ep: dict, style_idx: int) -> dict:
         return {}
     checked = [sn for sn, _ in imgs]
     print(f"style recheck: final art of scene(s) {checked} (the end card included), "
-          f"intended style {want}", flush=True)
+          f"reference style {want} ({why})", flush=True)
     rows = _rows(imgs)
     if not rows:
         print("style recheck unavailable - the final art is unchecked this build", flush=True)
