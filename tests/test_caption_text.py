@@ -35,11 +35,18 @@ ok(any("particle" in p for p in sd.caption_problems(caps("الريشة وقعت 
 ok(any("repeats" in p for p in sd.caption_problems(caps("الريشة ريشة سودا في الدرج"))),
    "a repeated word passed")
 
-# 5. the two live broken lines are grammatical strings, so the mechanical rules do NOT catch them;
-# that is exactly why the model review exists. The test records the gap instead of hiding it.
+# 5. the two live broken lines are three words each, so the 2026-12-23 rule catches them
+# mechanically: a silent caption is a whole sentence, not a piece of one.
 live = caps("مقطوع تسقط الهواية", "محفورة بإيد النمور")
-ok(sd.caption_problems(live) == [],
-   f"a mechanical rule now catches the live lines - update this test: {sd.caption_problems(live)}")
+lp = sd.caption_problems(live)
+ok(len(lp) == 2 and all("too short" in p for p in lp),
+   f"the short-caption rule did not catch both live lines: {lp}")
+
+# 5a. a line long enough to pass the mechanical rules can still be nonsense. That class is the
+# model review's job, and the test records the gap instead of hiding it.
+nonsense = caps("الريشة شافت الباب في الدرج")
+ok(sd.caption_problems(nonsense) == [],
+   f"a mechanical rule now catches long nonsense - update this test: {sd.caption_problems(nonsense)}")
 
 # 5b. the model review turns its verdict into soft problems, and never raises on a bad answer
 sd._premise_call = lambda user: '{"bad": [1, 2]}'
