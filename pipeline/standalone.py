@@ -800,8 +800,7 @@ def caption_problems(ep):
         # main 2026-12-23: the silent Short shows one whole sentence per scene, so a three-word
         # caption is a piece of a sentence, not a beat ("في طين الضفة", "الحبل فوق النخيل"). A
         # question can be shorter and still be a whole line ("مين هيمسك الحبل للأخر؟").
-        if (not mode.is_speaking() and len(words) < 4
-                and not cap.strip().endswith("؟")):
+        if len(words) < 4 and not cap.strip().endswith("؟"):
             out.append(f"scene {i} caption is too short to be a full sentence: {cap!r} (soft)")
         last = words[-1].strip(".,!?،؛:")
         if last in CAPTION_PARTICLES:
@@ -905,11 +904,10 @@ def fix_caption_missing(ep):
     """
     if os.environ.get("CAPTION_FIX", "1") == "0":
         return ep
-    if mode.is_speaking():
-        # the long slot's caption IS the spoken line: rewriting it would rewrite the dialogue, and
-        # its frame match is already handled by fix_caption_frames and the clue-visibility rules.
-        # This pass is for the silent Short, where the caption is the only text the viewer gets.
-        return ep
+    # main 2026-12-23, from the 18Z review: the long's captions were broken sentences too, so the
+    # same rule runs on both slots. On a narrated episode the caption IS the spoken line, so the
+    # rewrite moves the narration with it and keeps the speaker; a line that still fails is flagged
+    # and never removed, because removing it would desync the voice.
     try:
         bad, missing = _caption_review_rows(ep)
     except Exception as e:
