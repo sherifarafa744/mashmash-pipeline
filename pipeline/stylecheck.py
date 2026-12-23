@@ -286,6 +286,108 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
                    "note": "outliers over the redraw cap were left alone", "stats": stats})
 
 
+
+def recheck_final(ep: dict, style_idx: int) -> dict:
+    """Re-check the art style of the FINAL art, after the character redraws (main 2026-12-23).
+
+    The style pass runs before character_fix, so a scene redrawn for its identity is never
+    style-checked in the form it ships in. Today's 09Z Short did exactly that: the style pass read
+    all five scenes as flat_cartoon at 05:03:06, the character pass then redrew scenes 1, 4 and 5
+    at 05:03:07-14, and the redrawn last scene - the end card the comment question sits on - came
+    back as a glossy 3D render and published while every log line said the set was one style.
+
+    Every scene the character pass redrew is re-checked here, and so is the last scene (the end
+    card) whether or not it was redrawn, because that is the frame that carries the question. The
+    comparison is the episode's INTENDED style, not the set's own majority: a majority cannot see
+    a single drifting frame. One redraw, then a flag; never raises, never blocks the slot.
+    """
+    import gen_images
+
+    scenes = ep.get("scenes") or []
+    if not scenes:
+        return {}
+    targets = {len(scenes)}  # the end card, always
+    try:
+        st = json.loads((ROOT / "scenes" / "character_state.json").read_text(encoding="utf-8"))
+        targets |= {int(x) for x in (st.get("redrawn") or [])}
+    except Exception:
+        pass
+    want = intended_label(style_idx)
+    if not want:
+        try:
+            want = (json.loads((ROOT / "scenes" / "style_state.json").read_text(encoding="utf-8"))
+                    or {}).get("reference")
+        except Exception:
+            want = None
+    imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in sorted(targets)
+            if (ROOT / "scenes" / f"scene{sn}.png").exists()]
+    if not imgs:
+        print("style recheck: no final images to check", flush=True)
+        return {}
+    checked = [sn for sn, _ in imgs]
+    print(f"style recheck: final art of scene(s) {checked} (the end card included), "
+          f"intended style {want}", flush=True)
+    rows = _rows(imgs)
+    if not rows:
+        print("style recheck unavailable - the final art is unchecked this build", flush=True)
+        return _write_final({"unavailable": True, "checked": checked})
+    labels = _labels(rows)
+    print(f"style recheck: labels { {sn: labels.get(sn) for sn in checked} }", flush=True)
+    if not want:
+        print("style recheck: the intended style is unknown - nothing to compare against",
+              flush=True)
+        return _write_final({"checked": checked, "labels": labels})
+    off = [sn for sn in checked if labels.get(sn) not in (None, want)]
+    if not off:
+        print(f"style recheck: the final art reads {want}", flush=True)
+        return _write_final({"checked": checked, "labels": labels, "still_off": []})
+    print(f"style recheck: scene(s) {off} read {[labels.get(sn) for sn in off]}, not {want}; "
+          "one redraw with the episode's locked style", flush=True)
+    drawn = []
+    for sn in off[:MAX_REDRAW]:
+        try:
+            gen_images.gen_one(sn, scenes[sn - 1], style_idx, redraw_text(style_idx, want))
+            drawn.append(sn)
+            print("scene redrawn for style:", sn, flush=True)
+        except gen_images.QuotaOut:
+            print("style recheck redraw skipped (image quota out): keeping the final art",
+                  flush=True)
+            break
+        except (SystemExit, Exception) as e:
+            print(f"style recheck redraw of scene {sn} failed: {e}", flush=True)
+    again = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in drawn
+             if (ROOT / "scenes" / f"scene{sn}.png").exists()]
+    rows2 = _rows(again) if again else None
+    merged = dict(labels)
+    merged.update({sn: lab for sn, lab in _labels(rows2 or []).items() if lab})
+    left = [sn for sn in off if merged.get(sn) not in (None, want)]
+    if not rows2:
+        print("style recheck round 2 unavailable - the redraws are unchecked", flush=True)
+    elif left:
+        print(f"STYLE FLAG: scene(s) {left} still read {[merged.get(sn) for sn in left]} after the "
+              "redraw - publishing with the flag, review after", flush=True)
+    else:
+        print("style recheck round 2: the final art came back in the episode's style", flush=True)
+    return _write_final({"checked": checked, "labels": merged, "redrawn": drawn,
+                         "still_off": left})
+
+
+def _write_final(state: dict) -> dict:
+    """Merge the final-art result into style_state.json without losing the first pass."""
+    try:
+        path = ROOT / "scenes" / "style_state.json"
+        try:
+            cur = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            cur = {}
+        cur["final"] = state
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as e:
+        print("style state not written:", e, flush=True)
+    return state
+
+
 def _write(state: dict) -> dict:
     try:
         (ROOT / "scenes").mkdir(exist_ok=True)
