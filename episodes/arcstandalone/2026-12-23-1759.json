@@ -1,0 +1,235 @@
+{
+  "story_sentence": "تبحث بسبوسة عن المتسبب في انفجار ماسورة فرن المنصورة وتلف العجين، فتكشف الأدلة مخطط غراب وتواجه انهيار السقف قبل الفجر.",
+  "story_sentence_en": "Basbusa investigates who burst the Mansoura bakery water pipe, uncovering Ghorab's clues before the mud ceiling collapses.",
+  "want": "إنقاذ عجين الفرن البلدي وإعداده قبل طلوع الشمس في حارة المنصورة.",
+  "problem": "ماسورة المياه انفجرت وغرقت عجائن الخبز وسقف الفرن الطيني بدأ يتهدم.",
+  "turn": "تكتشف بسبوسة أن قطع الماسورة كان حيلة لإخفاء مفتاح الفرن السرّي.",
+  "ending": "تدرك بسبوسة أن المفتاح داخل الفرن المشتعل والوقت ينفد قبل شروق الشمس.",
+  "clues": [
+    "محبس المياه النحاسي المقصوص بأداة حادة",
+    "ريشة غراب سوداء طافية على العجين الغرقان",
+    "قطعة خيش مقطوعة بمخالب غراب عند الماسورة"
+  ],
+  "open_end": "من يستطيع استرجاع المفتاح من داخل الفرن المشتعل قبل انفجاره؟",
+  "shock_scene": 7,
+  "title": "بسبوسة: مين غرق عجين فرن المنصورة؟ 🌊 | الجزء 1",
+  "title_en": "Who Flooded Basbusa's Bakery? 🌊 | Part 1",
+  "surprise": "مية بتضرب بغزارة من جوه فرن الطابونة البلدي والعجين عايم",
+  "surprise_en": "High-pressure water shooting violently out of a baladi brick bakery oven, flooding the Mansoura bakery floor with floating dough rafts while Basbusa looks on in shock.",
+  "scenes": [
+    {
+      "caption": "ماسورة المية انفجرت وعجين فرن المنصورة غرق كله",
+      "caption_en": "The pipe burst and bakery dough flooded completely.",
+      "image_prompt": "2D animation cartoon style. High-pressure water shooting violently out of a traditional baladi brick bakery oven inside a narrow Mansoura alley bakery at dawn. Huge mounds of dough float on the flooded floor like rafts. Small orange female cartoon cat Basbusa wearing a blue scarf stands in the foreground staring in utter shock. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: High-pressure water shooting violently out of a baladi brick bakery oven, flooding the Mansoura bakery floor with floating dough rafts while Basbusa looks on in shock.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "ماسورة المية انفجرت وعجين فرن المنصورة غرق كله"
+    },
+    {
+      "caption": "محبس المياه النحاسي مقصوص بأداة حادة جداً هنا",
+      "caption_en": "The brass water valve was severed sharp here.",
+      "image_prompt": "2D animation cartoon style, detail insert macro shot. A cut brass water valve pipe with clean, sharp metal tool marks on the severed edge, surrounded by dripping water spray against damp mudbrick wall. No characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "محبس المياه النحاسي مقصوص بأداة حادة جداً هنا"
+    },
+    {
+      "caption": "إنت واقف فوق الطابونة بتعمل ايه يا غراب؟",
+      "caption_en": "What are you doing up there, Ghorab?",
+      "image_prompt": "2D animation cartoon style, over-shoulder shot from behind small orange cat Basbusa with blue scarf, looking up at Ghorab the sly black crow perched suspiciously on a wooden beam above the glowing brick oven inside the wet bakery.",
+      "shot": "over-shoulder",
+      "rival": true,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "إنت واقف فوق الطابونة بتعمل ايه يا غراب؟"
+    },
+    {
+      "caption": "ريشة غراب سوداء طافية على عجين المية الغرقان",
+      "caption_en": "A black crow feather floats on flooded dough.",
+      "image_prompt": "2D animation cartoon style, detail insert shot. A single glossy black crow feather floating on top of a soaked mound of white dough in murky water on the stone bakery floor. No characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "ريشة غراب سوداء طافية على عجين المية الغرقان"
+    },
+    {
+      "caption": "أنا ماليش دعوة بالطابونة ولا المية يا بسبوسة",
+      "caption_en": "I have nothing to do with this, Basbusa.",
+      "image_prompt": "2D animation cartoon style, low-angle shot. Ghorab the black crow leaning down from the wooden ceiling beam, spreading his wings defensively and pointing a claw down, looking evasive and sly.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": false,
+      "speaker": "Ghorab",
+      "narration": "أنا ماليش دعوة بالطابونة ولا المية يا بسبوسة"
+    },
+    {
+      "caption": "قطعة خيش مقطوعة بمخالب غراب جنب المحبس المكسور",
+      "caption_en": "Torn burlap piece with claw marks near pipe.",
+      "image_prompt": "2D animation cartoon style, detail insert shot. A torn scrap of rough brown burlap cloth snagged on the sharp broken edge of the brass water pipe, featuring deep claw tear marks. No characters in frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false,
+      "speaker": "Basbusa",
+      "narration": "قطعة خيش مقطوعة بمخالب غراب جنب المحبس المكسور"
+    },
+    {
+      "caption": "السقف الطيني بيهد والماية كانت ماسكة خشبة السقف",
+      "caption_en": "Mud ceiling collapses; water held the wooden beam!",
+      "image_prompt": "2D animation cartoon style, reaction close-up shot. Basbusa the orange cat with blue scarf looking up with wide horrified eyes and open mouth as cracks spread rapidly across the wet mudbrick ceiling overhead.",
+      "shot": "reaction",
+      "rival": false,
+      "hold": true,
+      "speaker": "Basbusa",
+      "narration": "السقف الطيني بيهد والماية كانت ماسكة خشبة السقف"
+    },
+    {
+      "caption": "السر في المفتاح الصديان المستخبي جوه الفرن الولعان",
+      "caption_en": "The secret is the rusty key inside oven!",
+      "image_prompt": "2D animation cartoon style, reaction close-up shot, same framing as previous beat with camera pushing in slightly. Basbusa's expression turns intensely focused and alarmed as firelight reflects in her eyes.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": true,
+      "speaker": "Ghorab",
+      "narration": "السر في المفتاح الصديان المستخبي جوه الفرن الولعان"
+    },
+    {
+      "caption": "مين يقدر يدخل جوه الفرن المولع يجيب المفتاح؟",
+      "caption_en": "Who can enter the blazing oven for key?",
+      "image_prompt": "2D animation cartoon style, close-up shot. Basbusa standing near the fiery mouth of the clay baladi oven, orange fire glowing brightly on her face and blue scarf as water churns around her paws.",
+      "shot": "close-up",
+      "rival": false,
+      "hold": true,
+      "speaker": "Basbusa",
+      "narration": "مين يقدر يدخل جوه الفرن المولع يجيب المفتاح؟"
+    },
+    {
+      "caption": "الشمس هتطلع والفرن هينفجر قبل ما العيش يستوي",
+      "caption_en": "Sun rises and oven explodes before bread bakes!",
+      "image_prompt": "2D animation cartoon style, close-up shot, same framing as previous scene with slow camera zoom-in. Ghorab's shadowy beak silhouetted against the roaring red embers of the bakery oven mouth as morning twilight glimmers outside.",
+      "shot": "close-up",
+      "rival": true,
+      "hold": true,
+      "speaker": "Ghorab",
+      "narration": "الشمس هتطلع والفرن هينفجر قبل ما العيش يستوي"
+    }
+  ],
+  "end_question": "تتوقع مين اللي بوّظ محبس المية في الفرن؟",
+  "end_question_en": "Who do you suspect sabotaged the bakery pipe?",
+  "story_type": "silent_twist",
+  "premise_id": "mansoura-bakery-flood",
+  "setting": "فرن بلدي في حارة منصورية وقت الفجر، الطابونة والروائح والحارة لسه صاحية",
+  "standalone": true,
+  "silent": false,
+  "narrated": true,
+  "mystery_slot": true,
+  "part_no": 1,
+  "beat_scene": 7,
+  "part": 0,
+  "cliffhanger": "",
+  "opening_line": "ماسورة المية انفجرت وعجين فرن المنصورة غرق كله",
+  "voice_style": "v2_dialogue_2voices",
+  "voice_name": "Leda+Charon",
+  "twist_silence_s": 0.7,
+  "voice_tempo": 1.0,
+  "voice_s": 42.6,
+  "art_style_idx": 1,
+  "scene_starts_s": [
+    0.0,
+    4.73,
+    9.32,
+    12.18,
+    16.45,
+    19.89,
+    25.06,
+    29.49,
+    34.28,
+    38.09
+  ],
+  "scene_durs_s": [
+    5.027,
+    4.891,
+    3.165,
+    4.57,
+    3.733,
+    5.475,
+    4.726,
+    5.092,
+    4.116,
+    8.087
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 50
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 49
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 48
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 46
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 37
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 55
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 47
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 51
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 41
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.3,
+      "frames": 48
+    }
+  ],
+  "motion_style": "v3_long_cuts_pan",
+  "caption_style": "v5_one_word",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 25.21,
+  "opening_sfx": true,
+  "music_gap": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 46.2,
+  "loop_ssim": 0.202,
+  "loop_luma_diff": 98.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.1,
+  "loop_ok": false
+}
