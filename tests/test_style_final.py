@@ -52,7 +52,9 @@ def rows_from(labels):
 state.update(gen=[], after={}, fixed="flat_cartoon")
 stylecheck._rows = rows_from({1: "flat_cartoon", 4: "flat_cartoon", 5: "cel_3d"})
 res = stylecheck.recheck_final(EP, 0)
-ok(res.get("checked") == [1, 4, 5], f"the end card was not checked: {res}")
+# every scene is checked in the final art, not just the redrawn ones: the 18Z long had 3D
+# frames in scenes 7 and 9 that the redrawn-only list would never have looked at
+ok(res.get("checked") == [1, 2, 3, 4, 5], f"the whole set was not checked: {res}")
 ok(res.get("redrawn") == [5], f"the end card was not redrawn: {res}")
 ok(res.get("still_off") == [], f"a fixed end card stayed flagged: {res}")
 
