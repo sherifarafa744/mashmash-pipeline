@@ -209,7 +209,10 @@ def character_fix(ep: dict, style_idx: int) -> None:
     import charcheck
     shots = {i: (sc.get("shot") or "").strip().lower()
              for i, sc in enumerate(ep.get("scenes") or [], 1)}
-    files = {i: ROOT / "scenes" / f"scene{i}.png" for i, shot in shots.items() if shot != "detail"}
+    # main 2026-12-23: detail inserts were skipped entirely, and tonight's long put a white cat
+    # with green eyes over the valve in one of them. They are checked now for the opposite rule: an
+    # object still must hold no character at all.
+    files = {i: ROOT / "scenes" / f"scene{i}.png" for i in shots}
     verdicts = {i: ("detail" if shot == "detail" else "unknown") for i, shot in shots.items()}
 
     def observe(ids):
@@ -218,6 +221,16 @@ def character_fix(ep: dict, style_idx: int) -> None:
         indexed = {str(r.get("scene")): r for r in (rows or []) if isinstance(r, dict)}
         defects = {}
         for i in ids:
+            if shots.get(i) == "detail":
+                row = indexed.get(str(i)) or {}
+                cats = row.get("cats") if isinstance(row, dict) else None
+                n_cats = len(cats) if isinstance(cats, list) else row.get("orange_cats")
+                if isinstance(n_cats, int) and n_cats > 0:
+                    defects[i] = [f"{n_cats} cat(s) in a detail insert"]
+                    verdicts[i] = "detail: a cat in an object insert"
+                else:
+                    verdicts[i] = "detail"
+                continue
             bad, unseen = charcheck.identity_issues(indexed.get(str(i)))
             if bad:
                 defects[i] = bad
@@ -233,10 +246,15 @@ def character_fix(ep: dict, style_idx: int) -> None:
     for i, reasons in sorted(bad.items()):
         print(f"character check: scene {i} off-model ({', '.join(reasons)}); one redraw", flush=True)
         original = files[i].read_bytes() if files[i].exists() else None
+        if shots.get(i) == "detail":
+            extra = ("Draw the object alone as a still life: NO character, NO cat, no Basbusa, "
+                     "nothing alive in the frame. " + INSERT_REFRAME)
+        else:
+            extra = (ONE_CAT + " Show the cream muzzle, amber irises and blue scarf as clearly as "
+                     "the shot allows. Use the exact cartoon cat design fixed in the prompt, not "
+                     "realistic fur.")
         try:
-            gen_one(i, ep["scenes"][i - 1], style_idx,
-                    ONE_CAT + " Show the cream muzzle, amber irises and blue scarf as clearly as the shot allows. "
-                    "Use the exact cartoon cat design fixed in the prompt, not realistic fur.")
+            gen_one(i, ep["scenes"][i - 1], style_idx, extra)
         except QuotaOut:
             if original is not None:
                 files[i].write_bytes(original)
