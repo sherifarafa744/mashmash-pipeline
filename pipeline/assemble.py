@@ -348,13 +348,19 @@ def main() -> None:
             import captions
             if cap_mode == "karaoke":
                 if ep.get("narrated"):
-                    cap_events = captions.one_word_events(ep, voice, voice_dur)
+                    # main 2026-12-23, from the 18Z review: one word at a time left the viewer
+                    # reading pieces ("مين يقدر يدخل جوّه الفرن المولع"). The long shows its line
+                    # as a whole sentence per scene, the same rule as the silent Short.
+                    cap_events = captions.scene_line_events(
+                        ep, durs, fade, until=(voice_dur + 0.2) if endq else None,
+                        endq=(endq or ""))
+                    ep["caption_style"] = "v7_scene_sentence_long"
                 else:
                     cap_events = captions.build_events(ep, voice, voice_dur)
-                nwords = sum(len(x) for x in captions.sentences(ep))
-                if not cap_events or len(cap_events) < nwords:
-                    raise RuntimeError(f"caption events {len(cap_events)} < words {nwords}")
-                ep["caption_style"] = "v5_one_word" if ep.get("narrated") else "v2_karaoke_3w"
+                    nwords = sum(len(x) for x in captions.sentences(ep))
+                    if not cap_events or len(cap_events) < nwords:
+                        raise RuntimeError(f"caption events {len(cap_events)} < words {nwords}")
+                    ep["caption_style"] = "v2_karaoke_3w"
             else:
                 cap_events, sb = captions.sentence_events(ep, voice, voice_dur)
                 if not cap_events:
