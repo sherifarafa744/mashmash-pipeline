@@ -306,12 +306,9 @@ def recheck_final(ep: dict, style_idx: int) -> dict:
     scenes = ep.get("scenes") or []
     if not scenes:
         return {}
-    targets = {len(scenes)}  # the end card, always
-    try:
-        st = json.loads((ROOT / "scenes" / "character_state.json").read_text(encoding="utf-8"))
-        targets |= {int(x) for x in (st.get("redrawn") or [])}
-    except Exception:
-        pass
+    # main 2026-12-23, after the 18Z long: three of its ten scenes were 3D renders (28.6s, 36.6s)
+    # and the recheck only looked at the redrawn scenes plus the end card. Every scene is checked
+    # here, in the form it ships in; one vision call covers the whole set.
     # The reference is the style the episode is actually drawn in, not the label the descriptor
     # happens to spell out. The 18Z long tonight was drawn flat_cartoon in all ten scenes while its
     # style descriptor read "painterly": comparing the end card against "painterly" redrew it with
@@ -327,7 +324,7 @@ def recheck_final(ep: dict, style_idx: int) -> dict:
     if not want:
         want = intended_label(style_idx)
         why = "the episode's intended style" if want else "no reference"
-    imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in sorted(targets)
+    imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in range(1, len(scenes) + 1)
             if (ROOT / "scenes" / f"scene{sn}.png").exists()]
     if not imgs:
         print("style recheck: no final images to check", flush=True)
