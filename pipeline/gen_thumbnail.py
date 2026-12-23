@@ -24,7 +24,13 @@ def _style_ok_scenes(ep: dict, want=None):
     n = len(ep.get("scenes") or []) or 5
     verdicts = _character_verdicts()
     clean = [s for s in range(1, n + 1) if verdicts.get(s, "clean") == "clean"]
-    return clean or list(range(1, n + 1))
+    if clean:
+        return clean
+    # main 2026-12-23: when no scene came back fully clean this fallback used to hand back every
+    # scene, detail inserts included, and the long's cover became a burlap mat with claw marks -
+    # no Basbusa in it at all. A character scene always beats an object insert as the cover.
+    character = [s for s in range(1, n + 1) if verdicts.get(s, "detail") != "detail"]
+    return character or list(range(1, n + 1))
 
 
 def _style_labels() -> dict:
@@ -365,6 +371,38 @@ def _check_corner(path: pathlib.Path, rebuild=None) -> None:
           "clean after the narrower window", flush=True)
 
 
+def _shows_basbusa(path: pathlib.Path):
+    """True/False from one vision call: is Basbusa clearly in this picture? None when unavailable.
+
+    main 2026-12-23, from the 18Z cover: a burlap mat with claw marks, no cat in it at all. The
+    cover is the channel's face, so it has to show her - her face or her body, big enough to
+    recognise. A paw at the edge or a blurred corner does not count, and neither does an object
+    still. An outage returns None and never blocks the build."""
+    try:
+        import base64
+        import charcheck
+        parts = [{"text": "Is the cartoon cat Basbusa clearly in this picture? She is a small "
+                          "orange/ginger cat with a blue scarf. Count her only if her face or her "
+                          "body is clearly visible and recognisable; a paw, a tail tip, a blurred "
+                          "corner or a picture of an object alone is a NO. Answer STRICT JSON "
+                          'only: {"basbusa": true or false, "why": "a few words"}'},
+                 {"inline_data": {"mime_type": "image/png",
+                                  "data": base64.b64encode(path.read_bytes()).decode()}}]
+        for model in charcheck.MODELS:
+            for _try in range(2):
+                try:
+                    txt = charcheck.ask(model, parts)
+                    d = json.loads(txt[txt.find("{"): txt.rfind("}") + 1])
+                    print(f"thumbnail check: basbusa={d.get('basbusa')} ({d.get('why')})",
+                          flush=True)
+                    return bool(d.get("basbusa"))
+                except Exception:
+                    continue
+    except Exception as e:
+        print("thumbnail check skipped:", e, flush=True)
+    return None
+
+
 def main() -> None:
     ep = json.loads((ROOT / "episode.json").read_text())
     # Thumbnail frame: the shock-beat scene (clear single moment), else scene 2. Scene 1 is
@@ -395,6 +433,16 @@ def main() -> None:
         out = ROOT / "thumb.jpg"
         # Warm, saturated, slightly darker background; keep the vertical frame whole.
         _tall_from(src, out)
+        # main 2026-12-23: a cover with no Basbusa in it is not a cover for this channel.
+        if _shows_basbusa(out) is False:
+            alt = ROOT / "scenes" / "scene1.png"
+            if alt.exists() and alt != src:
+                print("thumbnail: the chosen frame shows no Basbusa, using scene 1", flush=True)
+                src, still = alt, alt
+                _tall_from(src, out)
+            else:
+                print("thumbnail: the chosen frame shows no Basbusa and scene 1 is not available",
+                      flush=True)
         print(f"thumbnail (no text, scene {pick}):", out, out.stat().st_size, "bytes")
         # main 2026-12-11: thumbnails.set wants 16:9, and a bare vertical still letterboxed by
         # YouTube is what the channel had been showing. This copy blurs the art behind itself so
@@ -409,6 +457,11 @@ def main() -> None:
     # video, so the thumbnail cannot show something the viewer never sees.
     scene1 = _frame_source(ep, idx, sorted((s for s in _style_ok_scenes(ep) if s != idx),
                                            key=lambda s: abs(s - idx))) or scene1
+    if _shows_basbusa(scene1) is False:
+        alt = ROOT / "scenes" / "scene1.png"
+        if alt.exists():
+            print("thumbnail: the chosen frame shows no Basbusa, using scene 1", flush=True)
+            scene1 = alt
     # Emoji render as tofu boxes in Noto Naskh Arabic - strip them from the burned title.
     title = re.sub(r"[^0-9A-Za-z\u0600-\u06FF\u0750-\u077F\s?!.،:؛\-]", "", ep["title"].replace(" | بسبوسة", "")).strip()
     ass = ROOT / "thumb.ass"
