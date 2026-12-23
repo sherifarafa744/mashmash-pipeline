@@ -69,7 +69,7 @@ Rules:
   the house, parked inside the narrow alley"). The English line is attached to the
   scene 1 image prompt, so it must describe the picture, not the idea.
 - captions: the STORY is told by on-screen captions (Sherif 2026-12-04, no voiceover): one
-  plain Egyptian Arabic sentence per scene, at most 10 words, that says what is happening
+  plain Egyptian Arabic sentence per scene, 5-9 words (hard cap 10), that says what is happening
   in that beat so a stranger follows the story from the captions alone ("بسبوسة وعدت
   صاحب الفرن بأول عيش الصبح", "ماسورة المية انفجرت والعجين غرق"). Each caption is one beat
   of the story sentence: want, obstacle, turn, ending. No dialogue, no question.
@@ -136,8 +136,14 @@ Rules:
 - SPEAKER ATTRIBUTION: "speaker" is who SAYS the line, never who is being addressed. A line that
   addresses Basbusa ("يا بسبوسة") is spoken BY Ghorab; a line that addresses Ghorab ("يا غراب")
   is spoken BY Basbusa. Getting it wrong gives a character the other character's voice.
-- CAPTIONS ARE READ 1-3 WORDS AT A TIME in big letters, ONE language only (Arabic is
-  shown; caption_en is kept for checks). Write short, punchy Arabic captions, at most 7 words.
+- CAPTION SHAPE (Sherif 2026-12-23): every scene's caption is ONE COMPLETE SENTENCE of 5-9
+  words with a subject and a verb, and it is shown WHOLE on screen for that scene's whole window -
+  it is never cut into pieces. So a piece of a sentence is a broken caption: "في طين الضفة",
+  "الحبل فوق النخيل", "أثر حبل نباتي" are failures even when every word in them is right. Write
+  the sentence a viewer can read on its own: who does what, or what happened. No bare noun
+  phrase, no two sentences, no question, no dialogue. ONE language only (Arabic is shown;
+  caption_en is kept for checks). Every concrete thing the sentence names must be visible in
+  that scene's image_prompt.
 - Title: under 70 characters, 1-2 emojis, names the Egyptian place where it happens, and
   tells the want or the trouble so a stranger wants to know how it ends. Its SHAPE is
   given in the user message (TITLE SHAPE) and rotates every episode; never use the
@@ -791,6 +797,12 @@ def caption_problems(ep):
         if len(words) < 3:
             out.append(f"scene {i} caption is a fragment, not a sentence: {cap!r} (soft)")
             continue
+        # main 2026-12-23: the silent Short shows one whole sentence per scene, so a three-word
+        # caption is a piece of a sentence, not a beat ("في طين الضفة", "الحبل فوق النخيل"). A
+        # question can be shorter and still be a whole line ("مين هيمسك الحبل للأخر؟").
+        if (not mode.is_speaking() and len(words) < 4
+                and not cap.strip().endswith("؟")):
+            out.append(f"scene {i} caption is too short to be a full sentence: {cap!r} (soft)")
         last = words[-1].strip(".,!?،؛:")
         if last in CAPTION_PARTICLES:
             out.append(f"scene {i} caption stops on a particle: {cap!r} (soft)")
@@ -802,38 +814,171 @@ def caption_problems(ep):
 
 
 CAPTION_REVIEW_PROMPT = """These are the on-screen captions of one Arabic cartoon Short, one per
-scene, in order. Some are broken: a fragment with no verb, two verbs jammed together, or a line
-that reads as nonsense in Egyptian Arabic.
+scene, in order, each with the description of its own picture. Some captions are broken: a
+fragment with no verb, two verbs jammed together, a line that reads as nonsense in Egyptian
+Arabic. Some name something the picture does not show.
 
-For each caption say whether it is a COMPLETE, understandable Egyptian Arabic line a viewer can
-read on screen. A line may be short and still be complete ("الريشة وقعت").
-Reply STRICT JSON only: {"bad": [scene numbers]}
+For each caption answer two things:
+1. bad: the scene numbers whose caption is not a COMPLETE, understandable Egyptian Arabic
+   sentence a viewer can read on screen - it needs a subject and a verb and it must say what
+   happens in that beat. A line may be short and still complete ("الريشة وقعت").
+2. missing: for a caption that NAMES a concrete thing (an object, an animal, a person, a
+   place-detail) that its own picture description does not show, the scene number and the thing
+   named. Only what the picture shows may be named. Different words for the same thing are fine.
+Reply STRICT JSON only: {"bad": [scene numbers], "missing": {"<scene>": ["thing", ...]}}
 """
 
 
+def _caption_review_rows(ep):
+    """(bad scene numbers, {scene: [named things the picture does not show]}) from one text call.
+
+    main 2026-12-23: the same call now also compares each caption to its own image description,
+    because a caption naming what the frame does not hold is a lie on screen ("الحبل فوق النخيل"
+    over a picture of a rope and a cat). One text call, no image, no extra spend."""
+    if os.environ.get("CAPTION_REVIEW", "1") == "0":
+        return [], {}
+    caps = []
+    for i, sc in enumerate(ep.get("scenes") or [], 1):
+        cap = (sc.get("caption") or sc.get("narration") or "").strip()
+        if not cap:
+            continue
+        pic = re.sub(r"\s+", " ", (sc.get("image_prompt") or "").strip())[:600]
+        caps.append(f"{i}: caption: {cap}\n   picture: {pic}")
+    if not caps:
+        return [], {}
+    text = _premise_call(CAPTION_REVIEW_PROMPT + "\n" + "\n".join(caps))
+    d = json.loads(text[text.find("{"): text.rfind("}") + 1])
+    bad = []
+    for i in d.get("bad") or []:
+        try:
+            bad.append(int(i))
+        except Exception:
+            pass
+    missing = {}
+    for k, v in (d.get("missing") or {}).items():
+        try:
+            sn = int(k)
+        except Exception:
+            continue
+        if isinstance(v, list) and v:
+            missing[sn] = [str(x) for x in v]
+    return bad, missing
+
+
 def caption_review(ep):
-    """Captions a model judge says are not readable (main 2026-12-22).
+    """Captions a model judge says are not readable, or that name what their frame lacks.
 
     The mechanical rules in caption_problems cannot see meaning, and both lines that published
     broken - "مقطوع تسقط الهواية", "محفورة بإيد النمور" - are grammatical strings. This is one small
     text call over the captions: no image, no extra spend. It is a SOFT problem, so it re-asks,
     and an outage or a bad answer never costs the slot.
     """
-    if os.environ.get("CAPTION_REVIEW", "1") == "0":
-        return []
-    caps = [(i, (sc.get("caption") or sc.get("narration") or "").strip())
-            for i, sc in enumerate(ep.get("scenes") or [], 1)]
-    caps = [(i, c) for i, c in caps if c]
-    if not caps:
-        return []
     try:
-        text = _premise_call(CAPTION_REVIEW_PROMPT + "\n" + "\n".join(f"{i}: {c}" for i, c in caps))
-        s = text[text.find("{"): text.rfind("}") + 1]
-        bad = json.loads(s).get("bad") or []
-        return [f"scene {int(i)} caption is not a complete readable line (soft)" for i in bad]
+        bad, missing = _caption_review_rows(ep)
     except Exception as e:
         print("caption review skipped:", e, flush=True)
         return []
+    out = [f"scene {int(i)} caption is not a complete readable line (soft)" for i in bad]
+    out += [f"scene {sn} caption names {', '.join(v)} but its picture does not show it (soft)"
+            for sn, v in sorted(missing.items())]
+    return out
+
+
+REWRITE_PROMPT = """Rewrite the on-screen captions of one Arabic cartoon Short so that each one is
+a COMPLETE Egyptian Arabic sentence naming only what its own picture shows.
+
+For every scene below: keep the beat the caption tells, drop or replace anything its picture does
+not show, and return ONE sentence of 5-9 words with a subject and a verb, plain Egyptian Arabic,
+no question, no dialogue, no part numbers. Also return the same sentence in plain English, 5-9
+words, as caption_en.
+Reply STRICT JSON only: {"scenes": [{"scene": 1, "caption": "...", "caption_en": "..."}, ...]}
+"""
+
+
+def fix_caption_missing(ep):
+    """Repair captions the review says are unreadable or name what their frame lacks.
+
+    main 2026-12-23: "أي اسم/شيء مذكور فيه لازم يكون موجود في وصف صورة المشهد - لو لأ، يتصلح أو
+    يتشال". One rewrite call, one re-check, and a caption that still fails is taken off the screen
+    (an empty caption shows nothing, which is honest) and recorded in ep["caption_flag"] for the
+    review. Text only: no images, no rework, never a failure.
+    """
+    if os.environ.get("CAPTION_FIX", "1") == "0":
+        return ep
+    if mode.is_speaking():
+        # the long slot's caption IS the spoken line: rewriting it would rewrite the dialogue, and
+        # its frame match is already handled by fix_caption_frames and the clue-visibility rules.
+        # This pass is for the silent Short, where the caption is the only text the viewer gets.
+        return ep
+    try:
+        bad, missing = _caption_review_rows(ep)
+    except Exception as e:
+        print("caption fix skipped:", e, flush=True)
+        return ep
+    todo = sorted(set(bad) | set(missing))
+    scenes = ep.get("scenes") or []
+    rows = []
+    for sn in todo:
+        if not 1 <= sn <= len(scenes):
+            continue
+        sc = scenes[sn - 1]
+        why = []
+        if sn in bad:
+            why.append("not a complete readable sentence")
+        if missing.get(sn):
+            why.append("names " + ", ".join(missing[sn]) + " which the picture does not show")
+        pic = re.sub(r"\s+", " ", (sc.get("image_prompt") or "").strip())[:600]
+        rows.append(f'{sn}: caption: {(sc.get("caption") or "").strip()}\n'
+                    f'   why: {"; ".join(why)}\n   picture: {pic}')
+    if not rows:
+        return ep
+    try:
+        text = _premise_call(REWRITE_PROMPT + "\n" + "\n".join(rows))
+        new = json.loads(text[text.find("{"): text.rfind("}") + 1]).get("scenes") or []
+    except Exception as e:
+        print("caption rewrite skipped:", e, flush=True)
+        return ep
+    fixed = []
+    for r in new:
+        if not isinstance(r, dict):
+            continue
+        try:
+            sn = int(r.get("scene"))
+        except Exception:
+            continue
+        cap = (r.get("caption") or "").strip()
+        en = (r.get("caption_en") or "").strip()
+        if not (1 <= sn <= len(scenes)) or not cap:
+            continue
+        words = cap.split()
+        if not 4 <= len(words) <= 10 or words[-1].strip(".,!?،؛:") in CAPTION_PARTICLES:
+            continue
+        scenes[sn - 1]["caption"] = cap
+        if en:
+            scenes[sn - 1]["caption_en"] = en
+        if (scenes[sn - 1].get("narration") or "").strip():
+            scenes[sn - 1]["narration"] = cap
+        fixed.append(sn)
+    if fixed:
+        print("caption rewritten to fit its frame:",
+              ", ".join(f"scene {i}" for i in fixed), flush=True)
+    try:
+        bad2, missing2 = _caption_review_rows(ep)
+    except Exception:
+        bad2, missing2 = [], {}
+    left = sorted(set(bad2) | set(missing2))
+    dropped = []
+    if left and not mode.is_speaking():
+        for sn in left:
+            if 1 <= sn <= len(scenes) and (scenes[sn - 1].get("caption") or "").strip():
+                scenes[sn - 1]["caption"] = ""
+                dropped.append(sn)
+    if dropped:
+        print("caption removed (could not be made to match its frame):",
+              ", ".join(f"scene {i}" for i in dropped), flush=True)
+    if left:
+        ep["caption_flag"] = [f"scene {sn}" for sn in left]
+    return ep
 
 
 LONG_WORDS = (65, 90)  # spoken words that give the long slot 35-40s of voice at ~1.85 words/s
@@ -1392,6 +1537,9 @@ def main() -> None:
     # is made - the insert framing variety, then the caption/frame match.
     vary_insert_framing(ep)
     fix_caption_frames(ep)
+    # main 2026-12-23: a caption that names what its frame lacks is rewritten, and one that still
+    # cannot be made to match is taken off the screen before any image or voice is spent.
+    fix_caption_missing(ep)
     ep["part"] = 0
     ep["cliffhanger"] = ""
     ep["premise_id"] = premise["id"]
@@ -1485,6 +1633,7 @@ def rework() -> None:
         fix_clue_mapping(new)
         vary_insert_framing(new)
         fix_caption_frames(new)
+        fix_caption_missing(new)
     new.setdefault("story_type", ep.get("story_type", "silent_twist"))
     new["opening_line"] = (new["scenes"][0].get("caption") or "").strip()
     new["reworked"] = True
