@@ -353,19 +353,6 @@ def main() -> None:
         except (SystemExit, Exception) as e:
             print("style check skipped:", e, flush=True)
 
-    # main 2026-12-23: the style pass above runs BEFORE those character redraws, so a scene
-    # redrawn for its identity was never style-checked in the form it ships in. Re-check the
-    # redrawn scenes and the end card (the last scene, which carries the question) once, in the
-    # final art, and redraw a drifting one with the locked style.
-    if os.environ.get("STYLE_CHECK", "1") != "0":
-        try:
-            import stylecheck
-            stylecheck.recheck_final(ep, style_idx)
-        except QuotaOut:
-            print("style recheck skipped (image quota out): keeping the final art", flush=True)
-        except (SystemExit, Exception) as e:
-            print("style recheck skipped:", e, flush=True)
-
     # This is last so repairs made by the style check also get compared to the written design.
     if os.environ.get("IMAGE_CHECK", "1") == "1" and os.environ.get("CHARACTER_FIX", "1") != "0":
         try:
@@ -374,6 +361,19 @@ def main() -> None:
             print("character redraw skipped (image quota out): keeping the images we have", flush=True)
         except (SystemExit, Exception) as e:
             print("character redraw skipped:", e, flush=True)
+
+    # main 2026-12-23: the style pass runs BEFORE the character redraws, so a scene redrawn for its
+    # identity is never style-checked in the form it ships in. This is the last look at the final
+    # art: every scene the character pass redrew, plus the end card (the last scene, which carries
+    # the question), against the style the episode is actually drawn in.
+    if os.environ.get("STYLE_CHECK", "1") != "0":
+        try:
+            import stylecheck
+            stylecheck.recheck_final(ep, style_idx)
+        except QuotaOut:
+            print("style recheck skipped (image quota out): keeping the final art", flush=True)
+        except (SystemExit, Exception) as e:
+            print("style recheck skipped:", e, flush=True)
 
     if os.environ.get("IMAGE_CHECK", "1") != "1":
         return
