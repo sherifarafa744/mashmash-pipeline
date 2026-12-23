@@ -145,7 +145,8 @@ for step in STEPS:
         # the flags the review reads, so a set that never settled on one style is not silent.
         try:
             _st = _json.loads((pathlib.Path("scenes") / "style_state.json").read_text(encoding="utf-8"))
-            if _st.get("still_off") or _st.get("outliers") and not _st.get("reference"):
+            if (_st.get("still_off") or _st.get("outliers") and not _st.get("reference")
+                    or (_st.get("final") or {}).get("still_off")):
                 flags.append("style")
         except Exception:
             pass
