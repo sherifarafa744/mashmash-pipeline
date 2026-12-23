@@ -1,238 +1,132 @@
 {
-  "story_sentence": "بسبوسة عايزة تفتح الشباك ورا المرايا في بيت رشيد، بس القفل مقفول، فبزقت الإطار، وفتحت كوة النور لبره.",
-  "story_sentence_en": "Basbusa wants to open the window behind Rashid's mirrors, but the lock is stuck, so she pushes the frame and opens the light outside.",
-  "want": "فتح الشباك ورا المرايا",
-  "problem": "القفل القديم مقفول جامد",
-  "turn": "دزت الإطار الخشبي بكل قوتها",
-  "ending": "النور دخل والأوضة نورت",
+  "story_sentence": "تريد بسبوسة عبور مجرى المياه، لكن اللوح الخشبي ينجرف نحو الشلال، فتتصل بحبل نباتي ممسوك بغراب وتتوقف عند الحافة.",
+  "story_sentence_en": "Basbusa wants to cross the stream, but her plank drifts toward the waterfall, so she grips a vine pulled by Ghorab and stops at the edge.",
+  "want": "تريد بسبوسة عبور المجرى المائي بأمان.",
+  "problem": "اللوح الخشبي ينجرف بسرعة نحو منحدر شلالات وادي الريان.",
+  "turn": "تكتشف حبلاً نباتياً ممسوكاً بوساطة غراب على النخلة.",
+  "ending": "يتوقف اللوح الخشبي عند شفا المنحدر تماماً قبل السقوط.",
   "clues": [
-    "مرايا قديمة تعكس غرفة مش موجودة في البيت",
-    "صوت هواء بارد بيعدي من ورا الإطار الخشبي",
-    "أثر مخلب قديم على تربيزة تراب تحت الإطار"
+    "حبل نباتي طويل يتدلى في المياه",
+    "ريشة رمادية علقت في طين الضفة"
   ],
-  "open_end": "إيه اللي مستني بسبوسة بره الشباك العثماني؟",
-  "shock_scene": 8,
-  "title": "بسبوسة: مرايا رشيد بتقفل الباب بس النور بره! 🪞 | الجزء 2",
-  "title_en": "Basbusa: Rashid's mirrors lock the door but the light is outside! 🪞 | Part 2",
-  "surprise": "مرايا قديمة ضخمة في بيت رشيد العثماني تعكس غرفة مش موجودة في الحقيقة",
-  "surprise_en": "A huge old mirror in Rashid's Ottoman house reflecting a room that does not exist in reality",
+  "open_end": "هل يسحب غراب الحبل أم يتركه ينزلق؟",
+  "shock_scene": 4,
+  "title": "بسبوسة: ثواني قبل السقوط في شلالات وادي الريان! 🌊",
+  "title_en": "Basbusa at Wadi El Rayan Waterfall! 🌊",
+  "surprise": "باب خشبي ضخم يتحول إلى طوق نجاة ينجرف نحو شلالات وادي الريان بالفيوم",
+  "surprise_en": "A massive wooden door floating like a raft carries Basbusa towards the steep edge of Wadi El Rayan waterfall in Fayoum.",
   "scenes": [
     {
-      "caption": "فين باب الخروج من الصالة دي يا غراب؟",
-      "caption_en": "Where is the exit door from this hall, crow?",
-      "image_prompt": "Basbusa the orange cat wearing a blue scarf standing in a dimly lit Ottoman house in Rashid facing a giant old mirror reflecting a missing room, wide shot THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A huge old mirror in Rashid's Ottoman house reflecting a room that does not exist in reality",
+      "caption": "بسبوسة علقت فوق لوح خشبي ينجرف",
+      "caption_en": "Basbusa traps on a drifting wooden plank",
+      "image_prompt": "In Wadi El Rayan in Fayoum, a small orange cat named Basbusa wearing a bright blue scarf is stranded on a large rectangular wooden door acting as a raft, drifting rapidly along a blue river directly towards a massive cliff edge of a desert waterfall. Sharp 2D cartoon style, vivid desert sand dunes and palm trees in background. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A massive wooden door floating like a raft carries Basbusa towards the steep edge of Wadi El Rayan waterfall in Fayoum.",
       "shot": "wide",
       "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "فين باب الخروج من الصالة دي يا غراب؟"
+      "hold": false
     },
     {
-      "caption": "المرايا هنا بتلف بينا في نفس المكان يا بسبوسة",
-      "caption_en": "The mirrors here spin us in the same place, Basbusa",
-      "image_prompt": "Ghorab the black crow perched on a wooden desk near the giant mirror, looking down at Basbusa, close-up",
-      "shot": "close-up",
-      "rival": true,
-      "hold": false,
-      "speaker": "Ghorab",
-      "narration": "المرايا هنا بتلف بينا في نفس المكان يا بسبوسة"
-    },
-    {
-      "caption": "مرايا قديمة تعكس غرفة مش موجودة في البيت",
-      "caption_en": "Old mirror reflects missing room.",
-      "image_prompt": "A detailed close-up shot of an antique Ottoman mirror frame showing the reflection of a dark empty room that is not part of the house",
+      "caption": "أثر حبل نباتي طويل يتدلى بالمياه",
+      "caption_en": "A long vine rope trail hangs in water",
+      "image_prompt": "Close up detail shot of a thick green leafy vine rope drifting in the rushing river water, tied tightly around the corner of the wooden plank raft. No characters visible, vibrant water ripples around the vine.",
       "shot": "detail",
       "rival": false,
-      "hold": false,
-      "speaker": "Ghorab",
-      "narration": "مرايا قديمة تعكس غرفة مش موجودة في البيت"
+      "hold": false
     },
     {
-      "caption": "إنت خابي حاجة ورا الإطار ده يا غراب",
-      "caption_en": "You are hiding something behind this frame, crow",
-      "image_prompt": "Basbusa glaring at Ghorab with eyes wide and ears back, standing close to the wooden mirror frame, reaction shot",
+      "caption": "ريشة رمادية علقت في طين الضفة",
+      "caption_en": "A grey crow feather stuck in bank mud",
+      "image_prompt": "Close up detail shot of a single glossy grey feather stuck upright in the wet muddy bank next to a palm tree root near the river stream. No characters in frame, sharp focus on the feather and wet soil.",
+      "shot": "detail",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "غراب يمسك طرف الحبل فوق النخيل",
+      "caption_en": "Ghorab holds the vine from palm tree",
+      "image_prompt": "Reaction shot of Ghorab, a sly black crow with dark feathers, perched on a tall palm tree branch above the river stream, holding the end of the green vine rope in his beak. Below him, Basbusa on the floating wooden plank looks up with wide shocked eyes while holding her blue scarf.",
       "shot": "reaction",
       "rival": true,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "إنت خابي حاجة ورا الإطار ده يا غراب"
+      "hold": true
     },
     {
-      "caption": "صوت هواء بارد بيعدي من ورا الإطار الخشبي",
-      "caption_en": "Cold wind passes behind the wooden frame.",
-      "image_prompt": "Detail shot of dusty wooden cracks in the mirror frame with faint blue dust particles blowing through",
-      "shot": "detail",
-      "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "صوت هواء بارد بيعدي من ورا الإطار الخشبي"
-    },
-    {
-      "caption": "الهواء ده جاي من بره مش من جوه البيت",
-      "caption_en": "This air is coming from outside not inside",
-      "image_prompt": "Ghorab tilting his head near the wooden frame, over-the-shoulder shot from behind Basbusa",
-      "shot": "over-shoulder",
-      "rival": true,
-      "hold": false,
-      "speaker": "Ghorab",
-      "narration": "الهواء ده جاي من بره مش من جوه البيت"
-    },
-    {
-      "caption": "أثر مخلب قديم على تربيزة تراب تحت الإطار",
-      "caption_en": "Old claw mark under the frame.",
-      "image_prompt": "Detail shot of an old dusty wooden table surface showing a clear carved claw mark right below the mirror frame",
-      "shot": "detail",
-      "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "أثر مخلب قديم على تربيزة تراب تحت الإطار"
-    },
-    {
-      "caption": "ده مش مرايا ده شباك قديم مقفول",
-      "caption_en": "This is not a mirror, it is a blocked window",
-      "image_prompt": "Basbusa pressing her paws against the heavy wooden mirror frame, pushing with all her might, shocking reveal, low-angle shot",
+      "caption": "اللوح يقف فجأة عند حافة الشلال",
+      "caption_en": "The plank stops right at waterfall edge",
+      "image_prompt": "Dynamic low angle shot at the precipice of the giant waterfall drop in Wadi El Rayan. The wooden plank raft carrying Basbusa halts abruptly balanced at the cliff edge, saved by the taut green vine held by Ghorab from the palm tree above. Water mist rises from the deep canyon below.",
       "shot": "low-angle",
-      "rival": false,
-      "hold": true,
-      "speaker": "Basbusa",
-      "narration": "ده مش مرايا ده شباك قديم مقفول"
-    },
-    {
-      "caption": "الباب اتفتح والنور دخل الصالة أخيرًا",
-      "caption_en": "The door opened and light entered the hall finally",
-      "image_prompt": "Bright sunlight streaming through the newly opened wooden shutter behind the mirror, illuminating Basbusa and Ghorab, wide shot",
-      "shot": "wide",
-      "rival": false,
-      "hold": true,
-      "speaker": "Ghorab",
-      "narration": "الباب اتفتح والنور دخل الصالة أخيرًا"
-    },
-    {
-      "caption": "شايف النور ده يا غراب؟",
-      "caption_en": "Do you see that light, crow?",
-      "image_prompt": "Basbusa looking out into the bright street of Rashid with a triumphant smile, close-up reaction shot",
-      "shot": "reaction",
-      "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "شايف النور ده يا غراب؟"
+      "rival": true,
+      "hold": true
     }
   ],
-  "end_question": "فين الشباك ده؟",
-  "end_question_en": "Where is this window?",
+  "end_question": "مين هيمسك الحبل للأخر؟",
+  "end_question_en": "Who will hold the rope until the end?",
   "story_type": "silent_twist",
-  "premise_id": "rashid-mirror-room",
-  "setting": "",
+  "premise_id": "wadi-rayan-waterfall",
+  "setting": "فوق مجرى المياه المؤدي لشلالات وادي الريان بالفيوم، يعلق بسبوسة على لوح خشبي ينجرف ببطء نحو الحافة المائية.",
   "standalone": true,
-  "silent": false,
-  "narrated": true,
-  "mystery_slot": true,
-  "part_no": 2,
-  "beat_scene": 8,
+  "silent": true,
   "part": 0,
   "cliffhanger": "",
-  "opening_line": "فين باب الخروج من الصالة دي يا غراب؟",
-  "voice_style": "v2_dialogue_2voices",
-  "voice_name": "Leda+Charon",
-  "twist_silence_s": 0.7,
-  "voice_tempo": 1.0,
-  "voice_s": 27.3,
-  "art_style_idx": 2,
+  "opening_line": "بسبوسة علقت فوق لوح خشبي ينجرف",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 0,
   "scene_starts_s": [
     0.0,
-    2.5,
-    5.88,
-    8.89,
-    11.45,
-    14.46,
-    17.02,
-    20.04,
-    22.23,
-    25.06
+    2.9,
+    6.55,
+    10.2,
+    13.85
   ],
   "scene_durs_s": [
-    3.971,
-    4.852,
-    4.486,
-    4.03,
-    4.486,
-    4.03,
-    4.486,
-    3.664,
-    4.304,
-    5.391
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
   ],
   "scene_fade": 0.3,
   "scene_motion": [
     {
       "z0": 1.12,
       "z1": 1.26,
-      "frames": 60
-    },
-    {
-      "z0": 1.1,
-      "z1": 1.4,
-      "frames": 73
-    },
-    {
-      "z0": 1.22,
-      "z1": 1.22,
-      "pan": "ltr",
-      "frames": 68
-    },
-    {
-      "z0": 1.1,
-      "z1": 1.4,
-      "frames": 61
-    },
-    {
-      "z0": 1.22,
-      "z1": 1.22,
-      "pan": "ltr",
-      "frames": 68
+      "frames": 48
     },
     {
       "z0": 1.0,
       "z1": 1.12,
-      "frames": 61
+      "frames": 59
     },
     {
       "z0": 1.22,
       "z1": 1.22,
       "pan": "ltr",
-      "frames": 68
+      "frames": 59
     },
     {
       "z0": 1.15,
       "z1": 1.65,
       "shake": true,
-      "frames": 111
+      "frames": 119
     },
     {
       "z0": 1.12,
       "z1": 1.24,
-      "frames": 130
-    },
-    {
-      "z0": 1.1,
-      "z1": 1.4,
-      "frames": 81
+      "frames": 119
     }
   ],
   "motion_style": "v2_cuts_pan_sfx",
-  "caption_style": "v5_one_word",
+  "caption_style": "v4_scene_silent",
   "music": "Curse of the Scarab",
-  "sfx_at_s": 20.19,
+  "sfx_at_s": 0.35,
   "opening_sfx": true,
-  "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_end": true,
   "loop_reuse_first": true,
-  "duration_s": 41.0,
+  "duration_s": 17.8,
   "loop_ssim": 0.34,
-  "loop_luma_diff": 33.6,
+  "loop_luma_diff": 40.7,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -13.1,
+  "loop_audio_start_db": -14.0,
   "loop_ok": false
 }

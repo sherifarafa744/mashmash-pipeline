@@ -1,0 +1,132 @@
+{
+  "story_sentence": "تريد بسبوسة عبور مجرى المياه، لكن اللوح الخشبي ينجرف نحو الشلال، فتتصل بحبل نباتي ممسوك بغراب وتتوقف عند الحافة.",
+  "story_sentence_en": "Basbusa wants to cross the stream, but her plank drifts toward the waterfall, so she grips a vine pulled by Ghorab and stops at the edge.",
+  "want": "تريد بسبوسة عبور المجرى المائي بأمان.",
+  "problem": "اللوح الخشبي ينجرف بسرعة نحو منحدر شلالات وادي الريان.",
+  "turn": "تكتشف حبلاً نباتياً ممسوكاً بوساطة غراب على النخلة.",
+  "ending": "يتوقف اللوح الخشبي عند شفا المنحدر تماماً قبل السقوط.",
+  "clues": [
+    "حبل نباتي طويل يتدلى في المياه",
+    "ريشة رمادية علقت في طين الضفة"
+  ],
+  "open_end": "هل يسحب غراب الحبل أم يتركه ينزلق؟",
+  "shock_scene": 4,
+  "title": "بسبوسة: ثواني قبل السقوط في شلالات وادي الريان! 🌊",
+  "title_en": "Basbusa at Wadi El Rayan Waterfall! 🌊",
+  "surprise": "باب خشبي ضخم يتحول إلى طوق نجاة ينجرف نحو شلالات وادي الريان بالفيوم",
+  "surprise_en": "A massive wooden door floating like a raft carries Basbusa towards the steep edge of Wadi El Rayan waterfall in Fayoum.",
+  "scenes": [
+    {
+      "caption": "بسبوسة علقت فوق لوح خشبي ينجرف",
+      "caption_en": "Basbusa traps on a drifting wooden plank",
+      "image_prompt": "In Wadi El Rayan in Fayoum, a small orange cat named Basbusa wearing a bright blue scarf is stranded on a large rectangular wooden door acting as a raft, drifting rapidly along a blue river directly towards a massive cliff edge of a desert waterfall. Sharp 2D cartoon style, vivid desert sand dunes and palm trees in background. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A massive wooden door floating like a raft carries Basbusa towards the steep edge of Wadi El Rayan waterfall in Fayoum.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "أثر حبل نباتي طويل يتدلى بالمياه",
+      "caption_en": "A long vine rope trail hangs in water",
+      "image_prompt": "Close up detail shot of a thick green leafy vine rope drifting in the rushing river water, tied tightly around the corner of the wooden plank raft. No characters visible, vibrant water ripples around the vine.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة رمادية علقت في طين الضفة",
+      "caption_en": "A grey crow feather stuck in bank mud",
+      "image_prompt": "Close up detail shot of a single glossy grey feather stuck upright in the wet muddy bank next to a palm tree root near the river stream. No characters in frame, sharp focus on the feather and wet soil.",
+      "shot": "detail",
+      "rival": true,
+      "hold": false
+    },
+    {
+      "caption": "غراب يمسك طرف الحبل فوق النخيل",
+      "caption_en": "Ghorab holds the vine from palm tree",
+      "image_prompt": "Reaction shot of Ghorab, a sly black crow with dark feathers, perched on a tall palm tree branch above the river stream, holding the end of the green vine rope in his beak. Below him, Basbusa on the floating wooden plank looks up with wide shocked eyes while holding her blue scarf.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": true
+    },
+    {
+      "caption": "اللوح يقف فجأة عند حافة الشلال",
+      "caption_en": "The plank stops right at waterfall edge",
+      "image_prompt": "Dynamic low angle shot at the precipice of the giant waterfall drop in Wadi El Rayan. The wooden plank raft carrying Basbusa halts abruptly balanced at the cliff edge, saved by the taut green vine held by Ghorab from the palm tree above. Water mist rises from the deep canyon below.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": true
+    }
+  ],
+  "end_question": "مين هيمسك الحبل للأخر؟",
+  "end_question_en": "Who will hold the rope until the end?",
+  "story_type": "silent_twist",
+  "premise_id": "wadi-rayan-waterfall",
+  "setting": "فوق مجرى المياه المؤدي لشلالات وادي الريان بالفيوم، يعلق بسبوسة على لوح خشبي ينجرف ببطء نحو الحافة المائية.",
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "opening_line": "بسبوسة علقت فوق لوح خشبي ينجرف",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 0,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 48
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 119
+    },
+    {
+      "z0": 1.12,
+      "z1": 1.24,
+      "frames": 119
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v4_scene_silent",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.34,
+  "loop_luma_diff": 40.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -14.0,
+  "loop_ok": false
+}
