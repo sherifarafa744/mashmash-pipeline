@@ -19,9 +19,11 @@ def build_from_reel(url: str, seek: float) -> pathlib.Path:
     with urllib.request.urlopen(url, timeout=300) as r, open(reel, "wb") as f:
         f.write(r.read())
     frame = tmp / "frame.png"
-    # the burned captions sit at about 77% of the frame height; keep the art above them
+    # the burned captions sit at about 77% of the frame height, and their top edge reaches up past
+    # 0.755: a crop there left a sliver of letters at the bottom of the cover (2026-12-23). 0.70
+    # keeps the art and the face and loses the text entirely.
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(seek), "-i", str(reel),
-                    "-frames:v", "1", "-vf", "crop=iw:ih*0.755:0:0", str(frame)], check=True)
+                    "-frames:v", "1", "-vf", "crop=iw:ih*0.70:0:0", str(frame)], check=True)
     wide = ROOT / "thumb16x9.jpg"
     vf = ("[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,"
           "gblur=sigma=30,eq=brightness=-0.10:saturation=0.9[bg];"
