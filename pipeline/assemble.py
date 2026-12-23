@@ -334,12 +334,14 @@ def main() -> None:
     if ep.get("narrated"):
         cap_mode = "karaoke"  # words highlighted in step with the voice, 3 at a time
     if ep.get("silent"):
-        # Silent episode: captions are the story beats, one per scene (no voice to time to).
+        # Silent episode: the captions carry the story, ONE WHOLE SENTENCE per scene (main
+        # 2026-12-23). They used to be split into 3-word chunks, which published the sentence
+        # "أثر حبل نباتي طويل يتدلى بالمياه" as two fragments that read as nonsense.
         import captions as _cap_s
-        cap_events = _cap_s.chunk_caption_events(
-            ep, durs, fade, until=(voice_dur + 0.2) if endq else None)
+        cap_events = _cap_s.scene_line_events(
+            ep, durs, fade, until=(voice_dur + 0.2) if endq else None, endq=endq or "")
         cap_mode = "scene_silent"
-        ep["caption_style"] = "v4_scene_silent"
+        ep["caption_style"] = "v6_scene_sentence"
     if voice_dur and cap_mode in ("karaoke", "sentence_timed"):
         try:
             sys.path.insert(0, str(pathlib.Path(__file__).parent))
