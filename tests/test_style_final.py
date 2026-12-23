@@ -75,6 +75,22 @@ stylecheck._rows = lambda imgs: None
 res = stylecheck.recheck_final(EP, 0)
 ok(res.get("unavailable") is True, f"an outage was reported as a pass: {res}")
 
+# 4b. the reference is the style the episode is actually drawn in: a first pass that recorded
+# flat_cartoon wins over a descriptor that spells out painterly (the 18Z long, 2026-12-23).
+(TMP / "scenes" / "style_state.json").write_text(json.dumps({"reference": "flat_cartoon",
+                                                             "counts": {"flat_cartoon": 10}}))
+state.update(gen=[], after={}, fixed="flat_cartoon")
+stylecheck._rows = rows_from({1: "flat_cartoon", 4: "flat_cartoon", 5: "cel_3d"})
+res = stylecheck.recheck_final(EP, 1)  # style_idx 1 = painterly descriptor
+# with the descriptor as the reference, the two flat scenes would be flagged as well
+ok(res.get("redrawn") == [5], f"the flat set's own reference was not used: {res}")
+ok(res.get("still_off") == [], f"the redraw was not accepted: {res}")
+
+# 4c. in gen_images the recheck comes AFTER the character redraws, which is the whole point
+gi_src = pathlib.Path(stylecheck.__file__).with_name("gen_images.py").read_text()
+ok(gi_src.index("character_fix(ep, style_idx)") < gi_src.index("stylecheck.recheck_final(ep, style_idx)"),
+   "the style recheck still runs before the character redraws")
+
 # 5. main.py turns a still-off final result into the style flag the review reads
 main_src = pathlib.Path(stylecheck.__file__).with_name("main.py").read_text()
 ok('(_st.get("final") or {}).get("still_off")' in main_src,
