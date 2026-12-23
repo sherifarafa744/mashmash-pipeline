@@ -319,6 +319,91 @@ def chunk_caption_events(ep, durs, fade: float, until: float = None) -> list:
     return ev
 
 
+# main 2026-12-23: the silent Short's caption is ONE WHOLE SENTENCE per scene, shown for that
+# scene's whole window. The renderer used to split each scene's sentence into 3-word chunks, so a
+# caption written whole in episode.json ("أثر حبل نباتي طويل يتدلى بالمياه") published as two
+# broken pieces ("أثر حبل نباتي" / "طويل يتدلى بالمياه") and read as nonsense on screen.
+BIG_LH = 132          # one CapBig line of leading, so a second line never touches the first
+BIG_BOTTOM = 1560     # y of the block's lowest line, the anchor chunk_caption_events used
+BIG_MAX_AR = 24       # characters per line at 112px on the 1080-wide frame
+
+
+# words a caption line should not end on: the sentence visibly continues, and a break there reads
+# as the fragment captions this renderer replaced
+BREAK_AVOID = ("في", "من", "على", "فوق", "تحت", "مع", "عند", "بين", "قبل", "بعد", "عن",
+               "الى", "إلى", "عشان", "لما", "و", "أو", "او", "لكن")
+
+
+def _balanced_lines(text: str, maxc: int = 26) -> list:
+    """Split one caption sentence into at most two even lines.
+
+    A plain greedy wrap left a single orphan word on the second line ("... لوح خشبي" / "ينجرف"),
+    which reads as a broken caption even though the sentence is whole. The split point here is the
+    one that makes the two lines closest in length; a sentence that still cannot fit two lines
+    falls back to plain wrapping rather than to a split."""
+    words = [w for w in (text or "").split() if w]
+    if len(words) <= 1:
+        return words
+    if len(text) <= maxc:
+        return [text]
+    if len(words) < 3:
+        return [text]
+    best, best_key = None, None
+    for k in range(2, len(words)):
+        a, b = " ".join(words[:k]), " ".join(words[k:])
+        # a break after a preposition or conjunction leaves a line that reads unfinished, so those
+        # splits rank behind an equally balanced break at a phrase boundary
+        dangling = words[k - 1].strip(".,!?،؛:") in BREAK_AVOID
+        key = (max(len(a), len(b)) > maxc, dangling, abs(len(a) - len(b)))
+        if best_key is None or key < best_key:
+            best, best_key = [a, b], key
+    lines = best or [text]
+    if any(len(l) > maxc for l in lines):
+        lines = wrap_lines(text, maxc)
+    return lines
+
+
+def _same_line(a: str, b: str) -> bool:
+    """Two caption lines that say the same thing once punctuation and RLM marks are ignored."""
+    def norm(t):
+        return " ".join((t or "").replace("\u200f", "").split()).strip(" .،,؛:!?؟")
+    return bool(norm(a)) and norm(a) == norm(b)
+
+
+def scene_line_events(ep, durs, fade: float, until: float = None, endq: str = "") -> list:
+    """Silent episodes: one complete caption sentence per scene, never split.
+
+    The sentence is wrapped onto at most two lines, each line its own event at an explicit y so
+    libass cannot collide them, and held from just after the scene starts to just before it ends.
+    The whole sentence stays on screen for the whole beat: that is what makes the captions read
+    as the story instead of as pieces of it.
+    """
+    ev = []
+    start = 0.0
+    for i, sc in enumerate(ep.get("scenes") or []):
+        end = start + durs[i] - (fade if i < len(durs) - 1 else 0.0)
+        ar = (sc.get("caption") or "").strip()
+        if until is not None:  # the comment card takes over the block at `until`
+            end = min(end, until)
+        last = i == len(ep.get("scenes") or []) - 1
+        # the closing question card prints the last line again a beat later: when the last caption
+        # IS that question, the card carries it and the caption is not shown twice (main 2026-12-23)
+        if endq and last and _same_line(ar, endq):
+            start = end
+            continue
+        if not ar or end <= start:
+            start = end
+            continue
+        lines = _balanced_lines(ar, BIG_MAX_AR)
+        st, et = ts(start + 0.12), ts(max(start + 0.5, end - 0.08))
+        ys = [BIG_BOTTOM - (len(lines) - 1 - k) * BIG_LH for k in range(len(lines))]
+        for line, y in zip(lines, ys):
+            if line:
+                ev.append(f"Dialogue: 0,{st},{et},CapBig,,0,0,0,,{{\\an2\\pos(540,{y})}}{RLM}{line}{RLM}")
+        start = end
+    return ev
+
+
 def end_card_events(ar: str, en: str, start: float, end: float) -> list:
     """Comment question card (Sherif 2026-12-03: ask viewers to comment). Arabic
     question with the English underneath, in the caption block position, shown AFTER
