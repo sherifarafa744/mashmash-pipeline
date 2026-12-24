@@ -3,7 +3,7 @@
 Subtitle style fix vs the first preview: font 54 and 90px side margins so
 long lines never clip the frame edges (scenes 1 and 6 clipped at 62/70).
 """
-import json, math, os, pathlib, subprocess, sys
+import json, math, os, pathlib, re, subprocess, sys
 
 import mode as _mode  # long-slot duration governor (Sherif 2026-12-07)
 
@@ -480,6 +480,40 @@ def main() -> None:
         st_path.write_text(json.dumps(st, ensure_ascii=False, indent=2))
     print("built", ROOT / "episode_final.mp4", f"({total:.1f}s)")
 
+BURN_STRIP = re.compile(
+    "["
+    "\U0001F000-\U0001FAFF"   # emoji, pictographs, symbols
+    "\U00002600-\U000027BF"   # misc symbols, dingbats
+    "\U0001F1E6-\U0001F1FF"   # regional flags
+    "\U00002B00-\U00002BFF"   # arrows and stars used as icons
+    "\U0000FE00-\U0000FE0F"   # variation selectors
+    "\U0000200D"              # zero width joiner
+    "\U000020E3"              # combining keycap
+    "]+")
+
+
+def burnable(text: str) -> str:
+    """Drop what the caption font cannot draw (main 2026-12-24).
+
+    Tonight's end card burned 🐾 as an empty box in both lines: libass has no glyph for it in the
+    episode's font, and a tofu box on the last frame reads as a broken video. Emoji stay in the
+    YouTube description and the title; the frame carries words only.
+    """
+    out = BURN_STRIP.sub("", text or "")
+    return re.sub(r"[ \t]{2,}", " ", out).strip()
+
+
+def burnable_line(line: str) -> str:
+    """One .ass line with its Text field cleaned. The Text field is last and may hold commas."""
+    if not line.startswith("Dialogue:"):
+        return line
+    parts = line.split(",", 9)
+    if len(parts) != 10:
+        return line
+    parts[9] = burnable(parts[9])
+    return ",".join(parts)
+
+
 def build_ass(ep, durs, fade, cap_events=None, end_events=None) -> str:
     lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
              "[V4+ Styles]",
@@ -511,6 +545,7 @@ def build_ass(ep, durs, fade, cap_events=None, end_events=None) -> str:
             lines.append(f"Dialogue: 1,{ts(start + 0.25)},{ts(end - 0.25)},CapLineEn,,0,0,0,,{{\\an2\\pos(540,{y})}}{line}")
         start = end  # next scene starts where this one's crossfade ends
     p = ROOT / "episode.ass"
+    lines = [burnable_line(ln) for ln in lines]
     p.write_text("\n".join(lines))
     return str(p)
 
