@@ -395,6 +395,25 @@ def main() -> None:
 
     if os.environ.get("IMAGE_CHECK", "1") != "1":
         return
+
+    # main 2026-12-24: a caption may name only what its FINAL frame shows. The caption review
+    # compares each caption to its image_prompt, so a render that dropped the named subject still
+    # passed it: at 12.0s of the 09Z Short the caption had the crow flying off with the sandwich
+    # over a close-up of Basbusa's face, Ghorab a beak at the edge. This reads the frame that
+    # ships. The silent slot re-cuts its own caption; the narrated slot, whose caption IS the
+    # recorded voice, redraws the frame instead. Never blocks the slot; off with CAPTION_MATCH=0.
+    if os.environ.get("CAPTION_MATCH", "1") != "0":
+        try:
+            import capmatch
+            _cm = capmatch.fix(ep, style_idx)
+            # a redrawn frame is art the style pass has not seen, and the style pass runs first
+            if _cm.get("redrawn") and os.environ.get("STYLE_CHECK", "1") != "0":
+                import stylecheck
+                stylecheck.recheck_final(ep, style_idx)
+        except QuotaOut:
+            print("caption match skipped (image quota out): keeping the captions we have", flush=True)
+        except (SystemExit, Exception) as e:
+            print("caption match skipped:", e, flush=True)
     # main 2026-12-12: this line used to sit after a zero-iteration loop, so it always reported
     # the set as dirty whether or not the redraw had worked. Read the recorded verdicts instead,
     # so the log tells the truth.
