@@ -26,6 +26,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten, no "
            "duplicate of Basbusa, no other orange animal anywhere in the frame.")
 
+# main 2026-12-24: a scene that came back holding a crowd gets one extra draw for the count.
+MAX_CROWD_REDRAW = 2
+
 
 class QuotaOut(Exception):
     """Cloudflare's daily image allocation is gone (handled in main: fallback or drop)."""
@@ -268,6 +271,31 @@ def character_fix(ep: dict, style_idx: int) -> None:
             redrawn.append(i)
     if redrawn:
         observe(redrawn)
+
+    # main 2026-12-24: "منع أكتر من قطة واحدة في أي مشهد فيه بسبوسة - لو الموديل حط تلات، يتعاد
+    # رسمه". Tonight's long opened on THREE orange cats (two extras plus Basbusa) and published:
+    # the one redraw had already been spent, or it came back with the crowd again. A crowd in a
+    # scene that holds Basbusa gets one more draw, with the count said first and the extras named.
+    crowd = [i for i in redrawn if "expected one cat" in str(verdicts.get(i))]
+    crowd += [i for i in sorted(verdicts)
+              if "expected one cat" in str(verdicts.get(i)) and i not in redrawn]
+    for i in crowd[:MAX_CROWD_REDRAW]:
+        print(f"character check: scene {i} holds more than one cat ({verdicts.get(i)}); "
+              "one more draw for the count", flush=True)
+        extra = ("ONE CAT ONLY. The frame holds exactly one cat: Basbusa, the small orange kitten "
+                 "with the cream muzzle, amber irises and blue scarf. No second cat, no kitten, "
+                 "no extra orange animal anywhere in the frame, not even small or partly hidden. "
+                 "Any other character is the black crow Ghorab, or a seagull.")
+        try:
+            gen_one(i, ep["scenes"][i - 1], style_idx, extra)
+        except QuotaOut:
+            print("second character redraw quota exhausted; keeping flags", flush=True)
+            break
+        except (SystemExit, Exception) as e:
+            print(f"second character redraw {i} failed; keeping the flag: {e}", flush=True)
+            continue
+        redrawn.append(i)
+        observe([i])
     off = {i: v for i, v in verdicts.items() if v not in ("clean", "detail")}
     _record_character_state(verdicts, redrawn, "written design; unresolved scenes flagged" if off else "written design matches")
     if off:
