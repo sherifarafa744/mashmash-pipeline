@@ -39,6 +39,10 @@ Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "style": "flat_cartoon"}, ...]"""
 
 MAX_REDRAW = 2
+# main 2026-12-24: "أي مشهد خارج الأسلوب يتعاد رسمه مرتين قبل ما يعدي بفلاج". One redraw was not
+# enough - the 09Z Short came back 3D in the opening and the end card after a single pass - so a
+# scene outside the style is redrawn, re-read, and redrawn again before it publishes with a flag.
+ATTEMPTS = 2
 
 # main 2026-12-15: the first live build redrew two scenes with the locked descriptor verbatim and
 # both came back reading cel_3d again. The reason is in the descriptor itself: every style in
@@ -110,6 +114,37 @@ def still_off(labels2: dict, redraw: list, ref_used) -> list:
     if not ref_used:
         return []
     return [sn for sn in redraw if labels2.get(sn) not in (None, ref_used)]
+
+
+def _redraw_until(ep, style_idx, want, sn, extra, merged) -> str:
+    """Redraw one scene up to ATTEMPTS times, re-reading its style after each draw.
+
+    "ok" when it comes back in the reference style, "off" when it does not after every attempt,
+    "quota" when the day's image budget ran out mid-repair. `merged` collects the labels so the
+    caller records the art that actually ships.
+    """
+    import gen_images
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            gen_images.gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
+        except gen_images.QuotaOut:
+            print("style redraw skipped (image quota out): keeping the images we have", flush=True)
+            return "quota"
+        except (SystemExit, Exception) as e:
+            print(f"style redraw of scene {sn} failed: {e}", flush=True)
+            return "off"
+        path = ROOT / "scenes" / f"scene{sn}.png"
+        if not path.exists():
+            print(f"style redraw of scene {sn} left no image", flush=True)
+            return "off"
+        lab = _labels(_rows([(sn, path)]) or []).get(sn)
+        if lab:
+            merged[sn] = lab
+        print(f"style redraw of scene {sn} (attempt {attempt} of {ATTEMPTS}): "
+              f"reads {lab or 'unreadable'}", flush=True)
+        if lab in (None, want):
+            return "ok"
+    return "off"
 
 
 def _parse(text):
@@ -243,40 +278,28 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
               flush=True)
         extra = redraw_text(style_idx, ref_used)
         print(f"style check: redraw instruction: {extra}", flush=True)
+        merged = dict(labels)
+        left, quota = [], False
         for sn in redraw:
-            try:
-                gen_images.gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
-                print("scene redrawn:", sn, "style", flush=True)
-            except gen_images.QuotaOut:
-                print("style redraw skipped (image quota out): keeping the images we have",
-                      flush=True)
-                return _write({"reference": ref, "counts": counts, "outliers": outliers,
-                               "redrawn": [], "note": "quota out before the redraw",
-                               "stats": stats})
-            except Exception as e:
-                print(f"style redraw of scene {sn} failed: {e}", flush=True)
-
-        again = _rows([(i, ROOT / "scenes" / f"scene{i}.png") for i in redraw
-                       if (ROOT / "scenes" / f"scene{i}.png").exists()])
-        if not again:
-            print("style check round 2 unavailable - the redraws are unchecked, the pre-publish "
-                  "gate still runs", flush=True)
+            r = _redraw_until(ep, style_idx, ref_used, sn, extra, merged)
+            if r == "quota":
+                quota = True
+                break
+            if r == "off":
+                left.append(sn)
+        if quota:
             return _write({"reference": ref, "counts": counts, "outliers": outliers,
-                           "redrawn": redraw, "note": "redraws unchecked (vision unavailable)",
-                           "stats": stats})
-        labels2 = _labels(again)
-        left = still_off(labels2, redraw, ref_used)
+                           "redrawn": redraw, "still_off": left,
+                           "note": "quota out during the redraw", "stats": stats})
         if not ref_used:
             print(f"style check round 2: redraws read "
-                  f"{[labels2.get(s) for s in redraw]} - no reference to judge them against",
+                  f"{[merged.get(s) for s in redraw]} - no reference to judge them against",
                   flush=True)
         elif left:
-            print(f"STYLE FLAG: scene(s) {left} still read {[labels2.get(s) for s in left]} "
-                  f"after the redraw - publishing with the flag, review after", flush=True)
+            print(f"STYLE FLAG: scene(s) {left} still read {[merged.get(s) for s in left]} "
+                  f"after {ATTEMPTS} redraws - publishing with the flag, review after", flush=True)
         else:
             print("style check round 2: the redraws came back in the episode's style", flush=True)
-        merged = dict(labels)
-        merged.update({sn: lab for sn, lab in labels2.items() if lab})
         return _write({"reference": ref_used, "reference_source": why, "counts": counts,
                        "labels": {str(k): v for k, v in sorted(merged.items())},
                        "outliers": outliers, "redrawn": redraw, "still_off": left,
@@ -347,30 +370,19 @@ def recheck_final(ep: dict, style_idx: int) -> dict:
         print(f"style recheck: the final art reads {want}", flush=True)
         return _write_final({"checked": checked, "labels": labels, "still_off": []})
     print(f"style recheck: scene(s) {off} read {[labels.get(sn) for sn in off]}, not {want}; "
-          "one redraw with the episode's locked style", flush=True)
-    drawn = []
+          f"up to {ATTEMPTS} redraws each with the episode's locked style", flush=True)
+    drawn, merged, left = [], dict(labels), []
     for sn in off[:MAX_REDRAW]:
-        try:
-            gen_images.gen_one(sn, scenes[sn - 1], style_idx, redraw_text(style_idx, want))
-            drawn.append(sn)
-            print("scene redrawn for style:", sn, flush=True)
-        except gen_images.QuotaOut:
-            print("style recheck redraw skipped (image quota out): keeping the final art",
-                  flush=True)
+        r = _redraw_until(ep, style_idx, want, sn, redraw_text(style_idx, want), merged)
+        if r == "quota":
             break
-        except (SystemExit, Exception) as e:
-            print(f"style recheck redraw of scene {sn} failed: {e}", flush=True)
-    again = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in drawn
-             if (ROOT / "scenes" / f"scene{sn}.png").exists()]
-    rows2 = _rows(again) if again else None
-    merged = dict(labels)
-    merged.update({sn: lab for sn, lab in _labels(rows2 or []).items() if lab})
-    left = [sn for sn in off if merged.get(sn) not in (None, want)]
-    if not rows2:
-        print("style recheck round 2 unavailable - the redraws are unchecked", flush=True)
-    elif left:
+        drawn.append(sn)
+        if r == "off":
+            left.append(sn)
+    left += [sn for sn in off[MAX_REDRAW:] if merged.get(sn) not in (None, want)]
+    if left:
         print(f"STYLE FLAG: scene(s) {left} still read {[merged.get(sn) for sn in left]} after the "
-              "redraw - publishing with the flag, review after", flush=True)
+              "redraws - publishing with the flag, review after", flush=True)
     else:
         print("style recheck round 2: the final art came back in the episode's style", flush=True)
     return _write_final({"checked": checked, "labels": merged, "redrawn": drawn,
