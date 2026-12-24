@@ -64,11 +64,17 @@ ok(sd.is_reask("same world as today's other slot: premise 'rashid-mirror-room' a
    "the same-day world problem would kill the build instead of re-asking")
 
 # 7. pick_premise never hands out a premise used today
+#    Pinned date: the log above is written for 2026-12-21, and pick_premise asks today_rows() for
+#    the real "today". Left unpinned, this assertion was about whatever day the suite happened to
+#    run on and started failing on 2026-12-24 with nothing broken (main 2026-12-24).
 (tmp / "premises.json").write_text(json.dumps({"premises": [
     {"id": "rashid-mirror-room", "setting": "بيت قديم في رشيد مليان مرايا"},
     {"id": "alex-corniche-wheel", "setting": "كورنيش الإسكندرية بالليل والبحر"},
 ]}, ensure_ascii=False), encoding="utf-8")
+_real_today_rows = sd.today_rows
+sd.today_rows = lambda day=None: _real_today_rows("2026-12-21")
 picked, data, path = sd.pick_premise()
+sd.today_rows = _real_today_rows
 ok(picked["id"] == "alex-corniche-wheel", f"pick_premise handed out today's world: {picked.get('id')}")
 
 sd.ROOT = old_root
