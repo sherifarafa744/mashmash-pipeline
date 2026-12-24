@@ -64,6 +64,11 @@ state, calls = run(ep, rows, root=root,
 ok(state.get("rewritten") == [1], f"the silent caption was not rewritten: {state}")
 ok(ep["scenes"][0]["caption"] == "بسبوسة فتحت عينيها من الخضة", "the rewritten caption did not land")
 ok(ep["scenes"][0]["caption_en"] == "Basbusa's eyes went wide", "the English line did not land")
+saved = json.loads((root / "episode.json").read_text(encoding="utf-8"))
+ok(saved["scenes"][0]["caption"] == "بسبوسة فتحت عينيها من الخضة",
+   "the rewrite never reached episode.json, so assemble.py would burn the old line")
+ok(saved["scenes"][0].get("narration") in (None, "بسبوسة فتحت عينيها من الخضة"),
+   "a stale narration line was left on disk")
 ok(not calls["redraw"], f"the frame was redrawn although the caption could be re-cut: {calls}")
 ok(state.get("still_off") == [], f"a repaired scene stayed flagged: {state}")
 
