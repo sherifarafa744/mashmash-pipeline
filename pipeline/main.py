@@ -150,6 +150,16 @@ for step in STEPS:
                 flags.append("style")
         except Exception:
             pass
+        # main 2026-12-24: a caption that still names what its final frame does not show, after the
+        # rewrite and the one redraw. The pass repairs what it can; what is left must reach the
+        # review in the flags it reads, not only in the log.
+        try:
+            _cm = _json.loads((pathlib.Path("scenes") / "caption_match_state.json")
+                              .read_text(encoding="utf-8"))
+            if _cm.get("still_off"):
+                flags.append("caption_match")
+        except Exception:
+            pass
         pathlib.Path("gate_flags.json").write_text(_json.dumps({"flags": flags}), encoding="utf-8")
         if flags:
             print("GATE FLAGS (publishing anyway, review after):", ", ".join(flags), flush=True)
