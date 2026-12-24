@@ -93,6 +93,21 @@ ok(ep["scenes"][0]["caption"] == "الغراب يطير بالسندوتش", "th
 ok([sn for sn, _ in calls["redraw"]] == [1], f"the narrated frame did not move: {calls}")
 ok(state.get("still_off") == [], f"the redrawn frame stayed flagged: {state}")
 
+# 4b. an object insert is never redrawn for its caption: the redraw would invent a character in a
+# shot that has none to hold on to (tonight's key insert came back with a grey green-eyed cat)
+root = pathlib.Path(tempfile.mkdtemp())
+ep = build([{"caption": "مفتاح الفرن الحديدي الصدئ يتوهج وسط الجمر", "shot": "detail"}], root)
+rows = [[{"scene": 1, "named": ["المفتاح"], "missing": ["المفتاح"], "shows": "a key in embers"}]]
+state, calls = run(ep, rows, speaking=True, root=root,
+                   rewrite=lambda user: (_ for _ in ()).throw(AssertionError("rewrote the voice")))
+ok(not calls["redraw"], f"an object insert was redrawn for its caption: {calls}")
+ok(state.get("still_off") == [1], f"an object insert that still lies was not flagged: {state}")
+
+# 4c. a frame redraw carries the character lock with it
+ok("one cat only" in capmatch.REDRAW.lower() and "blue scarf" in capmatch.REDRAW.lower(),
+   "the caption redraw does not lock the character")
+ok("{things}" in capmatch.REDRAW, "the redraw text lost its subject placeholder")
+
 # 5. the redraw budget is bounded, like the style and character passes
 root = pathlib.Path(tempfile.mkdtemp())
 ep = build([{"caption": "جملة كاملة عن حاجة مش موجودة"} for _ in range(5)], root)
@@ -131,7 +146,7 @@ capmatch._rows = lambda imgs, scenes: (_ for _ in ()).throw(AssertionError("ran 
 ok(capmatch.fix(ep, 0) == {}, "CAPTION_MATCH=0 did not disable the pass")
 os.environ.pop("CAPTION_MATCH")
 
-print("caption match: 8 checks")
+print("caption match: 10 checks")
 if fails:
     raise SystemExit(f"{len(fails)} FAILED")
 print("OK")
