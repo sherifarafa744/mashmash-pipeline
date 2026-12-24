@@ -300,10 +300,13 @@ def scene_seeds(ep: dict) -> dict:
 
 
 def first_frame_extra(style_idx: int) -> str:
-    """The style sentence scene 1 is drawn with, on top of the episode's locked style.
+    """The style sentence every scene is drawn with, on top of the episode's locked style.
 
     Text only: the model takes no reference image, so the lever is naming the look and, for the
-    flat styles, naming what it must not be - the same wording the style check's redraw uses."""
+    flat styles, naming what it must not be - the same wording the style check's redraw uses.
+    main 2026-12-24: this used to be scene 1's alone (it was drawn last, in the set's own look);
+    the opening and the end card then came back 3D inside one 18-second Short, so the preset now
+    goes on every scene and the name is kept for the tests and the older callers."""
     try:
         import stylecheck
         lab = stylecheck.intended_label(style_idx)
@@ -333,11 +336,15 @@ def main() -> None:
     (ROOT / "scenes" / "character_state.json").unlink(missing_ok=True)  # nor a stale verdict
     drawn = 0
     _seeds = scene_seeds(ep)
-    _extra1 = first_frame_extra(style_idx)
+    # main 2026-12-24: ONE preset for every scene, not only the first. The opening and the end
+    # card came back 3D while the middle of the same 18 seconds read flat: scene 1 was the only
+    # frame drawn with the style lock's own wording, so the rest of the set had nothing holding it
+    # to the look. The same words now go on every prompt of the episode.
+    _preset = first_frame_extra(style_idx)
     try:
         for i in draw_order(len(ep["scenes"])):
             scene = ep["scenes"][i - 1]
-            gen_one(i, scene, style_idx, extra=(_extra1 if i == 1 else ""), seed=_seeds.get(i))
+            gen_one(i, scene, style_idx, extra=_preset, seed=_seeds.get(i))
             drawn += 1
     except QuotaOut:
         # Sherif 2026-12-06: the fallback runs only when the FIRST image fails (nothing of
