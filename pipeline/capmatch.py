@@ -64,7 +64,9 @@ Reply STRICT JSON only: {"caption": "...", "caption_en": "..."}"""
 
 REDRAW = ("This frame must clearly show {things} - the caption on screen names it, so a viewer has "
           "to see it in the picture. Show it large and unmistakable in the middle of the frame, "
-          "not as a detail at the edge.")
+          "not as a detail at the edge. Keep the episode's cast exactly as it is: one cat only, "
+          "Basbusa the small orange kitten with the blue scarf - no second cat, no kitten, no "
+          "other orange animal anywhere in the frame.")
 
 
 def _parse(text):
@@ -169,10 +171,21 @@ def fix(ep, style_idx):
           + "; ".join(f"scene {sn}: {', '.join(v)}" for sn, v in sorted(missing.items())),
           flush=True)
 
-    rewritten, needs_frame = [], []
+    rewritten, needs_frame, kept_detail = [], [], []
     for sn in sorted(missing):
         if sn > len(scenes):
             continue
+        sc = scenes[sn - 1]
+        # main 2026-12-24: an object insert is never redrawn for its caption. The 18Z long redrew
+        # its key insert and got a grey green-eyed cat sitting on the key: an object shot has no
+        # character to hold on to, so the model invents one. Those stay with their caption (the
+        # silent slot re-cuts it below) or with the flag.
+        if (sc.get("shot") or "").strip().lower() == "detail":
+            if speaking:
+                print(f"caption match: scene {sn} is an object insert - not redrawn for its "
+                      "caption, flagged instead", flush=True)
+                kept_detail.append(sn)
+                continue
         if speaking:
             # the caption is the recorded voice here; the frame is what may move
             needs_frame.append(sn)
@@ -180,7 +193,6 @@ def fix(ep, style_idx):
         if len(rewritten) >= MAX_REWRITE:
             needs_frame.append(sn)
             continue
-        sc = scenes[sn - 1]
         try:
             text = _text_call(REWRITE + f"\ncaption: {_caption(sc)}\nframe shows: {shows.get(sn, '')}"
                               f"\nnames what the frame does not show: {', '.join(missing[sn])}")
@@ -227,14 +239,14 @@ def fix(ep, style_idx):
             print(f"caption redraw of scene {sn} failed: {e}", flush=True)
 
     # One more look at the frames that changed, so the flag is about the art that ships.
-    still_off = []
+    still_off = list(kept_detail)
     again = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in sorted(set(rewritten) | set(redrawn))
              if (ROOT / "scenes" / f"scene{sn}.png").exists()]
     if again:
         rows2 = _rows(again, scenes)
         if rows2 is not None:
             missing2, _ = _verdicts(rows2)
-            still_off = sorted(missing2)
+            still_off = sorted(set(still_off) | set(missing2))
             if still_off:
                 print("caption still names what its frame does not show: "
                       + "; ".join(f"scene {sn}: {', '.join(missing2[sn])}" for sn in still_off),
