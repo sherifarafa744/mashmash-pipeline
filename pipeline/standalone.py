@@ -1492,8 +1492,13 @@ def main() -> None:
     if ep is None:
         raise SystemExit(f"standalone script failed the rules after 3 attempts: {errs}")
     if title_shape_problems(ep, pn):
-        from upload import fallback_title_pair
-        ep["title"], ep["title_en"] = fallback_title_pair(setting, pn)
+        # main 2026-12-24: the fallback carries an event from the story, not only the place name
+        # ("بسبوسة في بورسعيد" said nothing happened). Stored on the episode so the upload path's
+        # own fallback builds the same pair.
+        from upload import fallback_title_pair, title_thing
+        _th_ar, _th_en = title_thing(premise)
+        ep["title_thing"], ep["title_thing_en"] = _th_ar, _th_en
+        ep["title"], ep["title_en"] = fallback_title_pair(setting, pn, _th_ar, _th_en)
         ep["title_fallback"] = True
         print("TITLE FALLBACK:", ep["title"], "|", ep["title_en"], flush=True)
     _same = same_day_world(ep)
@@ -1599,7 +1604,8 @@ def rework() -> None:
         if "للأطفال" in json.dumps(new, ensure_ascii=False):
             errs, new = ["contains للأطفال: never frame the episode as for children"], None
             continue
-        for k in ("title", "title_en", "setting", "title_fallback"):
+        for k in ("title", "title_en", "setting", "title_fallback", "title_thing",
+                  "title_thing_en"):
             new[k] = ep.get(k)
         errs = problems(new)
         if ep.get("title_fallback"):
