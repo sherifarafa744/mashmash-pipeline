@@ -203,6 +203,14 @@ def fix(ep, style_idx):
     if rewritten:
         print("caption rewritten to match its frame: "
               + ", ".join(f"scene {i}" for i in rewritten), flush=True)
+        # gen_images writes episode.json once, before the draw, and assemble.py reads the captions
+        # back off disk: a rewrite that is not saved here never reaches the burned-in line.
+        try:
+            (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2),
+                                              encoding="utf-8")
+            print("rewritten captions saved to episode.json", flush=True)
+        except OSError as e:
+            print("rewritten captions NOT saved to episode.json:", e, flush=True)
 
     redrawn = []
     for sn in needs_frame[:MAX_REDRAW]:
