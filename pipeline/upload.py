@@ -223,13 +223,50 @@ def title_place(setting):
                  for ar, en in TITLE_PLACES if ar in (setting or "")), None)
 
 
-def fallback_title_pair(setting, part_no=None):
+def fallback_title_pair(setting, part_no=None, thing=None, thing_en=None):
+    """The bilingual fallback title: the story's own trouble in the place, never the place alone.
+
+    main 2026-12-24: "بسبوسة في بورسعيد" names a place and nothing happens in it. A fallback that
+    carries an event ("بسبوسة والنورس في بورسعيد | Basbusa and the Seagull in Port Said") is just as
+    short, still bilingual, and still passes complete_title_pair. Without a thing it degrades to
+    the place-only pair that already shipped.
+    """
     ar, en = title_place(setting) or ("مصر", "Egypt")
-    title, english = f"بسبوسة في {ar}", f"Basbusa in {en}"
+    thing, thing_en = (thing or "").strip(), (thing_en or "").strip()
+    if not (thing and thing_en):  # a thing on one half only reads as two different titles
+        thing = thing_en = ""
+    title = f"بسبوسة و{thing} في {ar}" if thing else f"بسبوسة في {ar}"
+    english = f"Basbusa and the {thing_en} in {en}" if thing_en else f"Basbusa in {en}"
     if part_no in (1, 2):
         title += f" | الجزء {part_no}"
         english += f" | Part {part_no}"
     return title, english
+
+
+# a danger_kind can open on a substance instead of an antagonist ("ميه غرقانة وسقف طيني بيهد");
+# naming water in the title says less than the place does, so those keep the place-only fallback
+TITLE_THING_SKIP = ("ميه", "مية", "مياه", "ماء", "نار", "ريح", "رمل", "طين", "تراب")
+
+
+def title_thing(premise=None, ep=None):
+    """(Arabic, English) noun for the fallback title, taken from the story's own trouble.
+
+    main 2026-12-24: the premise's danger_kind opens with the thing that makes the trouble
+    ("نورس طماع ومزعج يصر على خطف الطعام" -> النورس), and the premise id ends with its English word
+    ("port-said-ferry-seagull" -> Seagull). Both are read off the episode's own record: no model
+    call, nothing to fail at the last minute before a slot.
+    """
+    premise = premise or {}
+    ar = ""
+    first = re.split(r"[\s،,.:;(]", str(premise.get("danger_kind") or "").strip())[0].strip()
+    if len(first) >= 3 and first not in TITLE_THING_SKIP:
+        ar = first if first.startswith("ال") else "ال" + first
+    en = ""
+    pid = str(premise.get("id") or (ep or {}).get("premise_id") or "").strip()
+    last = pid.split("-")[-1].strip() if pid else ""
+    if len(last) >= 3 and last.isalpha():
+        en = last.capitalize()
+    return ar, en
 
 
 def complete_title_pair(base, en, part_no=None):
@@ -262,7 +299,8 @@ def finalize_title(ep, base: str, en: str):
     if ep.get("standalone"):
         part_no = ep.get("part_no")
         if not complete_title_pair(base, en, part_no):
-            base, en = fallback_title_pair(ep.get("setting"), part_no)
+            base, en = fallback_title_pair(ep.get("setting"), part_no,
+                                           ep.get("title_thing"), ep.get("title_thing_en"))
             _flag_title("using a complete bilingual fallback", "title_fallback")
         return f"{base.strip()} | {en.strip()}"
     title = fit_title(base, en)
