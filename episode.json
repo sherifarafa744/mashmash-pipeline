@@ -1,235 +1,134 @@
 {
-  "story_sentence": "تبحث بسبوسة عن المتسبب في انفجار ماسورة فرن المنصورة وتلف العجين، فتكشف الأدلة مخطط غراب وتواجه انهيار السقف قبل الفجر.",
-  "story_sentence_en": "Basbusa investigates who burst the Mansoura bakery water pipe, uncovering Ghorab's clues before the mud ceiling collapses.",
-  "want": "إنقاذ عجين الفرن البلدي وإعداده قبل طلوع الشمس في حارة المنصورة.",
-  "problem": "ماسورة المياه انفجرت وغرقت عجائن الخبز وسقف الفرن الطيني بدأ يتهدم.",
-  "turn": "تكتشف بسبوسة أن قطع الماسورة كان حيلة لإخفاء مفتاح الفرن السرّي.",
-  "ending": "تدرك بسبوسة أن المفتاح داخل الفرن المشتعل والوقت ينفد قبل شروق الشمس.",
+  "story_sentence": "بسبوسة تريد تناول سندوتشها على معدية بورسعيد لكن طائرًا يسرق السندوتش، فـتتتبع الأدلة لتكتشف أن الغراب متنكر في قناع نورس، وتنتهي بطرد النوارس للغراب.",
+  "story_sentence_en": "Basbusa wants to eat her sandwich on the Port Said ferry, but a bird steals it, so she follows clues to discover Ghorab disguised as a seagull, ending with real seagulls chasing Ghorab away.",
+  "want": "أكل سندوتش سمك طازج على ظهر معدية بورسعيد المتجهة لبورفؤاد.",
+  "problem": "اختفاء السندوتش فجأة في ظروف غامضة من على حافة المعدية.",
+  "turn": "اكتشاف قناع نورس ورقي وريشة سوداء تكشف أن الحرامي هو الغراب المتنكر.",
+  "ending": "النوارس الحقيقية تحاصر الغراب لاستعادة السندوتش بينما بسبوسة تضحك.",
   "clues": [
-    "محبس المياه النحاسي المقصوص بأداة حادة",
-    "ريشة غراب سوداء طافية على العجين الغرقان",
-    "قطعة خيش مقطوعة بمخالب غراب عند الماسورة"
+    "ريشة سوداء ناعمة على ظهر المعدية الخضراء",
+    "قناع منقار نورس ورقي ملقى قرب باب الماكينات"
   ],
-  "open_end": "من يستطيع استرجاع المفتاح من داخل الفرن المشتعل قبل انفجاره؟",
-  "shock_scene": 7,
-  "title": "بسبوسة: مين غرق عجين فرن المنصورة؟ 🌊 | الجزء 1",
-  "title_en": "Who Flooded Basbusa's Bakery? 🌊 | Part 1",
-  "surprise": "مية بتضرب بغزارة من جوه فرن الطابونة البلدي والعجين عايم",
-  "surprise_en": "High-pressure water shooting violently out of a baladi brick bakery oven, flooding the Mansoura bakery floor with floating dough rafts while Basbusa looks on in shock.",
+  "open_end": "هل يستطيع الغراب الهروب من سراب النوارس الحقيقية في مياه بورسعيد؟",
+  "shock_scene": 4,
+  "title": "بسبوسة في بورسعيد",
+  "title_en": "Basbusa in Port Said",
+  "surprise": "نورس غريب بحجم السيارة ينزل فجأة فوق سور معدية بورسعيد ليخطف السندوتش من يد بسبوسة.",
+  "surprise_en": "A giant seagull the size of a car swoops down onto the Port Said ferry railing to snatch a sandwich right from small orange cat Basbusa wearing her blue scarf.",
   "scenes": [
     {
-      "caption": "ماسورة المية انفجرت وعجين فرن المنصورة غرق كله",
-      "caption_en": "The pipe burst and bakery dough flooded completely.",
-      "image_prompt": "2D animation cartoon style. High-pressure water shooting violently out of a traditional baladi brick bakery oven inside a narrow Mansoura alley bakery at dawn. Huge mounds of dough float on the flooded floor like rafts. Small orange female cartoon cat Basbusa wearing a blue scarf stands in the foreground staring in utter shock. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: High-pressure water shooting violently out of a baladi brick bakery oven, flooding the Mansoura bakery floor with floating dough rafts while Basbusa looks on in shock.",
+      "caption": "نورس ضخم ينزل على سور المعدية وياخد السندوتش",
+      "caption_en": "A giant seagull swoops down to take the sandwich",
+      "image_prompt": "A giant seagull the size of a small car swoops down from the misty sky onto the wooden railing of the Port Said ferry boat, where a small cartoon orange cat with a blue scarf named Basbusa stands in shock holding a foil-wrapped sandwich, vibrant 2D animation style. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant seagull the size of a car swoops down onto the Port Said ferry railing to snatch a sandwich right from small orange cat Basbusa wearing her blue scarf.",
       "shot": "wide",
       "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "ماسورة المية انفجرت وعجين فرن المنصورة غرق كله"
+      "hold": false
     },
     {
-      "caption": "محبس المياه النحاسي مقصوص بأداة حادة جداً هنا",
-      "caption_en": "The brass water valve was severed sharp here.",
-      "image_prompt": "2D animation cartoon style, detail insert macro shot. A cut brass water valve pipe with clean, sharp metal tool marks on the severed edge, surrounded by dripping water spray against damp mudbrick wall. No characters in frame.",
+      "caption": "ريشة سودا طويلة تظهر على أرضية المعدية الخضرا",
+      "caption_en": "A long black feather lies on the green deck",
+      "image_prompt": "Extreme close up detail shot of a long black crow feather resting beside a greasy greaseproof paper scrap on the damp green metal deck of the Port Said ferry boat, bright daylight, clear shadows.",
       "shot": "detail",
       "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "محبس المياه النحاسي مقصوص بأداة حادة جداً هنا"
+      "hold": false
     },
     {
-      "caption": "إنت واقف فوق الطابونة بتعمل ايه يا غراب؟",
-      "caption_en": "What are you doing up there, Ghorab?",
-      "image_prompt": "2D animation cartoon style, over-shoulder shot from behind small orange cat Basbusa with blue scarf, looking up at Ghorab the sly black crow perched suspiciously on a wooden beam above the glowing brick oven inside the wet bakery.",
+      "caption": "بسبوسة تميل عشان تفحص القناع الورقي جنب المحرك",
+      "caption_en": "Basbusa leans down to inspect the paper mask",
+      "image_prompt": "Low-angle shot showing small orange cat Basbusa with her blue scarf leaning down to inspect a torn paper seagull mask with a yellow cardboard beak lying on the metal deck near an iron engine door of the Port Said ferry.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الغراب يطير بأجنحة ورقية ماسك السندوتش في منقاره",
+      "caption_en": "The crow flies with paper wings holding a sandwich",
+      "image_prompt": "Reaction shot close up of Basbusa with eyes wide in utter disbelief as Ghorab, a sly black crow wearing oversized fake white paper bird wings strapped to his back, holds the stolen sandwich in his beak above the ferry deck.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": true
+    },
+    {
+      "caption": "النوارس الحقيقية حاصرت الغراب في مية البوغاز",
+      "caption_en": "Real seagulls surrounded Ghorab in the harbor water",
+      "image_prompt": "Over-shoulder shot looking past Basbusa sitting calmly on the ferry edge as a large flock of furious real white seagulls swoops around Ghorab the black crow who is dropping the stolen sandwich into the water of Port Said harbor.",
       "shot": "over-shoulder",
       "rival": true,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "إنت واقف فوق الطابونة بتعمل ايه يا غراب؟"
-    },
-    {
-      "caption": "ريشة غراب سوداء طافية على عجين المية الغرقان",
-      "caption_en": "A black crow feather floats on flooded dough.",
-      "image_prompt": "2D animation cartoon style, detail insert shot. A single glossy black crow feather floating on top of a soaked mound of white dough in murky water on the stone bakery floor. No characters in frame.",
-      "shot": "detail",
-      "rival": false,
-      "hold": false,
-      "speaker": "Ghorab",
-      "narration": "ريشة غراب سوداء طافية على عجين المية الغرقان"
-    },
-    {
-      "caption": "أنا ماليش دعوة بالطابونة ولا المية يا بسبوسة",
-      "caption_en": "I have nothing to do with this, Basbusa.",
-      "image_prompt": "2D animation cartoon style, low-angle shot. Ghorab the black crow leaning down from the wooden ceiling beam, spreading his wings defensively and pointing a claw down, looking evasive and sly.",
-      "shot": "low-angle",
-      "rival": true,
-      "hold": false,
-      "speaker": "Ghorab",
-      "narration": "أنا ماليش دعوة بالطابونة ولا المية يا بسبوسة"
-    },
-    {
-      "caption": "قطعة خيش مقطوعة بمخالب غراب جنب المحبس المكسور",
-      "caption_en": "Torn burlap piece with claw marks near pipe.",
-      "image_prompt": "2D animation cartoon style, detail insert shot. A torn scrap of rough brown burlap cloth snagged on the sharp broken edge of the brass water pipe, featuring deep claw tear marks. No characters in frame.",
-      "shot": "detail",
-      "rival": false,
-      "hold": false,
-      "speaker": "Basbusa",
-      "narration": "قطعة خيش مقطوعة بمخالب غراب جنب المحبس المكسور"
-    },
-    {
-      "caption": "السقف الطيني بيهد والماية كانت ماسكة خشبة السقف",
-      "caption_en": "Mud ceiling collapses; water held the wooden beam!",
-      "image_prompt": "2D animation cartoon style, reaction close-up shot. Basbusa the orange cat with blue scarf looking up with wide horrified eyes and open mouth as cracks spread rapidly across the wet mudbrick ceiling overhead.",
-      "shot": "reaction",
-      "rival": false,
-      "hold": true,
-      "speaker": "Basbusa",
-      "narration": "السقف الطيني بيهد والماية كانت ماسكة خشبة السقف"
-    },
-    {
-      "caption": "السر في المفتاح الصديان المستخبي جوه الفرن الولعان",
-      "caption_en": "The secret is the rusty key inside oven!",
-      "image_prompt": "2D animation cartoon style, reaction close-up shot, same framing as previous beat with camera pushing in slightly. Basbusa's expression turns intensely focused and alarmed as firelight reflects in her eyes.",
-      "shot": "reaction",
-      "rival": true,
-      "hold": true,
-      "speaker": "Ghorab",
-      "narration": "السر في المفتاح الصديان المستخبي جوه الفرن الولعان"
-    },
-    {
-      "caption": "مين يقدر يدخل جوه الفرن المولع يجيب المفتاح؟",
-      "caption_en": "Who can enter the blazing oven for key?",
-      "image_prompt": "2D animation cartoon style, close-up shot. Basbusa standing near the fiery mouth of the clay baladi oven, orange fire glowing brightly on her face and blue scarf as water churns around her paws.",
-      "shot": "close-up",
-      "rival": false,
-      "hold": true,
-      "speaker": "Basbusa",
-      "narration": "مين يقدر يدخل جوه الفرن المولع يجيب المفتاح؟"
-    },
-    {
-      "caption": "الشمس هتطلع والفرن هينفجر قبل ما العيش يستوي",
-      "caption_en": "Sun rises and oven explodes before bread bakes!",
-      "image_prompt": "2D animation cartoon style, close-up shot, same framing as previous scene with slow camera zoom-in. Ghorab's shadowy beak silhouetted against the roaring red embers of the bakery oven mouth as morning twilight glimmers outside.",
-      "shot": "close-up",
-      "rival": true,
-      "hold": true,
-      "speaker": "Ghorab",
-      "narration": "الشمس هتطلع والفرن هينفجر قبل ما العيش يستوي"
+      "hold": false
     }
   ],
-  "end_question": "تتوقع مين اللي بوّظ محبس المية في الفرن؟",
-  "end_question_en": "Who do you suspect sabotaged the bakery pipe?",
+  "end_question": "تفتكروا الغراب هيعرف يهرب من النوارس؟",
+  "end_question_en": "Do you think Ghorab can escape the seagulls?",
   "story_type": "silent_twist",
-  "premise_id": "mansoura-bakery-flood",
-  "setting": "فرن بلدي في حارة منصورية وقت الفجر، الطابونة والروائح والحارة لسه صاحية",
+  "premise_id": "port-said-ferry-seagull",
+  "setting": "على حافة معدية بورفؤاد في بورسعيد، يحاول بسبوسة حماية شطيرته من طائر نورس جريء ينقض عليها مراراً.",
+  "title_fallback": true,
   "standalone": true,
-  "silent": false,
-  "narrated": true,
-  "mystery_slot": true,
-  "part_no": 1,
-  "beat_scene": 7,
+  "silent": true,
   "part": 0,
   "cliffhanger": "",
-  "opening_line": "ماسورة المية انفجرت وعجين فرن المنصورة غرق كله",
-  "voice_style": "v2_dialogue_2voices",
-  "voice_name": "Leda+Charon",
-  "twist_silence_s": 0.7,
-  "voice_tempo": 1.0,
-  "voice_s": 42.6,
-  "art_style_idx": 1,
+  "opening_line": "نورس ضخم ينزل على سور المعدية وياخد السندوتش",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
   "scene_starts_s": [
     0.0,
-    4.73,
-    9.32,
-    12.18,
-    16.45,
-    19.89,
-    25.06,
-    29.49,
-    34.28,
-    38.09
+    2.9,
+    6.55,
+    10.2,
+    13.85
   ],
   "scene_durs_s": [
-    5.027,
-    4.891,
-    3.165,
-    4.57,
-    3.733,
-    5.475,
-    4.726,
-    5.092,
-    4.116,
-    8.087
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
   ],
   "scene_fade": 0.3,
   "scene_motion": [
     {
       "z0": 1.12,
       "z1": 1.26,
-      "frames": 50
-    },
-    {
-      "z0": 1.0,
-      "z1": 1.3,
-      "frames": 49
-    },
-    {
-      "z0": 1.0,
-      "z1": 1.3,
       "frames": 48
     },
     {
       "z0": 1.0,
-      "z1": 1.3,
-      "frames": 46
+      "z1": 1.12,
+      "frames": 59
     },
     {
-      "z0": 1.0,
-      "z1": 1.3,
-      "frames": 37
-    },
-    {
-      "z0": 1.0,
-      "z1": 1.3,
-      "frames": 55
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
     },
     {
       "z0": 1.15,
       "z1": 1.65,
       "shake": true,
-      "frames": 47
+      "frames": 119
     },
     {
-      "z0": 1.0,
-      "z1": 1.3,
-      "frames": 51
-    },
-    {
-      "z0": 1.0,
-      "z1": 1.3,
-      "frames": 41
-    },
-    {
-      "z0": 1.0,
-      "z1": 1.3,
-      "frames": 48
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
     }
   ],
-  "motion_style": "v3_long_cuts_pan",
-  "caption_style": "v5_one_word",
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v6_scene_sentence",
   "music": "Curse of the Scarab",
-  "sfx_at_s": 25.21,
+  "sfx_at_s": 0.35,
   "opening_sfx": true,
-  "music_gap": true,
   "tight_cut": true,
   "no_top_hook": true,
   "loop_end": true,
   "loop_reuse_first": true,
-  "duration_s": 46.2,
-  "loop_ssim": 0.202,
-  "loop_luma_diff": 98.7,
+  "duration_s": 17.8,
+  "loop_ssim": 0.296,
+  "loop_luma_diff": 38.7,
   "loop_audio_end_db": -91.0,
-  "loop_audio_start_db": -14.1,
+  "loop_audio_start_db": -13.6,
   "loop_ok": false
 }

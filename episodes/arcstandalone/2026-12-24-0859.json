@@ -1,0 +1,134 @@
+{
+  "story_sentence": "بسبوسة تريد تناول سندوتشها على معدية بورسعيد لكن طائرًا يسرق السندوتش، فـتتتبع الأدلة لتكتشف أن الغراب متنكر في قناع نورس، وتنتهي بطرد النوارس للغراب.",
+  "story_sentence_en": "Basbusa wants to eat her sandwich on the Port Said ferry, but a bird steals it, so she follows clues to discover Ghorab disguised as a seagull, ending with real seagulls chasing Ghorab away.",
+  "want": "أكل سندوتش سمك طازج على ظهر معدية بورسعيد المتجهة لبورفؤاد.",
+  "problem": "اختفاء السندوتش فجأة في ظروف غامضة من على حافة المعدية.",
+  "turn": "اكتشاف قناع نورس ورقي وريشة سوداء تكشف أن الحرامي هو الغراب المتنكر.",
+  "ending": "النوارس الحقيقية تحاصر الغراب لاستعادة السندوتش بينما بسبوسة تضحك.",
+  "clues": [
+    "ريشة سوداء ناعمة على ظهر المعدية الخضراء",
+    "قناع منقار نورس ورقي ملقى قرب باب الماكينات"
+  ],
+  "open_end": "هل يستطيع الغراب الهروب من سراب النوارس الحقيقية في مياه بورسعيد؟",
+  "shock_scene": 4,
+  "title": "بسبوسة في بورسعيد",
+  "title_en": "Basbusa in Port Said",
+  "surprise": "نورس غريب بحجم السيارة ينزل فجأة فوق سور معدية بورسعيد ليخطف السندوتش من يد بسبوسة.",
+  "surprise_en": "A giant seagull the size of a car swoops down onto the Port Said ferry railing to snatch a sandwich right from small orange cat Basbusa wearing her blue scarf.",
+  "scenes": [
+    {
+      "caption": "نورس ضخم ينزل على سور المعدية وياخد السندوتش",
+      "caption_en": "A giant seagull swoops down to take the sandwich",
+      "image_prompt": "A giant seagull the size of a small car swoops down from the misty sky onto the wooden railing of the Port Said ferry boat, where a small cartoon orange cat with a blue scarf named Basbusa stands in shock holding a foil-wrapped sandwich, vibrant 2D animation style. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A giant seagull the size of a car swoops down onto the Port Said ferry railing to snatch a sandwich right from small orange cat Basbusa wearing her blue scarf.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة سودا طويلة تظهر على أرضية المعدية الخضرا",
+      "caption_en": "A long black feather lies on the green deck",
+      "image_prompt": "Extreme close up detail shot of a long black crow feather resting beside a greasy greaseproof paper scrap on the damp green metal deck of the Port Said ferry boat, bright daylight, clear shadows.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "بسبوسة تميل عشان تفحص القناع الورقي جنب المحرك",
+      "caption_en": "Basbusa leans down to inspect the paper mask",
+      "image_prompt": "Low-angle shot showing small orange cat Basbusa with her blue scarf leaning down to inspect a torn paper seagull mask with a yellow cardboard beak lying on the metal deck near an iron engine door of the Port Said ferry.",
+      "shot": "low-angle",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الغراب يطير بأجنحة ورقية ماسك السندوتش في منقاره",
+      "caption_en": "The crow flies with paper wings holding a sandwich",
+      "image_prompt": "Reaction shot close up of Basbusa with eyes wide in utter disbelief as Ghorab, a sly black crow wearing oversized fake white paper bird wings strapped to his back, holds the stolen sandwich in his beak above the ferry deck.",
+      "shot": "reaction",
+      "rival": true,
+      "hold": true
+    },
+    {
+      "caption": "النوارس الحقيقية حاصرت الغراب في مية البوغاز",
+      "caption_en": "Real seagulls surrounded Ghorab in the harbor water",
+      "image_prompt": "Over-shoulder shot looking past Basbusa sitting calmly on the ferry edge as a large flock of furious real white seagulls swoops around Ghorab the black crow who is dropping the stolen sandwich into the water of Port Said harbor.",
+      "shot": "over-shoulder",
+      "rival": true,
+      "hold": false
+    }
+  ],
+  "end_question": "تفتكروا الغراب هيعرف يهرب من النوارس؟",
+  "end_question_en": "Do you think Ghorab can escape the seagulls?",
+  "story_type": "silent_twist",
+  "premise_id": "port-said-ferry-seagull",
+  "setting": "على حافة معدية بورفؤاد في بورسعيد، يحاول بسبوسة حماية شطيرته من طائر نورس جريء ينقض عليها مراراً.",
+  "title_fallback": true,
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "opening_line": "نورس ضخم ينزل على سور المعدية وياخد السندوتش",
+  "voice_s": 0,
+  "target_s": 15.8,
+  "art_style_idx": 2,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 48
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 119
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v6_scene_sentence",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.296,
+  "loop_luma_diff": 38.7,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.6,
+  "loop_ok": false
+}
