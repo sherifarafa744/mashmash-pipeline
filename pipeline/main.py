@@ -116,10 +116,17 @@ for step in STEPS:
             flags.append("character")
         try:
             identity = _json.loads((pathlib.Path("scenes") / "character_state.json").read_text(encoding="utf-8"))
-            if any(v not in ("clean", "detail") for v in identity.get("verdicts", {}).values()):
+            _v = identity.get("verdicts", {}) or {}
+            # main 2026-12-25: a flag must mean something the review can see. A scene the vision
+            # call could not read ("unverified") is not a defect: it gets its own flag and does
+            # not raise character_identity.
+            if any(v not in ("clean", "detail") and not str(v).startswith("unverified")
+                   for v in _v.values()):
                 flags.append("character_identity")
+            if any(str(v).startswith("unverified") for v in _v.values()):
+                flags.append("character_unverified")
         except (OSError, ValueError):
-            flags.append("character_identity")
+            flags.append("character")
         # main 2026-12-21: one world per day. The script step re-asks when a premise or a setting
         # was already used by today's other slot; if it survived, the review must see it.
         try:
