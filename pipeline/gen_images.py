@@ -117,8 +117,12 @@ INSERT_REFRAME = ("A close illustration of the object itself: the object fills t
 
 def _inserts_with_a_character_or_person(shots: dict, imgs: list):
     """Scene numbers among the detail inserts whose image is not a clean object still life: a cat
-    (orange_cats) or a human hand / person / face (people_or_hands) - main 2026-12-10: a gold hand
+    of ANY colour, or a human hand / person / face (people_or_hands) - main 2026-12-10: a gold hand
     in an insert is the same class of defect as the cat, so the same bounded rounds repair it.
+
+    main 2026-12-25: this counted `orange_cats` only, so a GREY cat in an insert read as clean. The
+    09Z Short shipped its scene 4 insert as a grey green-eyed cat in the blue scarf while this
+    check printed "every detail insert shows the object alone". The per-cat list sees them all.
     None when the vision call could not answer (an outage must never cost a slot)."""
     import charcheck
     rows = charcheck.vision_rows(imgs, "")
@@ -127,12 +131,18 @@ def _inserts_with_a_character_or_person(shots: dict, imgs: list):
     bad = set()
     for r in rows:
         try:
-            sn, n = int(r.get("scene")), int(r.get("orange_cats") or 0)
+            sn = int(r.get("scene"))
         except Exception:
             continue
         if shots.get(sn) != "detail":
             continue
-        if n > 0 or charcheck.people_in(r) > 0:
+        cats = r.get("cats")
+        n_cats = len(cats) if isinstance(cats, list) else 0
+        try:
+            n_cats = max(n_cats, int(r.get("orange_cats") or 0))
+        except Exception:
+            pass
+        if n_cats > 0 or charcheck.people_in(r) > 0:
             bad.add(sn)
     return sorted(bad)
 
@@ -341,11 +351,62 @@ def first_frame_extra(style_idx: int) -> str:
         if lab == "flat_cartoon":
             return stylecheck.REDRAW
         if lab == "painterly":
+            # main 2026-12-25: the 09Z Short was this style and three of its five frames came back
+            # as glossy cel_3d renders. The descriptor names no 3D at all, so the preset says what
+            # NOT to draw, the way the flat wording does.
             return ("Draw this as a painted illustration, the same look as every other scene of "
-                    "this episode: visible brush texture, soft edges, no 3D render, no photorealism.")
+                    "this episode: visible brush texture, soft paper edges, watercolour washes, "
+                    "no 3D render, no cel shading, no smooth rounded plastic volumes, no Pixar or "
+                    "game-character look, no glossy studio lighting, no photorealism.")
     except Exception:
         pass
     return ""
+
+
+def _save_checks(ep: dict) -> None:
+    """Write the pass results into episode.json (main 2026-12-25).
+
+    The per-attempt lines of the style, caption and character passes live in the job log, and
+    GitHub truncates that step ("This step has been truncated due to its large size"): after the
+    09Z build the review could not read which scenes were redrawn or how many attempts each took.
+    episode.json is committed with the episode and assemble.py keeps unknown keys, so the numbers
+    are written here for the next review.
+    """
+    try:
+        checks = {}
+        for name, fname in (("style", "style_state.json"),
+                            ("caption_match", "caption_match_state.json"),
+                            ("character", "character_state.json")):
+            try:
+                checks[name] = json.loads((ROOT / "scenes" / fname).read_text(encoding="utf-8"))
+            except Exception:
+                continue
+        if not checks:
+            return
+        ep["checks"] = checks
+        (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2),
+                                           encoding="utf-8")
+        st = checks.get("style") or {}
+        fin = st.get("final") or {}
+        print("check results saved to episode.json: " + ", ".join(sorted(checks)), flush=True)
+        if st:
+            print(f"  style: reference {st.get('reference')} ({st.get('reference_source')}), "
+                  f"three_d {st.get('three_d')}, redrawn {st.get('redrawn')}, "
+                  f"attempts {st.get('attempts')}, still off {st.get('still_off')}", flush=True)
+        if fin:
+            print(f"  style final: three_d {fin.get('three_d')}, redrawn {fin.get('redrawn')}, "
+                  f"attempts {fin.get('attempts')}, still off {fin.get('still_off')}", flush=True)
+        cm = checks.get("caption_match") or {}
+        if cm:
+            print(f"  caption match: rewritten {cm.get('rewritten')}, redrawn {cm.get('redrawn')}, "
+                  f"still off {cm.get('still_off')}", flush=True)
+        ch = checks.get("character") or {}
+        if ch:
+            off = {k: v for k, v in (ch.get("verdicts") or {}).items()
+                   if v not in ("clean", "detail")}
+            print(f"  character: redrawn {ch.get('redrawn')}, off-model {off}", flush=True)
+    except Exception as e:  # bookkeeping never costs a slot
+        print("check results not saved:", e, flush=True)
 
 
 def main() -> None:
@@ -449,6 +510,9 @@ def main() -> None:
             print("caption match skipped (image quota out): keeping the captions we have", flush=True)
         except (SystemExit, Exception) as e:
             print("caption match skipped:", e, flush=True)
+    # main 2026-12-25: the pass results go into episode.json, which is committed with the episode.
+    # The job log is truncated by GitHub, so this file is the only place the numbers survive.
+    _save_checks(ep)
     # main 2026-12-12: this line used to sit after a zero-iteration loop, so it always reported
     # the set as dirty whether or not the redraw had worked. Read the recorded verdicts instead,
     # so the log tells the truth.
