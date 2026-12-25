@@ -7,9 +7,11 @@ by the code, not earned by the pictures. The redraw instruction also hard-coded 
 art" while the plurality of the set was cel_3d, so it pulled scenes away from the majority and
 then had no reference to judge them by.
 
-The reference is now: the set's majority when it has one, otherwise the style the episode was
-actually drawn with, otherwise nothing - and with nothing, the recheck says so instead of
-failing.
+The reference is now: the label a unanimous set reads, otherwise the style the episode was actually
+drawn with, otherwise the majority, otherwise nothing - and with nothing, the recheck says so
+instead of failing. main 2026-12-25 tightened the middle rule: a split set is measured against the
+intended style, never its own majority, because the 09Z Short's majority WAS the drift (three
+cel_3d frames in a watercolor episode) and 3D published as "the rest".
 """
 import os, sys
 
