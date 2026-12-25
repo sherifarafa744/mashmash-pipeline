@@ -7,11 +7,9 @@ by the code, not earned by the pictures. The redraw instruction also hard-coded 
 art" while the plurality of the set was cel_3d, so it pulled scenes away from the majority and
 then had no reference to judge them by.
 
-The reference is now: the label a unanimous set reads, otherwise the style the episode was actually
-drawn with, otherwise the majority, otherwise nothing - and with nothing, the recheck says so
-instead of failing. main 2026-12-25 tightened the middle rule: a split set is measured against the
-intended style, never its own majority, because the 09Z Short's majority WAS the drift (three
-cel_3d frames in a watercolor episode) and 3D published as "the rest".
+The reference is now: the set's majority when it has one, otherwise the style the episode was
+actually drawn with, otherwise nothing - and with nothing, the recheck says so instead of
+failing.
 """
 import os, sys
 
@@ -32,10 +30,22 @@ ok(sc.intended_label(0) == "flat_cartoon", f"style 0 maps to {sc.intended_label(
 ok(sc.intended_label(1) == "painterly", f"style 1 maps to {sc.intended_label(1)}")
 ok(sc.intended_label(2) == "flat_cartoon", f"style 2 maps to {sc.intended_label(2)}")
 
-# 2. a majority is still the reference, and it is named as such
-ref, want, why = sc.reference_for("flat_cartoon", 1)
-ok(ref == "flat_cartoon", f"a majority was overridden by the intended style: {ref}")
+# 2. a set where every scene reads one label is the look it actually has: that label is the
+#    reference, whatever the descriptor says (the 2026-12-23 long was flat in all ten scenes under
+#    a painterly descriptor, and a redraw toward painterly could not work)
+ref, want, why = sc.reference_for("flat_cartoon", 1, {"flat_cartoon": 10})
+ok(ref == "flat_cartoon", f"a unanimous set was overridden by the intended style: {ref}")
 ok("majority" in why, f"the reference source does not name the majority: {why}")
+
+# 2b. main 2026-12-25: a set that DISAGREES is measured against the intended style, never its own
+#     majority. The 09Z Short was watercolor and came back {cel_3d: 3, flat: 2}: cel_3d was the
+#     majority, became the reference, and 3D published.
+ref, want, why = sc.reference_for("cel_3d", 1, {"cel_3d": 3, "flat_cartoon": 2})
+ok(ref == "painterly", f"the drift was accepted as the reference: {ref}")
+ok("intended" in why, f"the reference source does not name the intended style: {why}")
+ok(sc.three_d({1: "cel_3d", 2: "flat_cartoon", 3: "cel_3d"}) == [1, 3],
+   "the 3D frames are not named as such")
+ok(sc.three_d({1: "flat_cartoon"}) == [], "a flat set reported a 3D frame")
 
 # 3. no majority: the intended style is the reference, not the drift
 ref, want, why = sc.reference_for(None, 0)
@@ -86,4 +96,4 @@ ok(ref4 == "flat_cartoon" and out4 == [4], f"the majority case changed: {(ref4, 
 if fails:
     print(f"{len(fails)} style-reference assertion(s) failed")
     raise SystemExit(1)
-print("style reference: majority first, intended style second, nothing third - never a guaranteed flag")
+print("style reference: the intended style decides a split set, a unanimous set speaks for itself")
