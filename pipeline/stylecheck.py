@@ -80,17 +80,32 @@ def intended_label(style_idx: int):
     return None
 
 
-def reference_for(ref, style_idx: int):
+def reference_for(ref, style_idx: int, counts=None):
     """(reference used for the redraw and the recheck, intended label, where it came from).
 
-    A majority wins when there is one; otherwise the episode's intended style does; otherwise
-    there is no reference and the recheck must not pretend to have one."""
+    main 2026-12-25: the majority must never outrank the episode's intended style. The 09Z Short
+    was a watercolor episode (art_style_idx 1) whose frames came back {cel_3d: 3, flat: 2}: cel_3d
+    was the majority, so it became the reference, the three 3D frames were "the rest" and were
+    never looked at, and the episode published mixed. 3D passed by being the drift.
+
+    - every scene reads one label: that label is the reference (a unanimous set is the look the
+      episode has, and there is no outlier to repair).
+    - the set disagrees: the intended label decides which look is the right one.
+    - the descriptor names nothing: the majority, or nothing at all."""
     want = intended_label(style_idx)
-    if ref:
-        return ref, want, "the set's own majority"
+    unanimous = bool(counts) and len(counts) == 1
+    if unanimous and ref:
+        return ref, want, "the set's own majority (every scene reads it)"
     if want:
         return want, want, "the episode's intended style"
+    if ref:
+        return ref, want, "the set's own majority"
     return None, None, "no reference"
+
+
+def three_d(labels: dict) -> list:
+    """The scenes the vision call read as a 3D render (main 2026-12-25): named, never "an outlier"."""
+    return sorted(sn for sn, lab in labels.items() if lab == "cel_3d")
 
 
 def redraw_text(style_idx: int, ref_used):
@@ -116,7 +131,7 @@ def still_off(labels2: dict, redraw: list, ref_used) -> list:
     return [sn for sn in redraw if labels2.get(sn) not in (None, ref_used)]
 
 
-def _redraw_until(ep, style_idx, want, sn, extra, merged) -> str:
+def _redraw_until(ep, style_idx, want, sn, extra, merged, attempts=None) -> str:
     """Redraw one scene up to ATTEMPTS times, re-reading its style after each draw.
 
     "ok" when it comes back in the reference style, "off" when it does not after every attempt,
@@ -125,6 +140,8 @@ def _redraw_until(ep, style_idx, want, sn, extra, merged) -> str:
     """
     import gen_images
     for attempt in range(1, ATTEMPTS + 1):
+        if attempts is not None:  # the count survives in episode.json after the log is truncated
+            attempts[sn] = attempt
         try:
             gen_images.gen_one(sn, ep["scenes"][sn - 1], style_idx, extra)
         except gen_images.QuotaOut:
@@ -250,47 +267,52 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
             print(f"style check: the labels say one style but the numbers disagree on "
                   f"{extra_numeric} - treating them as outliers", flush=True)
         outliers = sorted(set(outliers) | set(numeric))
-    ref_used, want, why = reference_for(ref, style_idx)
-    if ref is None:
+    ref_used, want, why = reference_for(ref, style_idx, counts)
+    off = sorted(sn for sn, lab in labels.items() if lab != ref_used) if ref_used else outliers
+    # main 2026-12-25: a 3D frame is named by itself, and it goes first in the redraw queue.
+    d3 = three_d(labels)
+    if d3 and ref_used and ref_used != "cel_3d":
+        print(f"style check: 3D RENDER IN A NON-3D EPISODE - scene(s) {d3} read cel_3d; a 3D frame "
+              "does not pass here, whatever the rest of the set reads", flush=True)
+    if ref is None and ref_used:
         print("style check: NO DOMINANT STYLE - the scenes disagree about how they are drawn, "
-              f"worst first {outliers}. The lock did not hold for this set.", flush=True)
-        if ref_used:
-            print(f"style check: measuring the set against {why} ({ref_used}), not against its "
-                  f"own majority", flush=True)
-            outliers = sorted(sn for sn, lab in labels.items() if lab != ref_used)
-            print(f"style check: scene(s) {outliers} do not read {ref_used} "
-                  f"({ {sn: labels[sn] for sn in outliers} })", flush=True)
-        else:
-            print("style check: the intended style is unknown too - the redraws will be compared "
-                  "with each other, not with a style", flush=True)
-    elif not outliers:
-        print(f"style check: every scene reads {ref}", flush=True)
-        return _write({"reference": ref, "counts": counts,
+              f"worst first {outliers}; measuring them against {why} ({ref_used}) instead",
+              flush=True)
+    if not off:
+        print(f"style check: every scene reads {ref_used or ref}", flush=True)
+        return _write({"reference": ref_used, "reference_source": why, "counts": counts,
                        "labels": {str(k): v for k, v in sorted(labels.items())},
-                       "outliers": [], "stats": stats})
+                       "outliers": [], "three_d": d3, "stats": stats})
+    if ref_used:
+        print(f"style check: scene(s) {off} do not read {ref_used} ({why}) "
+              f"({ {sn: labels[sn] for sn in off} })", flush=True)
     else:
-        print(f"style check: scene(s) {outliers} do not read {ref} like the rest "
-              f"({ {sn: labels[sn] for sn in outliers} })", flush=True)
+        print("style check: the intended style is unknown too - the redraws will be compared "
+              "with each other, not with a style", flush=True)
 
-    redraw = outliers[:MAX_REDRAW]
+    queue = ([sn for sn in d3 if sn in off and ref_used != "cel_3d"]
+             + [sn for sn in off if sn not in d3 or ref_used == "cel_3d"])
+    redraw = queue[:MAX_REDRAW]
     if redraw:
         print(f"style check: redrawing scene(s) {redraw} once with the episode's locked style",
               flush=True)
         extra = redraw_text(style_idx, ref_used)
         print(f"style check: redraw instruction: {extra}", flush=True)
         merged = dict(labels)
+        attempts = {}
         left, quota = [], False
         for sn in redraw:
-            r = _redraw_until(ep, style_idx, ref_used, sn, extra, merged)
+            r = _redraw_until(ep, style_idx, ref_used, sn, extra, merged, attempts)
             if r == "quota":
                 quota = True
                 break
             if r == "off":
                 left.append(sn)
         if quota:
-            return _write({"reference": ref, "counts": counts, "outliers": outliers,
-                           "redrawn": redraw, "still_off": left,
-                           "note": "quota out during the redraw", "stats": stats})
+            return _write({"reference": ref_used, "reference_source": why, "counts": counts,
+                           "outliers": off, "redrawn": redraw, "still_off": left,
+                           "attempts": {str(k): v for k, v in sorted(attempts.items())},
+                           "three_d": d3, "note": "quota out during the redraw", "stats": stats})
         if not ref_used:
             print(f"style check round 2: redraws read "
                   f"{[merged.get(s) for s in redraw]} - no reference to judge them against",
@@ -302,10 +324,12 @@ def check_and_fix(ep: dict, style_idx: int) -> dict:
             print("style check round 2: the redraws came back in the episode's style", flush=True)
         return _write({"reference": ref_used, "reference_source": why, "counts": counts,
                        "labels": {str(k): v for k, v in sorted(merged.items())},
-                       "outliers": outliers, "redrawn": redraw, "still_off": left,
-                       "stats": stats})
+                       "outliers": off, "redrawn": redraw, "still_off": left,
+                       "attempts": {str(k): v for k, v in sorted(attempts.items())},
+                       "three_d": d3, "stats": stats})
 
-    return _write({"reference": ref, "counts": counts, "outliers": outliers, "redrawn": [],
+    return _write({"reference": ref_used, "reference_source": why, "counts": counts,
+                   "outliers": off, "redrawn": [], "three_d": d3,
                    "note": "outliers over the redraw cap were left alone", "stats": stats})
 
 
@@ -366,27 +390,35 @@ def recheck_final(ep: dict, style_idx: int) -> dict:
               flush=True)
         return _write_final({"checked": checked, "labels": labels})
     off = [sn for sn in checked if labels.get(sn) not in (None, want)]
+    # main 2026-12-25: a repair's own redraw lands in the final art, so a 3D frame is named here.
+    d3 = three_d(labels)
+    if d3 and want != "cel_3d":
+        print(f"style recheck: 3D RENDER IN A NON-3D EPISODE - scene(s) {d3} read cel_3d in the "
+              "final art; a 3D frame does not pass here", flush=True)
     if not off:
         print(f"style recheck: the final art reads {want}", flush=True)
         return _write_final({"checked": checked, "labels": labels, "still_off": []})
     print(f"style recheck: scene(s) {off} read {[labels.get(sn) for sn in off]}, not {want}; "
           f"up to {ATTEMPTS} redraws each with the episode's locked style", flush=True)
-    drawn, merged, left = [], dict(labels), []
-    for sn in off[:MAX_REDRAW]:
-        r = _redraw_until(ep, style_idx, want, sn, redraw_text(style_idx, want), merged)
+    drawn, merged, left, attempts = [], dict(labels), [], {}
+    queue = ([sn for sn in d3 if sn in off and want != "cel_3d"]
+             + [sn for sn in off if sn not in d3])
+    for sn in queue[:MAX_REDRAW]:
+        r = _redraw_until(ep, style_idx, want, sn, redraw_text(style_idx, want), merged, attempts)
         if r == "quota":
             break
         drawn.append(sn)
         if r == "off":
             left.append(sn)
-    left += [sn for sn in off[MAX_REDRAW:] if merged.get(sn) not in (None, want)]
+    left += [sn for sn in queue[MAX_REDRAW:] if merged.get(sn) not in (None, want)]
     if left:
         print(f"STYLE FLAG: scene(s) {left} still read {[merged.get(sn) for sn in left]} after the "
               "redraws - publishing with the flag, review after", flush=True)
     else:
         print("style recheck round 2: the final art came back in the episode's style", flush=True)
     return _write_final({"checked": checked, "labels": merged, "redrawn": drawn,
-                         "still_off": left})
+                         "still_off": left, "three_d": d3,
+                         "attempts": {str(k): v for k, v in sorted(attempts.items())}})
 
 
 def _write_final(state: dict) -> dict:
