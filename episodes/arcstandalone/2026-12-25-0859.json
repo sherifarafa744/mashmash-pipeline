@@ -1,0 +1,137 @@
+{
+  "story_sentence": "بسبوسة تريد استعادة قلادتها الذهبية من برج ميت غمر، لكن سرب حمام يربكها، فتتبع الآثار وتكتشف الغراب يهرب بالقلادة.",
+  "story_sentence_en": "Basbusa wants her gold pendant from Mit Ghamr pigeon tower, but a flock disorients her, so she follows clues and sees Ghorab escaping with it.",
+  "want": "استعادة القلادة الذهبية من داخل برج الحمام",
+  "problem": "سرب الحمام يطير فجأة ويربك بسبوسة",
+  "turn": "اكتشاف ريشة سوداء وآثار خربشة حادة",
+  "ending": "الغراب يهرب بالقلادة الذهبية خارج البرج",
+  "clues": [
+    "ريشة سوداء غريبة بين الفخار",
+    "آثار خربشة حادة على الجدار الطيني"
+  ],
+  "open_end": "كيف ستسترد بسبوسة قلادتها من الغراب الطائر؟",
+  "shock_scene": 5,
+  "title": "بسبوسة: الحمام طار بس السر جوه برج ميت غمر 🕊️",
+  "title_en": "Basbusa: Birds Fly But Clues Stay in Mit Ghamr 🕊️",
+  "surprise": "برج الحمام ينفجر بسرب حمام أبيض كأنه إعصار داخل البرج الطيني",
+  "surprise_en": "A massive hollow mud pigeon tower in Mit Ghamr filled with a swirling tornado of hundreds of white pigeons taking off all at once.",
+  "scenes": [
+    {
+      "caption": "بسبوسة تعثر على قلادتها الذهبية داخل برج الحمام.",
+      "caption_en": "Basbusa finds her gold pendant inside tower.",
+      "image_prompt": "A spectacular wide interior shot inside a tall hollow mud pigeon tower in Mit Ghamr. Hundreds of white pigeons explode upward in a swirling cloud like a living white tornado. Basbusa, a small cartoon orange female cat wearing a blue scarf, reaches up toward a shiny golden pendant wedged in a mud wall clay pot. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A massive hollow mud pigeon tower in Mit Ghamr filled with a swirling tornado of hundreds of white pigeons taking off all at once. THE FRAME MUST CLEARLY SHOW, large and central and unmistakable in this first shot: A massive hollow mud pigeon tower in Mit Ghamr filled with a swirling tornado of hundreds of white pigeons taking off all at once.",
+      "shot": "wide",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "ريشة سوداء غريبة تعلقت بين الأواني الفخارية.",
+      "caption_en": "A black feather rests between clay pots.",
+      "image_prompt": "Extreme detail insert shot showing a glossy black crow feather wedged tightly between two hollow clay pigeon pots embedded in the textured beige mud wall of the tower. No characters visible in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "سرب الحمام يطير فجأة ويربك بسبوسة الخائفة.",
+      "caption_en": "A pigeon flock suddenly frightens Basbusa.",
+      "image_prompt": "Over-shoulder shot looking from behind Basbusa's shoulder as she clings to a mud ledge, her orange ears back and eyes wide as dozens of white pigeons flutter past frantically inside the hollow tower.",
+      "shot": "over-shoulder",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "آثار خربشة حادة ظهرت على الجدار الطيني.",
+      "caption_en": "Sharp claw marks appear on mud wall.",
+      "image_prompt": "Detail insert shot showing sharp metallic claw scratches carved deep into the dry beige mud wall inside the pigeon tower, illuminated by sunlight. No characters visible in the frame.",
+      "shot": "detail",
+      "rival": false,
+      "hold": false
+    },
+    {
+      "caption": "الغراب يهرب بالقلادة الذهبية خارج برج الحمام.",
+      "caption_en": "Ghorab flies away with the gold pendant.",
+      "image_prompt": "Dynamic low-angle shot looking up at the circular roof opening of the mud pigeon tower against a bright blue sky. Ghorab, a sly black crow, flies outward through the sky opening, clutching the shiny golden pendant in his beak, while Basbusa reaches up helplessly from a high clay ledge below.",
+      "shot": "low-angle",
+      "rival": true,
+      "hold": false
+    }
+  ],
+  "end_question": "تتوقع بسبوسة تقدر تلحق الغراب في السماء؟",
+  "end_question_en": "Do you think Basbusa can catch Ghorab?",
+  "story_type": "silent_twist",
+  "setting": "داخل برج حمام طيني شهير بميت غمر، يجد بسبوسة نفسه محاصراً في فتحة علوية حين يطير سرب الحمام دفعة واحدة.",
+  "title_fallback": null,
+  "title_thing": null,
+  "title_thing_en": null,
+  "standalone": true,
+  "silent": true,
+  "part": 0,
+  "cliffhanger": "",
+  "premise_id": "mit-ghamr-pigeon-tower",
+  "narrated": null,
+  "mystery_slot": null,
+  "part_no": null,
+  "opening_line": "بسبوسة تعثر على قلادتها الذهبية داخل برج الحمام.",
+  "reworked": true,
+  "art_style_idx": 1,
+  "scene_starts_s": [
+    0.0,
+    2.9,
+    6.55,
+    10.2,
+    13.85
+  ],
+  "scene_durs_s": [
+    3.2,
+    3.95,
+    3.95,
+    3.95,
+    3.95
+  ],
+  "scene_fade": 0.3,
+  "scene_motion": [
+    {
+      "z0": 1.12,
+      "z1": 1.26,
+      "frames": 48
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 59
+    },
+    {
+      "z0": 1.22,
+      "z1": 1.22,
+      "pan": "ltr",
+      "frames": 59
+    },
+    {
+      "z0": 1.0,
+      "z1": 1.12,
+      "frames": 59
+    },
+    {
+      "z0": 1.15,
+      "z1": 1.65,
+      "shake": true,
+      "frames": 59
+    }
+  ],
+  "motion_style": "v2_cuts_pan_sfx",
+  "caption_style": "v6_scene_sentence",
+  "music": "Curse of the Scarab",
+  "sfx_at_s": 0.35,
+  "opening_sfx": true,
+  "tight_cut": true,
+  "no_top_hook": true,
+  "loop_end": true,
+  "loop_reuse_first": true,
+  "duration_s": 17.8,
+  "loop_ssim": 0.174,
+  "loop_luma_diff": 47.0,
+  "loop_audio_end_db": -91.0,
+  "loop_audio_start_db": -13.6,
+  "loop_ok": false
+}
