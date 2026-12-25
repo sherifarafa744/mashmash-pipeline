@@ -160,6 +160,13 @@ def _redraw_until(ep, style_idx, want, sn, extra, merged, attempts=None) -> str:
         print(f"style redraw of scene {sn} (attempt {attempt} of {ATTEMPTS}): "
               f"reads {lab or 'unreadable'}", flush=True)
         if lab in (None, want):
+            if lab == want:
+                again = _confirm(sn, want)
+                if again and again != want:
+                    merged[sn] = again
+                    print(f"style redraw of scene {sn}: reads {want} once, {again} on a second "
+                          "look - not passing it", flush=True)
+                    continue
             return "ok"
     return "off"
 
@@ -201,6 +208,18 @@ def _labels(rows):
         if lab in STYLES:
             out[sn] = lab
     return out
+
+
+def _confirm(sn: int, want):
+    """A second, independent read of one frame (main 2026-12-25).
+
+    The 18Z long's end card came back from a redraw labelled flat_cartoon and published as a 3D
+    render: one read passed it. A frame that comes back in the wanted style after a redraw is read
+    again, and only two reads that agree let it pass."""
+    path = ROOT / "scenes" / f"scene{sn}.png"
+    if not path.exists():
+        return None
+    return _labels(_rows([(sn, path)]) or []).get(sn)
 
 
 def verdict(labels: dict, shots: dict):
