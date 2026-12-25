@@ -110,7 +110,38 @@ ok('extra=(_extra1 if i == 1 else "")' not in gi,
    "the style preset still goes to scene 1 only")
 ok(gi.count("extra=_preset") == 1, "the preset is passed from more than one place")
 
-print("style attempts: 6 checks")
+# 7. the attempt count is recorded in the state, so it survives the truncated job log
+state.update(gen=[], labels_after=["cel_3d", "cel_3d"], quota=False)
+stylecheck._rows = rows_from("cel_3d")
+res = stylecheck.check_and_fix(EP, 0)
+ok(res.get("attempts") == {"1": 2}, f"the attempt count was not recorded: {res.get('attempts')}")
+
+# 8. main 2026-12-25: a 3D frame never passes in an episode that is not drawn in 3D, even when it
+#    is the majority. The 09Z Short was watercolor (idx 1) and came back {cel_3d: 3, flat: 2}.
+LABELS = {1: "cel_3d", 2: "flat_cartoon", 3: "cel_3d", 4: "flat_cartoon", 5: "cel_3d"}
+
+
+def rows_fixed(labels):
+    def _rows(imgs):
+        return [{"scene": sn, "style": labels.get(sn, "flat_cartoon")} for sn, _ in imgs]
+    return _rows
+
+
+state.update(gen=[], labels_after=[], quota=False)
+stylecheck._rows = rows_fixed(LABELS)
+res = stylecheck.check_and_fix(EP, 1)
+ok(res.get("reference") == "painterly",
+   f"the drift became the reference again: {res.get('reference')} ({res.get('reference_source')})")
+ok(res.get("three_d") == [1, 3, 5], f"the 3D frames were not named: {res.get('three_d')}")
+ok(1 in (res.get("redrawn") or []), f"a 3D frame was not redrawn: {res}")
+ok(res.get("still_off") and set(res["still_off"]) <= {1, 3, 5},
+   f"the frames that stayed 3D are not the flagged ones: {res.get('still_off')}")
+
+# 9. the painterly preset names what NOT to draw, not only what to draw
+ok("no cel shading" in gi and "no 3D render" in gi,
+   "the painterly preset does not name the 3D failure mode")
+
+print("style attempts: 9 checks")
 if fails:
     raise SystemExit(f"{len(fails)} FAILED")
 print("OK")
