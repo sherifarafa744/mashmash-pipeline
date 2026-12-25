@@ -199,7 +199,8 @@ def insert_fix(ep: dict, style_idx: int) -> None:
         print("insert reframed:", sn, flush=True)
 
 
-def _record_character_state(verdicts: dict, redrawn=None, note: str = "") -> None:
+def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
+                            unverified=None, defects=None) -> None:
     """Record the per-scene character verdict for the rest of the build (main 2026-12-12).
 
     A redraw that comes back with two Basbusas used to leave no trace: the log claimed the set
@@ -210,7 +211,9 @@ def _record_character_state(verdicts: dict, redrawn=None, note: str = "") -> Non
         (ROOT / "scenes").mkdir(exist_ok=True)
         (ROOT / "scenes" / "character_state.json").write_text(
             json.dumps({"verdicts": {str(k): v for k, v in verdicts.items()},
-                        "redrawn": redrawn or [], "note": note},
+                        "redrawn": redrawn or [], "note": note,
+                        "unverified": unverified or [],
+                        "defects": {str(k): v for k, v in (defects or {}).items()}},
                        ensure_ascii=False, indent=2),
             encoding="utf-8")
     except Exception as e:  # never fail a build over bookkeeping
@@ -306,10 +309,20 @@ def character_fix(ep: dict, style_idx: int) -> None:
             continue
         redrawn.append(i)
         observe([i])
-    off = {i: v for i, v in verdicts.items() if v not in ("clean", "detail")}
-    _record_character_state(verdicts, redrawn, "written design; unresolved scenes flagged" if off else "written design matches")
+    # main 2026-12-25: "الفلاج لازم يعني حاجة شوفتها". "unverified" means the vision call reported
+    # no trait, not that the frame is wrong: the 18Z long carried character_identity on 8 scenes
+    # for that reason alone. Only a defect raises character_identity now.
+    off = {i: v for i, v in verdicts.items()
+           if v not in ("clean", "detail") and not str(v).startswith("unverified")}
+    unv = sorted(i for i, v in verdicts.items() if str(v).startswith("unverified"))
+    _record_character_state(verdicts, redrawn,
+                            "written design; unresolved scenes flagged" if (off or unv)
+                            else "written design matches", unverified=unv, defects=off)
     if off:
         print(f"CHARACTER IDENTITY FLAG: {off}", flush=True)
+    if unv:
+        print(f"CHARACTER UNVERIFIED: scene(s) {unv} - the vision call reported no traits for them; "
+              "not a defect, and it does not raise character_identity", flush=True)
 
 
 def draw_order(n: int) -> list:
