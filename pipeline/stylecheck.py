@@ -25,13 +25,15 @@ PROMPT = """You check the art style of scene images from ONE cartoon episode bef
 published. Every image is supposed to be drawn in a single style. They are not always.
 
 For EACH image, label the rendering style with exactly one of these words:
-- flat_cartoon: flat 2D cartoon or vector illustration: bold clean outlines, large areas of ONE
-  flat colour per shape, no gradients, no gloss, no soft airbrushed shading. A children's picture
-  book looks like this.
-- cel_3d: a 3D render with cel shading, smooth rounded volumes, like a Pixar or game character.
-  main 2026-12-25: ANY glossy highlight, soft or airbrushed shading, smooth volumetric modelling,
-  or a gradient across fur, skin or a surface makes an image cel_3d, even when its outlines are
-  bold and black. When you hesitate between flat_cartoon and cel_3d, answer cel_3d.
+- flat_cartoon: flat 2D cartoon or vector illustration. Judge the CHARACTERS and the foreground
+  objects, not the background: bold clean black outlines and large areas of one flat colour per
+  shape are flat_cartoon even when the sky, the sea or a wall behind them carries a soft gradient
+  or a glow. A children's picture book looks like this.
+- cel_3d: the characters THEMSELVES are 3D models - smooth rounded volumes, glossy highlights on
+  fur or skin, airbrushed shading, and no black outline. A Pixar or game character looks like this.
+  main 2026-12-26: the first version of this rule said any gloss or gradient made an image cel_3d,
+  and the 18Z long came back with all ten flat frames labelled cel_3d. If the characters carry bold
+  black outlines, answer flat_cartoon even when they are softly shaded.
 - painterly: painted or watercolour illustration, visible brush texture, soft edges.
 - photoreal: a photograph or a photorealistic render - real fur, real light, real camera lens.
 - other: none of the above, or the image is unreadable.
@@ -98,6 +100,11 @@ def reference_for(ref, style_idx: int, counts=None):
     - the descriptor names nothing: the majority, or nothing at all."""
     want = intended_label(style_idx)
     unanimous = bool(counts) and len(counts) == 1
+    # main 2026-12-26: a set that is 3D from end to end is still wrong in an episode that is not
+    # drawn in 3D, so cel_3d is never its own reference. The 18Z long shipped ten cel_3d labels
+    # and no style flag, because a unanimous set blessed its own drift.
+    if want and want != "cel_3d" and ref == "cel_3d":
+        return want, want, "the episode's intended style (a 3D set is never its own reference)"
     if unanimous and ref:
         return ref, want, "the set's own majority (every scene reads it)"
     if want:
