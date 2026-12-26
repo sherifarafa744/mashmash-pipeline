@@ -965,15 +965,14 @@ def fix_caption_missing(ep):
     except Exception:
         bad2, missing2 = [], {}
     left = sorted(set(bad2) | set(missing2))
-    dropped = []
     if left and not mode.is_speaking():
-        for sn in left:
-            if 1 <= sn <= len(scenes) and (scenes[sn - 1].get("caption") or "").strip():
-                scenes[sn - 1]["caption"] = ""
-                dropped.append(sn)
-    if dropped:
-        print("caption removed (could not be made to match its frame):",
-              ", ".join(f"scene {i}" for i in dropped), flush=True)
+        # main 2026-12-26: this used to EMPTY the caption ("caption removed (could not be made to
+        # match its frame)"). The 26 Dec 09Z Short then published with captions on 2 of its 5
+        # scenes and the story could not be followed without sound. A scene keeps its sentence:
+        # capmatch rewrites it against the FINAL frame later, and anything still wrong is flagged
+        # there. An empty scene is the one outcome the review cannot repair.
+        print("caption kept for the frame pass (it could not be matched here):",
+              ", ".join(f"scene {i}" for i in left), flush=True)
     if left:
         ep["caption_flag"] = [f"scene {sn}" for sn in left]
     return ep
