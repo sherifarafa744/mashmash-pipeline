@@ -25,9 +25,13 @@ PROMPT = """You check the art style of scene images from ONE cartoon episode bef
 published. Every image is supposed to be drawn in a single style. They are not always.
 
 For EACH image, label the rendering style with exactly one of these words:
-- flat_cartoon: flat 2D cartoon or vector illustration, bold clean outlines, large areas of
-  flat colour, simple shading. A children's picture book looks like this.
+- flat_cartoon: flat 2D cartoon or vector illustration: bold clean outlines, large areas of ONE
+  flat colour per shape, no gradients, no gloss, no soft airbrushed shading. A children's picture
+  book looks like this.
 - cel_3d: a 3D render with cel shading, smooth rounded volumes, like a Pixar or game character.
+  main 2026-12-25: ANY glossy highlight, soft or airbrushed shading, smooth volumetric modelling,
+  or a gradient across fur, skin or a surface makes an image cel_3d, even when its outlines are
+  bold and black. When you hesitate between flat_cartoon and cel_3d, answer cel_3d.
 - painterly: painted or watercolour illustration, visible brush texture, soft edges.
 - photoreal: a photograph or a photorealistic render - real fur, real light, real camera lens.
 - other: none of the above, or the image is unreadable.
