@@ -135,7 +135,9 @@ capmatch._text_call = lambda user: "not json"
 capmatch._redraw = lambda *a, **k: None
 sys.modules["mode"] = types.SimpleNamespace(is_speaking=lambda: False)
 capmatch.fix(ep, 0)
-ok(seen.get("imgs") == [2], f"an empty caption was checked: {seen}")
+# main 2026-12-26: every scene with an image is read now, so the coverage step has its frame
+# description; a scene with no caption is read for what it shows, not for a caption to match.
+ok(seen.get("imgs") == [1, 2], f"the captionless scene was skipped: {seen}")
 
 # 8. the kill switch keeps the pass out of a build
 os.environ["CAPTION_MATCH"] = "0"
