@@ -88,7 +88,9 @@ def _rows(imgs, scenes):
     import charcheck
     parts = [{"text": PROMPT}]
     for sn, p in imgs:
-        parts.append({"text": f"scene {sn}: caption: {_caption(scenes[sn - 1])}"})
+        # main 2026-12-26: a scene with no caption is still read, so the coverage step has its
+        # frame description. "(none yet)" keeps the model from judging an empty caption.
+        parts.append({"text": f"scene {sn}: caption: {_caption(scenes[sn - 1]) or '(none yet)'}"})
         parts.append({"inline_data": {"mime_type": "image/png",
                                       "data": base64.b64encode(p.read_bytes()).decode()}})
     for model in charcheck.MODELS:
@@ -102,8 +104,11 @@ def _rows(imgs, scenes):
     return None
 
 
-def _verdicts(rows):
-    """({scene: [named things the frame lacks]}, {scene: what the frame shows})."""
+def _verdicts(rows, scenes=None):
+    """({scene: [named things the frame lacks]}, {scene: what the frame shows}).
+
+    `scenes` given: a scene with no caption is only read for what its frame shows - there is no
+    caption to match yet (main 2026-12-26)."""
     missing, shows = {}, {}
     for r in rows or []:
         if not isinstance(r, dict):
@@ -112,12 +117,15 @@ def _verdicts(rows):
             sn = int(r.get("scene"))
         except Exception:
             continue
+        blank = bool(scenes) and 1 <= sn <= len(scenes) and not _caption(scenes[sn - 1])
         miss = [str(x).strip() for x in (r.get("missing") or []) if str(x).strip()]
         # main 2026-12-25: the caption has to describe THIS frame - who/what and the action. The
         # 18Z long's scene 9 read "the crow holds the vibrating iron in sea spray" over a close-up
         # of Basbusa's face, and passed, because only named things were checked.
-        if r.get("describes") is False and "the action the caption names" not in miss:
+        if r.get("describes") is False and not blank and "the action the caption names" not in miss:
             miss.append("the action the caption names")
+        if blank:  # no caption yet: the coverage step writes one from this frame
+            miss = []
         if miss:
             missing[sn] = miss
         shows[sn] = str(r.get("shows") or "").strip()
@@ -161,7 +169,7 @@ def fix(ep, style_idx):
     import mode
     speaking = mode.is_speaking()
     imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in range(1, len(scenes) + 1)
-            if _caption(scenes[sn - 1]) and (ROOT / "scenes" / f"scene{sn}.png").exists()]
+            if (ROOT / "scenes" / f"scene{sn}.png").exists()]
     if not imgs:
         print("caption match: no final images to check", flush=True)
         return _write({"unavailable": True})
@@ -170,11 +178,49 @@ def fix(ep, style_idx):
         print("caption match unavailable - the captions ship unchecked this build", flush=True)
         return _write({"unavailable": True})
 
-    missing, shows = _verdicts(rows)
+    missing, shows = _verdicts(rows, scenes)
+    # main 2026-12-26: every scene carries one sentence. The 26 Dec 09Z Short published with
+    # captions on 2 of 5 scenes (the script pass emptied the rest) and the story could not be
+    # followed without sound. A scene with no caption gets one written from its own frame.
+    blank = [sn for sn in range(1, len(scenes) + 1) if not _caption(scenes[sn - 1])]
+    written = []
+    if blank and not speaking:
+        for sn in blank:
+            try:
+                text = _text_call(
+                    "Write ONE on-screen caption for a silent cartoon scene. It must describe only "
+                    "what this frame shows, in one complete Egyptian Arabic sentence of 5-9 words "
+                    "with a subject and a verb - no question, no dialogue, no part numbers.\n"
+                    f"frame shows: {shows.get(sn, '') or 'the scene as drawn'}\n"
+                    'Reply STRICT JSON only: {"caption": "...", "caption_en": "..."}')
+                d = json.loads(text[text.find("{"): text.rfind("}") + 1])
+            except Exception as e:
+                print(f"caption for empty scene {sn} skipped: {e}", flush=True)
+                continue
+            new_cap = str(d.get("caption") or "").strip()
+            if not _valid(new_cap):
+                print(f"caption for empty scene {sn} did not come back as a whole sentence "
+                      f"({new_cap!r})", flush=True)
+                continue
+            scenes[sn - 1]["caption"] = new_cap
+            if str(d.get("caption_en") or "").strip():
+                scenes[sn - 1]["caption_en"] = str(d["caption_en"]).strip()
+            written.append(sn)
+        if written:
+            print("caption written for a scene that had none: "
+                  + ", ".join(f"scene {i}" for i in written), flush=True)
+            try:
+                (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2),
+                                                  encoding="utf-8")
+            except OSError as e:
+                print("written captions NOT saved to episode.json:", e, flush=True)
+        if blank and not written:
+            print(f"scene(s) {blank} still have no caption", flush=True)
     if not missing:
         print(f"caption match: every caption names only what its frame shows "
               f"({len(imgs)} scene(s) read)", flush=True)
-        return _write({"checked": len(imgs), "rewritten": [], "redrawn": [], "still_off": []})
+        return _write({"checked": len(imgs), "rewritten": written, "redrawn": [], "still_off": [],
+                       "blank": blank})
 
     print("caption match: caption names what its frame does not show - "
           + "; ".join(f"scene {sn}: {', '.join(v)}" for sn, v in sorted(missing.items())),
@@ -254,7 +300,7 @@ def fix(ep, style_idx):
     if again:
         rows2 = _rows(again, scenes)
         if rows2 is not None:
-            missing2, _ = _verdicts(rows2)
+            missing2, _ = _verdicts(rows2, scenes)
             still_off = sorted(set(still_off) | set(missing2))
             if still_off:
                 print("caption still names what its frame does not show: "
@@ -263,5 +309,6 @@ def fix(ep, style_idx):
             else:
                 print("caption match: the repaired scenes now match their frames", flush=True)
 
-    return _write({"checked": len(imgs), "rewritten": rewritten, "redrawn": redrawn,
-                   "still_off": still_off, "speaking": speaking})
+    return _write({"checked": len(imgs), "rewritten": sorted(set(rewritten) | set(written)),
+                   "redrawn": redrawn, "still_off": still_off, "speaking": speaking,
+                   "blank": blank})
