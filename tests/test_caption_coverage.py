@@ -72,10 +72,11 @@ src = (pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "standalone
 ok('scenes[sn - 1]["caption"] = ""' not in src, "the script pass can still empty a caption")
 ok("caption kept for the frame pass" in src, "the keep-the-caption line is missing")
 
-# the style prompt refuses gloss as flat
-ok("no gloss" in stylecheck.PROMPT, "the flat definition does not exclude gloss")
-ok("answer cel_3d" in stylecheck.PROMPT,
-   "the style prompt does not resolve the flat/3D doubt toward 3D")
+# the style prompt judges the characters, not the background
+ok("characters THEMSELVES" in stylecheck.PROMPT,
+   "the cel_3d definition does not name the characters")
+ok("not the background" in stylecheck.PROMPT,
+   "the flat definition still judges the background")
 
 if fails:
     print(f"{len(fails)} caption-coverage assertion(s) failed")
