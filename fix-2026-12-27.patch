@@ -1,0 +1,258 @@
+diff --git a/pipeline/capmatch.py b/pipeline/capmatch.py
+index 7054ae1..565c9dd 100644
+--- a/pipeline/capmatch.py
++++ b/pipeline/capmatch.py
+@@ -162,10 +162,11 @@ def _write(state):
+ def fix(ep, style_idx):
+     """Check every caption against its final frame, repair what can be repaired, flag the rest."""
+     if os.environ.get("CAPTION_MATCH", "1") == "0":
+-        return {}
++        print("caption match off for this build (CAPTION_MATCH=0)", flush=True)
++        return _write({"skipped": "CAPTION_MATCH=0"})
+     scenes = ep.get("scenes") or []
+     if not scenes:
+-        return {}
++        return _write({"skipped": "no scenes"})
+     import mode
+     speaking = mode.is_speaking()
+     imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in range(1, len(scenes) + 1)
+diff --git a/pipeline/charcheck.py b/pipeline/charcheck.py
+index 550e514..a069139 100644
+--- a/pipeline/charcheck.py
++++ b/pipeline/charcheck.py
+@@ -38,14 +38,16 @@ For EACH image answer:
+ 5. people_or_hands: how many HUMANS appear - a person, a human hand, an arm,
+    fingers or a human face. Never count the cat's paws or the cat's face.
+ 6. cats: one entry per cat in the image, each with "coat" (orange, cream, grey,
+-   black or other), "eyes" (amber, green, blue, black or other) and "scarf"
+-   (true only if that cat wears a blue scarf). Empty list when there is no cat.
++   black or other), "eyes" (amber, green, blue, black or other), "eyes_count" (count the
++   eyes drawn on that cat's face and give the number - a cat has exactly two), "legs"
++   (how many legs or paws are visible, 0 to 4), and "scarf" (true only if that cat wears
++   a blue scarf). Empty list when there is no cat.
+ 
+ Reply STRICT JSON only, one entry per image in the order given:
+ [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
+   "shows_surprise": true, "other_cat_with_blue_scarf": false,
+   "people_or_hands": 0,
+-  "cats": [{"coat": "orange", "eyes": "amber", "scarf": true, "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]}, ...]"""
++  "cats": [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": true, "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]}, ...]"""
+ 
+ # Basbusa's established description (Sherif's character sheet, character.py). The cast check
+ # compares against THIS, not against whatever scene 1 happened to draw.
+@@ -64,13 +66,21 @@ def identity_issues(row):
+     if len(cats) != 1 or not isinstance(cats[0], dict):
+         return [f"expected one cat, saw {len(cats)}"], []
+     cat = cats[0]
+-    expected = {"coat": BASBUSA["coats"], "eyes": BASBUSA["eyes"], "scarf": (True,),
+-                "muzzle": ("cream",), "belly": ("cream",), "fur": ("cartoon",)}
++    # main 2026-12-27: the 18Z long published with a three-eyed cat in its last scenes and the
++    # check said nothing - it only named a coat, an eye colour and a scarf. The count is a hard
++    # number now: a face carries two eyes and a cat does not grow a fifth leg, and a scene that
++    # does is off-model with the number in the flag.
++    expected = {"coat": BASBUSA["coats"], "eyes": BASBUSA["eyes"], "eyes_count": (2,),
++                "legs": (0, 1, 2, 3, 4),
++                "scarf": (True,), "muzzle": ("cream",), "belly": ("cream",),
++                "fur": ("cartoon",)}
+     defects, unseen = [], []
+     for key, allowed in expected.items():
+         value = cat.get(key)
+         if isinstance(value, str):
+             value = value.strip().lower()
++            if value.isdigit():
++                value = int(value)
+         if value in (None, "", "hidden", "unknown"):
+             unseen.append(key)
+         elif (key == "scarf" and value is not True) or value not in allowed:
+diff --git a/pipeline/gen_images.py b/pipeline/gen_images.py
+index 5effc74..068b442 100644
+--- a/pipeline/gen_images.py
++++ b/pipeline/gen_images.py
+@@ -396,6 +396,15 @@ def _save_checks(ep: dict) -> None:
+                 continue
+         if not checks:
+             return
++        # main 2026-12-27: the 18Z long's episode.json carried "caption_match": null - the review
++        # read a pass that recorded nothing and could not tell whether it ran or what it found. A
++        # pass that leaves no state now says so in writing, never as null.
++        for name in ("style", "caption_match", "character"):
++            if name in checks and checks[name] is None:
++                checks[name] = {"recorded": False,
++                                "note": f"the {name} pass left no state this build"}
++                print(f"  {name}: the pass left no state this build - recorded as such",
++                      flush=True)
+         ep["checks"] = checks
+         (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2),
+                                            encoding="utf-8")
+diff --git a/pipeline/gen_thumbnail.py b/pipeline/gen_thumbnail.py
+index 8ee2804..2e9f990 100644
+--- a/pipeline/gen_thumbnail.py
++++ b/pipeline/gen_thumbnail.py
+@@ -70,7 +70,18 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
+     uses a scene the character check flagged."""
+     n = len(ep.get("scenes") or []) or 5
+     verdicts = _character_verdicts()
++    # main 2026-12-27: the 18Z long's cover came from the scene the character check had already
++    # flagged "off-model: eyes=green", so the episode's public face carried the wrong eyes. A scene
++    # with a named character defect never becomes the cover; a scene the check could not verify is
++    # allowed, because an unverified scene is the normal case on a written-design build.
++    off = {s for s, v in verdicts.items()
++           if str(v or "").strip().lower().startswith("off-model")}
+     clean = [s for s in range(1, n + 1) if verdicts.get(s, "clean") == "clean"]
++    allowed = [s for s in range(1, n + 1) if s not in off] or list(range(1, n + 1))
++    if preferred in off:
++        print(f"thumbnail source: scene {preferred} is off-model ({verdicts.get(preferred)}) - "
++              f"it cannot be the cover", flush=True)
++        preferred = (clean or allowed)[0]
+     want = None
+     try:
+         import stylecheck
+@@ -84,13 +95,16 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
+     # wide scene with Basbusa as a speck in the desert.
+     shots = {i: (sc.get("shot") or "").strip().lower()
+              for i, sc in enumerate(ep.get("scenes") or [], 1)}
+-    faces = [s for s in (clean or list(range(1, n + 1)))
+-             if shots.get(s) in ("close-up", "reaction")]
+-    if faces and shots.get(preferred) not in ("close-up", "reaction"):
+-        print(f"thumbnail source: scene {faces[0]} is a face shot (scene {preferred} is "
+-              f"{shots.get(preferred) or 'unknown'}, which does not read as a cover)", flush=True)
+-        preferred = faces[0]
+-    pick = choose_scene(preferred, n, clean or list(range(1, n + 1)), labels, want)
++    pool = clean or allowed
++    faces = [s for s in pool if shots.get(s) in ("close-up", "reaction")]
++    if faces:
++        if shots.get(preferred) not in ("close-up", "reaction"):
++            print(f"thumbnail source: scene {faces[0]} is a face shot (scene {preferred} is "
++                  f"{shots.get(preferred) or 'unknown'}, which does not read as a cover)",
++                  flush=True)
++            preferred = faces[0]
++        pool = faces
++    pick = choose_scene(preferred, n, pool, labels, want)
+     if want and labels.get(pick) == want:
+         print(f"thumbnail source: scene {pick} reads {want}, the episode's intended style "
+               f"(preferred {preferred}, labels {labels})", flush=True)
+diff --git a/tests/test_caption_match.py b/tests/test_caption_match.py
+index b6d6d9e..103c990 100644
+--- a/tests/test_caption_match.py
++++ b/tests/test_caption_match.py
+@@ -145,7 +145,10 @@ root = pathlib.Path(tempfile.mkdtemp())
+ ep = build([{"caption": "الغراب يطير بالسندوتش"}], root)
+ capmatch.ROOT = root
+ capmatch._rows = lambda imgs, scenes: (_ for _ in ()).throw(AssertionError("ran with the switch off"))
+-ok(capmatch.fix(ep, 0) == {}, "CAPTION_MATCH=0 did not disable the pass")
++ok(capmatch.fix(ep, 0).get("skipped") == "CAPTION_MATCH=0",
++   "CAPTION_MATCH=0 did not disable the pass, or disabled it without recording why")
++ok(json.loads(capmatch.STATE.read_text()).get("skipped") == "CAPTION_MATCH=0",
++   "a disabled pass left no state - the review would read null and learn nothing")
+ os.environ.pop("CAPTION_MATCH")
+ 
+ print("caption match: 10 checks")
+diff --git a/tests/test_character_crowd.py b/tests/test_character_crowd.py
+index 274b1e2..c9f6702 100644
+--- a/tests/test_character_crowd.py
++++ b/tests/test_character_crowd.py
+@@ -33,8 +33,8 @@ for i in range(1, 4):
+     (TMP / "scenes" / f"scene{i}.png").write_bytes(b"x")
+ gi.ROOT = TMP
+ 
+-ONE = [{"coat": "orange", "eyes": "amber", "scarf": True, "muzzle": "cream",
+-        "belly": "cream", "fur": "cartoon"}]
++ONE = [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": True,
++        "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]
+ CROWD = ONE + ONE + ONE
+ 
+ 
+diff --git a/tests/test_identity_and_closing.py b/tests/test_identity_and_closing.py
+index de5a902..12e9b30 100644
+--- a/tests/test_identity_and_closing.py
++++ b/tests/test_identity_and_closing.py
+@@ -18,7 +18,7 @@ for idx in range(len(character.STYLES)):
+     assert character.CHARACTER + '.' in character.build_prompt('A cat by a mirror', idx, 'redraw')
+     assert character.CHARACTER not in character.build_prompt('A mirror alone', idx, still=True)
+ 
+-cat = dict(coat='orange', eyes='amber', scarf=True, muzzle='cream', belly='cream', fur='cartoon')
++cat = dict(coat='orange', eyes='amber', eyes_count=2, legs=4, scarf=True, muzzle='cream', belly='cream', fur='cartoon')
+ assert charcheck.identity_issues({'cats': [cat]}) == ([], [])
+ assert charcheck.identity_issues({'cats': [dict(cat, belly='hidden')]}) == ([], ['belly'])
+ assert charcheck.identity_issues(None)[1]
+@@ -26,6 +26,13 @@ assert charcheck.identity_issues({'cats': []})[0]
+ assert charcheck.identity_issues({'cats': [dict(cat, coat='other', eyes='green', scarf=False,
+                                                muzzle='other', fur='realistic')]})[0] == [
+     'coat=other', 'eyes=green', 'scarf=False', 'muzzle=other', 'fur=realistic']
++# main 2026-12-27: the counts are a hard number - a third eye or a fifth leg is off-model, and
++# a missing count is unverified rather than clean.
++assert charcheck.identity_issues({'cats': [dict(cat, eyes_count=3)]})[0] == ['eyes_count=3']
++assert charcheck.identity_issues({'cats': [dict(cat, legs=5)]})[0] == ['legs=5']
++assert charcheck.identity_issues({'cats': [dict(cat, eyes_count='2')]}) == ([], [])
++assert 'eyes_count' in charcheck.identity_issues({'cats': [{k: v for k, v in cat.items()
++                                                           if k != 'eyes_count'}]})[1]
+ 
+ # Four definite defects are redrawn exactly once each, one survives and is flagged.
+ # Unknown is logged without guessing a defect. A cat-free detail gets no identity redraw.
+
+--- new file: tests/test_cover_offmodel.py ---
+"""The cover never comes from a scene the character check called off-model (main 2026-12-27).
+
+The 27 Dec 18Z long published with a cover taken from the scene flagged "off-model: eyes=green":
+the video's amber-eyed kitten appeared on the channel with green eyes. A named character defect
+now disqualifies the scene; a scene the check could not verify is still allowed, because
+"unverified" is the normal state of a written-design build.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline"))
+import gen_thumbnail as gt  # noqa: E402
+
+fails = []
+
+
+def ok(cond, msg):
+    if not cond:
+        fails.append(msg)
+        print("FAIL:", msg)
+
+
+SHOTS = {1: "wide", 2: "detail", 3: "over-shoulder", 4: "detail", 5: "close-up",
+         6: "detail", 7: "reaction", 8: "reaction", 9: "low-angle", 10: "low-angle"}
+EP = {"scenes": [{"shot": SHOTS[i]} for i in range(1, 11)]}
+
+# the real state of the 27 Dec 18Z build: every scene carries a verdict, inserts read "detail"
+VERDICTS = {1: "unverified: muzzle, belly, fur", 2: "detail", 3: "unverified: muzzle, belly, fur",
+            4: "detail", 5: "unverified: muzzle, belly, fur", 6: "detail",
+            7: "off-model: eyes=green", 8: "unverified: muzzle, belly, fur",
+            9: "unverified: muzzle, belly, fur", 10: "unverified: muzzle, belly, fur"}
+
+
+def run(preferred, verdicts, labels=None):
+    gt._character_verdicts = lambda: verdicts
+    gt._style_labels = lambda: (labels or {})
+    return gt._thumbnail_scene(EP, preferred)
+
+
+# 1. the off-model scene is never the pick, even when it is the only face shot
+pick = run(7, VERDICTS)
+ok(pick != 7, f"the cover came from the off-model scene ({pick})")
+
+# 2. with a clean scene available it wins over an unverified face
+pick = run(7, {**VERDICTS, 3: "clean"})
+ok(pick == 3, f"a clean scene lost to a flagged one ({pick})")
+
+# 3. every scene off-model: still returns a usable scene, no crash
+pick = run(1, {i: "off-model: eyes=green" for i in range(1, 11)})
+ok(1 <= pick <= 10, f"an all-off-model build produced no cover scene ({pick})")
+
+# 4. a face shot beats a wide one among the allowed scenes
+pick = run(1, VERDICTS)
+ok(SHOTS.get(pick) in ("close-up", "reaction"),
+   f"a wide scene beat an allowed face shot ({pick} is {SHOTS.get(pick)})")
+
+# 5. an all-clean build still prefers a face over an object insert (main 2026-12-27)
+pick = run(2, {i: "clean" for i in range(1, 11)})
+ok(SHOTS.get(pick) in ("close-up", "reaction"),
+   f"an insert scene beat a face on a clean build ({pick})")
+
+if fails:
+    print(f"{len(fails)} cover-gate assertion(s) failed")
+    raise SystemExit(1)
+print("cover gate: an off-model scene never becomes the cover")
