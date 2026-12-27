@@ -13,6 +13,10 @@ on:
         description: seconds into the reel to take the thumbnail frame from
         required: false
         default: '6.0'
+      crop:
+        description: 'fraction of the frame height to keep from the top (default 0.70); lower it when a close-up leaves caption tops in'
+        required: false
+        default: '0.70'
 permissions:
   contents: read
 jobs:
@@ -26,6 +30,7 @@ jobs:
       VIDEO_ID: ${{ inputs.video_id }}
       REEL_URL: ${{ inputs.reel_url }}
       SEEK: ${{ inputs.seek }}
+      CROP: ${{ inputs.crop }}
       STORY_STATE: story_state_standalone.json
     steps:
       - uses: actions/checkout@v4
