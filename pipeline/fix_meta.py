@@ -22,8 +22,16 @@ def build_from_reel(url: str, seek: float) -> pathlib.Path:
     # the burned captions sit at about 77% of the frame height, and their top edge reaches up past
     # 0.755: a crop there left a sliver of letters at the bottom of the cover (2026-12-23). 0.70
     # keeps the art and the face and loses the text entirely.
+    # main 2026-12-27: in a close-up the caption band sits higher, so 0.70 still left the tops of
+    # the letters on the cover built at 13.0s of the 09Z Short. The crop is an input now, so one
+    # video can be cut tighter without changing the default for the rest.
+    try:
+        keep = float((os.environ.get("CROP") or "0.70").strip())
+    except ValueError:
+        keep = 0.70
+    keep = min(0.95, max(0.35, keep))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(seek), "-i", str(reel),
-                    "-frames:v", "1", "-vf", "crop=iw:ih*0.70:0:0", str(frame)], check=True)
+                    "-frames:v", "1", "-vf", f"crop=iw:ih*{keep:.3f}:0:0", str(frame)], check=True)
     wide = ROOT / "thumb16x9.jpg"
     vf = ("[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,"
           "gblur=sigma=30,eq=brightness=-0.10:saturation=0.9[bg];"
