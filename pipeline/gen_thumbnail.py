@@ -3,7 +3,7 @@
 drawtext does not shape Arabic; burning a one-line ASS does. Requires the
 channel to be phone-verified for thumbnails.set to succeed (upload.py).
 """
-import json, pathlib, subprocess, sys, textwrap
+import json, os, pathlib, subprocess, sys, textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTDIR = "/usr/share/fonts/truetype/noto"
@@ -160,12 +160,80 @@ def _exposed(path: pathlib.Path) -> bool:
     return 25.0 <= mean <= 232.0 and sd >= 12.0
 
 
+COVER_PROMPT = """You choose the cover frame of a vertical cartoon Short that people see on a
+phone, small, in a feed. For EACH image answer:
+1. subject: how much of the frame the main character fills - "large" (a face or the body fills most
+   of it), "medium" (a clear share), "small" (a speck in a wide scene).
+2. face: true only if the character's face is clearly visible and readable at a glance.
+3. cover: true only if this frame works as a phone cover - the character large and central, the
+   face readable when the picture is the size of a thumbnail, nothing important cut off.
+Judge only the picture. Reply STRICT JSON only, one entry per image in the order given:
+[{"frame": 1, "subject": "large", "face": true, "cover": true}, ...]"""
+
+
+def _cover_scores(paths):
+    """Per-frame cover verdicts from the vision model, or None when it cannot answer.
+
+    main 2026-12-27: the picker scored sharpness and exposure only, so a clean wide shot beat a
+    close-up and the 09Z Short's cover showed Basbusa as a speck in the desert - unreadable at
+    hqdefault size on a phone. Size and a readable face are what make a cover work.
+    """
+    if not paths:
+        return None
+    import base64
+    import charcheck
+    parts = [{"text": COVER_PROMPT}]
+    for k, p in enumerate(paths, 1):
+        parts.append({"text": f"frame {k}:"})
+        try:
+            parts.append({"inline_data": {"mime_type": "image/jpeg",
+                                          "data": base64.b64encode(p.read_bytes()).decode()}})
+        except OSError:
+            return None
+    for model in charcheck.MODELS:
+        try:
+            text = charcheck.ask(model, parts)
+            out = json.loads(text[text.find("["): text.rfind("]") + 1])
+            if isinstance(out, list) and out:
+                return out
+        except Exception as e:
+            print(f"thumbnail cover check: {model} failed: {e}", flush=True)
+    return None
+
+
+def _choose_cover(cands, rows):
+    """(path, time, score) of the frame to use as the cover.
+
+    cands: [(path, time, sharpness)] crispest first. rows: the vision verdicts, or None. A frame
+    the model calls small, faceless or not-a-cover is used only when nothing better exists, and
+    then the crispest one wins, which is the old behaviour.
+    """
+    if not cands:
+        return None
+    if rows:
+        by_index = {}
+        for r in rows:
+            if isinstance(r, dict):
+                try:
+                    by_index[int(r.get("frame"))] = r
+                except Exception:
+                    continue
+        for k, c in enumerate(cands, 1):
+            r = by_index.get(k) or {}
+            if r.get("cover") is True and str(r.get("subject", "")).lower() != "small":
+                print(f"thumbnail: cover check picked candidate {k} of {len(cands)} "
+                      f"({str(r.get('subject'))})", flush=True)
+                return c
+        print("thumbnail: no candidate reads as a phone cover; taking the crispest", flush=True)
+    return cands[0]
+
+
 def _best_frame(video: pathlib.Path, window, events, tag: str = "thumb"):
-    """(path, time, score) of the crispest well-exposed caption-free frame in the window."""
+    """(path, time, score) of the frame to use: crisp, well exposed, and readable as a cover."""
     times = _candidates(_gaps(window, events))
     if not times:
         return None
-    best = None
+    cands = []
     for k, t in enumerate(times):
         out = pathlib.Path(f"/tmp/{tag}_cand{k}.jpg")
         r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video),
@@ -175,10 +243,14 @@ def _best_frame(video: pathlib.Path, window, events, tag: str = "thumb"):
             continue
         if not _exposed(out):
             continue
-        sc = _sharpness(out)
-        if best is None or sc > best[2]:
-            best = (out, t, sc)
-    return best
+        cands.append((out, t, _sharpness(out)))
+    cands.sort(key=lambda c: -c[2])
+    if not cands:
+        return None
+    rows = None
+    if os.environ.get("THUMB_COVER_CHECK", "1") != "0" and len(cands) > 1:
+        rows = _cover_scores([c[0] for c in cands[:4]])
+    return _choose_cover(cands[:4] if rows else cands, rows)
 
 
 def _scene_window(ep: dict, pick: int, dur: float):
