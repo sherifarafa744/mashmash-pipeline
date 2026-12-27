@@ -79,6 +79,17 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
     except Exception:
         want = None
     labels = _style_labels()
+    # main 2026-12-27: a cover has to read on a phone. Among the on-model scenes, a face shot
+    # (close-up, reaction) makes a cover and a wide shot does not - the 09Z Short's cover was a
+    # wide scene with Basbusa as a speck in the desert.
+    shots = {i: (sc.get("shot") or "").strip().lower()
+             for i, sc in enumerate(ep.get("scenes") or [], 1)}
+    faces = [s for s in (clean or list(range(1, n + 1)))
+             if shots.get(s) in ("close-up", "reaction")]
+    if faces and shots.get(preferred) not in ("close-up", "reaction"):
+        print(f"thumbnail source: scene {faces[0]} is a face shot (scene {preferred} is "
+              f"{shots.get(preferred) or 'unknown'}, which does not read as a cover)", flush=True)
+        preferred = faces[0]
     pick = choose_scene(preferred, n, clean or list(range(1, n + 1)), labels, want)
     if want and labels.get(pick) == want:
         print(f"thumbnail source: scene {pick} reads {want}, the episode's intended style "
@@ -139,9 +150,19 @@ def _gaps(window, events, margin: float = 0.06):
     return [(s, e) for s, e in free if e - s >= 0.10]
 
 
+# main 2026-12-27: a caption-free window narrower than this is the crossfade at a scene boundary,
+# not a clean beat: its middle is a blend of two frames. When there is no such moment the caller
+# takes the scene still, which carries no caption at all, instead of cropping the text off a frame.
+MIN_GAP = 0.45
+
+
 def _candidates(gaps, n: int = 8):
-    """Sample times: the middle of the widest gaps first, so the frame is not mid-crossfade."""
-    ordered = sorted(gaps, key=lambda g: -(g[1] - g[0]))[:n]
+    """Sample times: the middle of the widest clean gaps, so the frame is not mid-crossfade."""
+    wide = [(a, b) for a, b in gaps if (b - a) >= MIN_GAP]
+    ordered = sorted(wide, key=lambda g: -(g[1] - g[0]))[:n]
+    if gaps and not wide:
+        print("thumbnail: every caption-free gap is a crossfade; no clean frame in this window",
+              flush=True)
     return sorted((a + b) / 2.0 for a, b in ordered)
 
 
