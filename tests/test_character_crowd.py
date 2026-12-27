@@ -33,8 +33,8 @@ for i in range(1, 4):
     (TMP / "scenes" / f"scene{i}.png").write_bytes(b"x")
 gi.ROOT = TMP
 
-ONE = [{"coat": "orange", "eyes": "amber", "scarf": True, "muzzle": "cream",
-        "belly": "cream", "fur": "cartoon"}]
+ONE = [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": True,
+        "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]
 CROWD = ONE + ONE + ONE
 
 

@@ -70,7 +70,18 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
     uses a scene the character check flagged."""
     n = len(ep.get("scenes") or []) or 5
     verdicts = _character_verdicts()
+    # main 2026-12-27: the 18Z long's cover came from the scene the character check had already
+    # flagged "off-model: eyes=green", so the episode's public face carried the wrong eyes. A scene
+    # with a named character defect never becomes the cover; a scene the check could not verify is
+    # allowed, because an unverified scene is the normal case on a written-design build.
+    off = {s for s, v in verdicts.items()
+           if str(v or "").strip().lower().startswith("off-model")}
     clean = [s for s in range(1, n + 1) if verdicts.get(s, "clean") == "clean"]
+    allowed = [s for s in range(1, n + 1) if s not in off] or list(range(1, n + 1))
+    if preferred in off:
+        print(f"thumbnail source: scene {preferred} is off-model ({verdicts.get(preferred)}) - "
+              f"it cannot be the cover", flush=True)
+        preferred = (clean or allowed)[0]
     want = None
     try:
         import stylecheck
@@ -84,13 +95,16 @@ def _thumbnail_scene(ep: dict, preferred: int) -> int:
     # wide scene with Basbusa as a speck in the desert.
     shots = {i: (sc.get("shot") or "").strip().lower()
              for i, sc in enumerate(ep.get("scenes") or [], 1)}
-    faces = [s for s in (clean or list(range(1, n + 1)))
-             if shots.get(s) in ("close-up", "reaction")]
-    if faces and shots.get(preferred) not in ("close-up", "reaction"):
-        print(f"thumbnail source: scene {faces[0]} is a face shot (scene {preferred} is "
-              f"{shots.get(preferred) or 'unknown'}, which does not read as a cover)", flush=True)
-        preferred = faces[0]
-    pick = choose_scene(preferred, n, clean or list(range(1, n + 1)), labels, want)
+    pool = clean or allowed
+    faces = [s for s in pool if shots.get(s) in ("close-up", "reaction")]
+    if faces:
+        if shots.get(preferred) not in ("close-up", "reaction"):
+            print(f"thumbnail source: scene {faces[0]} is a face shot (scene {preferred} is "
+                  f"{shots.get(preferred) or 'unknown'}, which does not read as a cover)",
+                  flush=True)
+            preferred = faces[0]
+        pool = faces
+    pick = choose_scene(preferred, n, pool, labels, want)
     if want and labels.get(pick) == want:
         print(f"thumbnail source: scene {pick} reads {want}, the episode's intended style "
               f"(preferred {preferred}, labels {labels})", flush=True)

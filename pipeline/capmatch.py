@@ -162,10 +162,11 @@ def _write(state):
 def fix(ep, style_idx):
     """Check every caption against its final frame, repair what can be repaired, flag the rest."""
     if os.environ.get("CAPTION_MATCH", "1") == "0":
-        return {}
+        print("caption match off for this build (CAPTION_MATCH=0)", flush=True)
+        return _write({"skipped": "CAPTION_MATCH=0"})
     scenes = ep.get("scenes") or []
     if not scenes:
-        return {}
+        return _write({"skipped": "no scenes"})
     import mode
     speaking = mode.is_speaking()
     imgs = [(sn, ROOT / "scenes" / f"scene{sn}.png") for sn in range(1, len(scenes) + 1)

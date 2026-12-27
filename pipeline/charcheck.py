@@ -38,14 +38,16 @@ For EACH image answer:
 5. people_or_hands: how many HUMANS appear - a person, a human hand, an arm,
    fingers or a human face. Never count the cat's paws or the cat's face.
 6. cats: one entry per cat in the image, each with "coat" (orange, cream, grey,
-   black or other), "eyes" (amber, green, blue, black or other) and "scarf"
-   (true only if that cat wears a blue scarf). Empty list when there is no cat.
+   black or other), "eyes" (amber, green, blue, black or other), "eyes_count" (count the
+   eyes drawn on that cat's face and give the number - a cat has exactly two), "legs"
+   (how many legs or paws are visible, 0 to 4), and "scarf" (true only if that cat wears
+   a blue scarf). Empty list when there is no cat.
 
 Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
   "shows_surprise": true, "other_cat_with_blue_scarf": false,
   "people_or_hands": 0,
-  "cats": [{"coat": "orange", "eyes": "amber", "scarf": true, "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]}, ...]"""
+  "cats": [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": true, "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]}, ...]"""
 
 # Basbusa's established description (Sherif's character sheet, character.py). The cast check
 # compares against THIS, not against whatever scene 1 happened to draw.
@@ -64,13 +66,21 @@ def identity_issues(row):
     if len(cats) != 1 or not isinstance(cats[0], dict):
         return [f"expected one cat, saw {len(cats)}"], []
     cat = cats[0]
-    expected = {"coat": BASBUSA["coats"], "eyes": BASBUSA["eyes"], "scarf": (True,),
-                "muzzle": ("cream",), "belly": ("cream",), "fur": ("cartoon",)}
+    # main 2026-12-27: the 18Z long published with a three-eyed cat in its last scenes and the
+    # check said nothing - it only named a coat, an eye colour and a scarf. The count is a hard
+    # number now: a face carries two eyes and a cat does not grow a fifth leg, and a scene that
+    # does is off-model with the number in the flag.
+    expected = {"coat": BASBUSA["coats"], "eyes": BASBUSA["eyes"], "eyes_count": (2,),
+                "legs": (0, 1, 2, 3, 4),
+                "scarf": (True,), "muzzle": ("cream",), "belly": ("cream",),
+                "fur": ("cartoon",)}
     defects, unseen = [], []
     for key, allowed in expected.items():
         value = cat.get(key)
         if isinstance(value, str):
             value = value.strip().lower()
+            if value.isdigit():
+                value = int(value)
         if value in (None, "", "hidden", "unknown"):
             unseen.append(key)
         elif (key == "scarf" and value is not True) or value not in allowed:

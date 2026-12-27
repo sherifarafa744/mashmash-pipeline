@@ -18,7 +18,7 @@ for idx in range(len(character.STYLES)):
     assert character.CHARACTER + '.' in character.build_prompt('A cat by a mirror', idx, 'redraw')
     assert character.CHARACTER not in character.build_prompt('A mirror alone', idx, still=True)
 
-cat = dict(coat='orange', eyes='amber', scarf=True, muzzle='cream', belly='cream', fur='cartoon')
+cat = dict(coat='orange', eyes='amber', eyes_count=2, legs=4, scarf=True, muzzle='cream', belly='cream', fur='cartoon')
 assert charcheck.identity_issues({'cats': [cat]}) == ([], [])
 assert charcheck.identity_issues({'cats': [dict(cat, belly='hidden')]}) == ([], ['belly'])
 assert charcheck.identity_issues(None)[1]
@@ -26,6 +26,13 @@ assert charcheck.identity_issues({'cats': []})[0]
 assert charcheck.identity_issues({'cats': [dict(cat, coat='other', eyes='green', scarf=False,
                                                muzzle='other', fur='realistic')]})[0] == [
     'coat=other', 'eyes=green', 'scarf=False', 'muzzle=other', 'fur=realistic']
+# main 2026-12-27: the counts are a hard number - a third eye or a fifth leg is off-model, and
+# a missing count is unverified rather than clean.
+assert charcheck.identity_issues({'cats': [dict(cat, eyes_count=3)]})[0] == ['eyes_count=3']
+assert charcheck.identity_issues({'cats': [dict(cat, legs=5)]})[0] == ['legs=5']
+assert charcheck.identity_issues({'cats': [dict(cat, eyes_count='2')]}) == ([], [])
+assert 'eyes_count' in charcheck.identity_issues({'cats': [{k: v for k, v in cat.items()
+                                                           if k != 'eyes_count'}]})[1]
 
 # Four definite defects are redrawn exactly once each, one survives and is flagged.
 # Unknown is logged without guessing a defect. A cat-free detail gets no identity redraw.

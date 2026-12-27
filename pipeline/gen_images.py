@@ -396,6 +396,15 @@ def _save_checks(ep: dict) -> None:
                 continue
         if not checks:
             return
+        # main 2026-12-27: the 18Z long's episode.json carried "caption_match": null - the review
+        # read a pass that recorded nothing and could not tell whether it ran or what it found. A
+        # pass that leaves no state now says so in writing, never as null.
+        for name in ("style", "caption_match", "character"):
+            if name in checks and checks[name] is None:
+                checks[name] = {"recorded": False,
+                                "note": f"the {name} pass left no state this build"}
+                print(f"  {name}: the pass left no state this build - recorded as such",
+                      flush=True)
         ep["checks"] = checks
         (ROOT / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=2),
                                            encoding="utf-8")

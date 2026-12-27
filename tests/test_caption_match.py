@@ -145,7 +145,10 @@ root = pathlib.Path(tempfile.mkdtemp())
 ep = build([{"caption": "الغراب يطير بالسندوتش"}], root)
 capmatch.ROOT = root
 capmatch._rows = lambda imgs, scenes: (_ for _ in ()).throw(AssertionError("ran with the switch off"))
-ok(capmatch.fix(ep, 0) == {}, "CAPTION_MATCH=0 did not disable the pass")
+ok(capmatch.fix(ep, 0).get("skipped") == "CAPTION_MATCH=0",
+   "CAPTION_MATCH=0 did not disable the pass, or disabled it without recording why")
+ok(json.loads(capmatch.STATE.read_text()).get("skipped") == "CAPTION_MATCH=0",
+   "a disabled pass left no state - the review would read null and learn nothing")
 os.environ.pop("CAPTION_MATCH")
 
 print("caption match: 10 checks")
