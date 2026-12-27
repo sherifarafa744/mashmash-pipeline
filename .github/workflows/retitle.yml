@@ -4,6 +4,8 @@ on:
     inputs:
       vid: {}
       title: {}
+      desc_old: {}
+      desc_new: {}
 permissions:
   contents: read
 jobs:
@@ -16,6 +18,8 @@ jobs:
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       VID: ${{ github.event.inputs.vid }}
       NEW_TITLE: ${{ github.event.inputs.title }}
+      DESC_OLD: ${{ github.event.inputs.desc_old }}
+      DESC_NEW: ${{ github.event.inputs.desc_new }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
