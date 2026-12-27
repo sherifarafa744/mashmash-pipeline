@@ -257,6 +257,14 @@ def title_thing(premise=None, ep=None):
     call, nothing to fail at the last minute before a slot.
     """
     premise = premise or {}
+    # main 2026-12-27: a premise can name its own pair. The 20:00 long published as
+    # "بسبوسة والاتهام في القاهرة | Basbusa and the Clock in Cairo": the Arabic half came from the
+    # first word of danger_kind (an accusation) and the English half from the last word of the
+    # premise id ("clock"), so the two halves said different things.
+    ar = str(premise.get("title_thing_ar") or "").strip()
+    en = str(premise.get("title_thing_en") or "").strip()
+    if ar and en:
+        return ar, en
     ar = ""
     first = re.split(r"[\s،,.:;(]", str(premise.get("danger_kind") or "").strip())[0].strip()
     if len(first) >= 3 and first not in TITLE_THING_SKIP:
@@ -266,6 +274,17 @@ def title_thing(premise=None, ep=None):
     last = pid.split("-")[-1].strip() if pid else ""
     if len(last) >= 3 and last.isalpha():
         en = last.capitalize()
+    # main 2026-12-27: the two halves are read off two different fields, so they can describe two
+    # different things. The pair is used only when the Arabic thing is the concrete trouble the
+    # premise states in `problem` - the same event the English word comes from. Otherwise the
+    # fallback title names the place alone, which is always matched.
+    body = str(premise.get("problem") or "")
+    if ar and en and body:
+        stem = ar[2:] if ar.startswith("ال") else ar
+        if stem and stem not in body:
+            print(f"title: dropping the fallback thing ({ar} / {en}) - the Arabic half is not the "
+                  "trouble the premise states, so the halves would disagree", flush=True)
+            return "", ""
     return ar, en
 
 
