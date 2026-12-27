@@ -376,7 +376,10 @@ def main() -> None:
     if endq and question_window:
         try:
             import captions as _cap
-            end_events = _cap.end_card_events(endq, "" if ep.get("silent") else (ep.get("end_question_en") or "").strip(),
+            # main 2026-12-27: the silent slot dropped the English line, so the 09Z Short's end
+            # card was Arabic only while the narrated long before it carried both. The card shows
+            # the question in both languages on every slot.
+            end_events = _cap.end_card_events(endq, (ep.get("end_question_en") or "").strip(),
                                               *question_window)
         except Exception as e:
             print("end card skipped:", e)
