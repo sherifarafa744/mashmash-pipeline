@@ -1,0 +1,37 @@
+name: apply-patch
+on:
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: repo-relative path of the patch to apply
+        default: fix-2026-12-27.patch
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet pillow
+      - name: apply, test, commit
+        env:
+          PATCH: ${{ github.event.inputs.patch }}
+        run: |
+          set -e
+          git config user.name "mashmash-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git apply -v "$PATCH" || { echo "APPLY FAILED"; exit 1; }
+          for t in tests/test_cover_offmodel.py tests/test_cover_pick.py tests/test_thumb_frame.py \
+                   tests/test_identity_and_closing.py tests/test_caption_match.py \
+                   tests/test_character_crowd.py tests/test_episode_checks.py tests/test_gate_truth.py; do
+            echo "== $t"
+            python "$t" || { echo "TEST FAILED: $t"; exit 1; }
+          done
+          git rm --quiet "$PATCH"
+          git add -A
+          git commit -m "Cover never from an off-model scene; character eye and leg counts; caption_match always recorded"
+          git push
+          echo "PUSHED $(git rev-parse --short HEAD)"
