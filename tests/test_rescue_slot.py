@@ -114,8 +114,20 @@ ok(verdict == "skip" and "no run carries" in why, f"a slot with no attempt was r
 daily = open(os.path.join(ROOT, ".github", "workflows", "daily.yml"), encoding="utf-8").read()
 ok('FORCE: ${{ github.event.inputs.force }}' in daily,
    "the claim step does not receive the force input")
-ok('elif [ "$FORCE" = "1" ]' in daily,
+ok('elif [ "$FORCED" = "1" ]' in daily,
    "the claim step has no forced branch, so a rescue would be refused by the claim")
+
+# 11b. main 2026-12-28: force never works on its own. It counts only with the rescue marker, and
+# every other value - empty, garbage, a hand dispatch that types force=1 - reads as 0.
+ok('FORCED=0' in daily, "the claim step does not start with force off")
+ok('python3 pipeline/slot.py rescue-marker "$PUBLISH_AT"' in daily,
+   "the claim step does not check the rescue marker before honouring force")
+ok('elif [ "$FORCE" = "1" ]' not in daily,
+   "force still bypasses the claim without the rescue marker")
+ok(slot.rescue_marker_ref(SLOT) == "refs/tags/force-dispatched-2026-12-29-0900Z",
+   f"the marker ref format changed: {slot.rescue_marker_ref(SLOT)}")
+ok(r.marker_ref(SLOT) == slot.rescue_marker_ref(SLOT),
+   "the rescue and the build disagree about the marker ref")
 
 # 12. the rescue workflow runs inside both build windows
 rescue = open(os.path.join(ROOT, ".github", "workflows", "rescue-slot.yml"), encoding="utf-8").read()
