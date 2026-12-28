@@ -1,0 +1,96 @@
+"""The dispatcher must never start a second run for a slot (main 2026-12-28).
+
+A run that is still queued has no jobs yet, so a check that matches job names cannot see it. The
+04:50Z dispatcher could then dispatch a second run for the same slot. Any daily-episode run
+created in the last 90 minutes that is still queued or running now counts as an attempt.
+"""
+import datetime as dt
+import os
+import sys
+import urllib.error
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "pipeline"))
+import dispatch_slot as d  # noqa: E402
+
+fails = []
+
+
+def ok(cond, msg):
+    if not cond:
+        fails.append(msg)
+        print("FAIL:", msg)
+
+
+SLOT = "2026-12-29T09:00:00.000Z"
+
+
+def run(status="completed", created="2026-12-28T05:00:00Z", rid=1):
+    return {"id": rid, "status": status, "created_at": created,
+            "html_url": f"https://github.com/example/run/{rid}"}
+
+
+def case(runs, jobs=None, claim=False, logged=(), list_error=None):
+    """Run main() against a canned GitHub and report whether it dispatched."""
+    calls = []
+
+    def api(path, method="GET", data=None):
+        calls.append((method, path))
+        if list_error and path.startswith("/actions/workflows/"):
+            raise list_error
+        if path.startswith("/git/ref/"):
+            if claim:
+                return {"ref": path.replace("/git/ref/", "refs/")}
+            raise urllib.error.HTTPError(path, 404, "not found", None, None)
+        if path.startswith("/actions/workflows/daily.yml/runs"):
+            return {"workflow_runs": runs}
+        if path.startswith("/actions/runs/"):
+            return {"jobs": jobs or []}
+        if path.endswith("/dispatches"):
+            return {}
+        raise AssertionError("unexpected API call " + path)
+
+    d.api = api
+    d.logged_slots = lambda: set(logged)
+    d.say = lambda *a, **k: None
+    d.DRY = False
+    d.slot_for = lambda now: d.slot.parse(SLOT)
+    os.environ["SLOT"] = SLOT
+    d.main()
+    return [c for c in calls if c[1].endswith("/dispatches")]
+
+
+# 1. a run created ten minutes ago that is still queued (no jobs yet) blocks the dispatch
+ok(case([run(status="queued", created="2026-12-28T09:00:00Z")], jobs=[]) == [],
+   "a queued run with no jobs did not stop the dispatch")
+
+# 2. nothing at all: the dispatcher dispatches
+ok(len(case([run(status="completed", created="2026-12-27T05:00:00Z")])) == 1,
+   "a free slot was not dispatched")
+
+# 3. an old finished run for another slot is not an attempt on this one
+jobs = [{"name": "episode 2026-12-28T09:00:00.000Z"}]
+ok(len(case([run(status="completed", created="2026-12-28T05:00:00Z")], jobs=jobs)) == 1,
+   "a finished run for another slot blocked this slot")
+
+# 4. a run that is still building this slot blocks the dispatch (the job-name check)
+jobs = [{"name": "episode 2026-12-29T09:00:00.000Z"}]
+ok(case([run(status="in_progress", created="2026-12-29T04:45:00Z")], jobs=jobs) == [],
+   "a run already building this slot did not stop the dispatch")
+
+# 5. a claim tag blocks it
+ok(case([run(status="completed", created="2026-12-27T05:00:00Z")], claim=True) == [],
+   "an existing claim did not stop the dispatch")
+
+# 6. a logged slot blocks it
+ok(case([run(status="completed", created="2026-12-27T05:00:00Z")], logged=[SLOT]) == [],
+   "an episode-log row did not stop the dispatch")
+
+# 7. an unreadable run list skips instead of dispatching blind
+ok(case([], list_error=urllib.error.URLError("boom")) == [],
+   "an unreadable run list still dispatched")
+
+if fails:
+    print(f"{len(fails)} dispatcher assertion(s) failed")
+    raise SystemExit(1)
+print("dispatcher: a queued run, a building run, a claim, a log row or an unreadable list all skip")
