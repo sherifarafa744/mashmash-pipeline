@@ -25,6 +25,11 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "sherifarafa744/mashmash-pipeline")
 TOKEN = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
 DRY = os.environ.get("DRY_RUN", "1").strip().lower() not in ("0", "false", "no", "")
 WORKFLOW = "daily.yml"
+# main 2026-12-28: a run that is still queued has no jobs yet, so the job-name check cannot see it
+# and the 04:50Z dispatcher could start a second run for the same slot. Any daily-episode run
+# created in the last 90 minutes that is still queued or running counts as an attempt on the slot.
+RECENT_RUN_WINDOW_S = 90 * 60
+ACTIVE_STATES = ("queued", "in_progress", "waiting", "requested", "pending")
 
 
 def say(*parts) -> None:
@@ -87,6 +92,32 @@ def logged_slots():
     return out
 
 
+def recent_active_run(now: dt.datetime):
+    """True if a run created in the last 90 minutes is still queued or running, None if unreadable.
+
+    This is the guard the job-name check cannot give: a queued run exists before its jobs do."""
+    try:
+        runs = api(f"/actions/workflows/{WORKFLOW}/runs?per_page=10").get("workflow_runs") or []
+    except Exception as e:
+        say("run list unreadable:", e)
+        return None
+    for r in runs:
+        state = (r.get("status") or "").strip().lower()
+        if state not in ACTIVE_STATES:
+            continue
+        try:
+            created = slot.parse(r["created_at"])
+        except Exception:
+            say("run", r.get("id"), "has an unreadable created_at")
+            return None
+        age = (now - created).total_seconds()
+        if age <= RECENT_RUN_WINDOW_S:
+            say(f"run {r.get('id')} is {state} and {age / 60:.0f} min old - it may not have jobs yet:",
+                r.get("html_url"))
+            return True
+    return False
+
+
 def run_exists(publish_at: str):
     """True if any recent daily-episode run already carries this slot's job, None if unreadable."""
     try:
@@ -131,6 +162,14 @@ def main() -> None:
         return
     if publish_at in logged:
         say("SKIP: the episode log already has this slot")
+        return
+
+    active = recent_active_run(now)
+    if active is None:
+        say("SKIP: the run list could not be read, so an attempt may exist")
+        return
+    if active:
+        say("SKIP: a daily-episode run created in the last 90 minutes is still queued or running")
         return
 
     busy = run_exists(publish_at)
