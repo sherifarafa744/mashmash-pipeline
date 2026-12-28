@@ -161,6 +161,7 @@ jobs:
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
           ARC_NUM: ${{ steps.arc.outputs.arc }}
           CARRY_READY: ${{ steps.carry_check.outputs.ready }}
+          FORCE: ${{ github.event.inputs.force }}
         run: |
           set -euo pipefail
           DECISION=$(python3 pipeline/slot.py guard)
@@ -172,6 +173,12 @@ jobs:
           if [ "$RESULT" = acquired ]; then
             echo "acquired=true" >> "$GITHUB_OUTPUT"
             echo "Build attempt claimed for $PUBLISH_AT"
+          elif [ "$FORCE" = "1" ]; then
+            # main 2026-12-28: the one path past the durable claim - a forced rescue of a slot
+            # whose own attempt died after claiming (rescue-slot.yml). That workflow writes the
+            # force-dispatched-<slot> marker, so a slot can be rescued once and never twice.
+            echo "acquired=true" >> "$GITHUB_OUTPUT"
+            echo "FORCED rescue of a failed attempt: building anyway for $PUBLISH_AT"
           else
             echo "Build attempt already claimed for $PUBLISH_AT; skipping"
           fi
