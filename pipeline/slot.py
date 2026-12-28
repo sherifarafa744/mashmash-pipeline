@@ -90,6 +90,30 @@ def claim_ref(publish_at: str) -> str:
     return "refs/tags/slot-claim-" + parse(publish_at).astimezone(dt.timezone.utc).strftime("%Y-%m-%d-%H%MZ")
 
 
+def rescue_marker_ref(publish_at: str) -> str:
+    """The marker the rescue workflow writes before it force-dispatches a failed slot.
+
+    main 2026-12-28: force never works on its own. The build honours force=1 only when this tag
+    exists for the exact slot, and only rescue_slot.py writes it, so a hand dispatch that types
+    force=1 builds nothing."""
+    return ("refs/tags/force-dispatched-"
+            + parse(publish_at).astimezone(dt.timezone.utc).strftime("%Y-%m-%d-%H%MZ"))
+
+
+def marker_exists(ref: str) -> bool:
+    base = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+               "Accept": "application/vnd.github+json"}
+    req = urllib.request.Request(
+        f"{base}/repos/{os.environ['GITHUB_REPOSITORY']}/git/ref/" + ref.removeprefix("refs/"),
+        headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            return json.load(res).get("ref") == ref
+    except Exception:
+        return False
+
+
 def claim(publish_at: str, sha: str) -> bool:
     # Create, don't update. GitHub atomically refuses an existing ref even if a run
     # outside the normal concurrency path is racing. Leave the ref after failure.
@@ -167,6 +191,11 @@ def main() -> None:
                     pass
             print(f"::error title=late_fire_skipped::{e}")
             raise SystemExit(3)
+    elif cmd == "rescue-marker":
+        # main 2026-12-28: force counts only when the rescue's marker tag exists for this slot.
+        # An unreadable answer is 0, so every other path builds with the claim as usual.
+        ref = rescue_marker_ref(os.environ["PUBLISH_AT"])
+        print("1" if marker_exists(ref) else "0")
     elif cmd == "claim":
         print("acquired" if claim(os.environ["PUBLISH_AT"], os.environ["GITHUB_SHA"]) else "exists")
     elif cmd == "target":
