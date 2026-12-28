@@ -14,8 +14,20 @@ import slot
 
 morning = '2026-12-23T09:00:00.000Z'
 evening = '2026-12-23T18:00:00.000Z'
-assert slot.resolve('2026-12-23T07:10:00Z', '15,30,45 4 * * *') == morning
-assert slot.resolve('2026-12-23T19:00:00Z', '15,30,45 13 * * *') == evening
+assert slot.resolve('2026-12-23T04:20:00Z', '15,30,45 4 * * *') == morning
+assert slot.resolve('2026-12-23T13:50:00Z', '15,30,45 13 * * *') == evening
+# main 2026-12-28: a fire more than an hour past the end of its own cron window skips itself
+# instead of pinning the slot it nominally belonged to - the 28 Dec 13:03Z morning fire pinned the
+# already-served 09Z slot and the run went green with no build. These two lines used to assert
+# that a 07:10Z and a 19:00Z fire still resolved to their slots.
+for late, cron in (('2026-12-23T07:10:00Z', '15,30,45 4 * * *'),
+                   ('2026-12-23T19:00:00Z', '15,30,45 13 * * *')):
+    try:
+        slot.resolve(late, cron)
+    except slot.LateFire:
+        pass
+    else:
+        raise AssertionError(late)
 assert slot.resolve('2026-12-23T05:00:00Z', override='2026-12-23T11:00:00+02:00') == morning
 assert slot.resolve('2026-12-23T14:00:00Z', override=evening) == evening
 assert slot.claim_ref(morning) == 'refs/tags/slot-claim-2026-12-23-0900Z'
