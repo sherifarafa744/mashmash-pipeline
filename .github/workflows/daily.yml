@@ -169,14 +169,21 @@ jobs:
             echo "Pinned slot is no longer eligible; skipping"
             exit 0
           fi
+          # main 2026-12-28: force never works on its own. It counts only when the rescue
+          # workflow's force-dispatched-<slot> marker exists for this exact slot; every other
+          # path - a cron fire, a plain dispatch, or a hand dispatch that types force=1 - reads
+          # as 0, and so does an unreadable answer.
+          FORCED=0
+          if [ "${FORCE:-0}" = "1" ]; then
+            FORCED=$(python3 pipeline/slot.py rescue-marker "$PUBLISH_AT" 2>/dev/null || echo 0)
+          fi
           RESULT=$(python3 pipeline/slot.py claim)
           if [ "$RESULT" = acquired ]; then
             echo "acquired=true" >> "$GITHUB_OUTPUT"
             echo "Build attempt claimed for $PUBLISH_AT"
-          elif [ "$FORCE" = "1" ]; then
-            # main 2026-12-28: the one path past the durable claim - a forced rescue of a slot
-            # whose own attempt died after claiming (rescue-slot.yml). That workflow writes the
-            # force-dispatched-<slot> marker, so a slot can be rescued once and never twice.
+          elif [ "$FORCED" = "1" ]; then
+            # The one path past the durable claim: a slot whose own attempt died after claiming.
+            # rescue_slot.py writes the marker before it dispatches, so a slot is rescued once.
             echo "acquired=true" >> "$GITHUB_OUTPUT"
             echo "FORCED rescue of a failed attempt: building anyway for $PUBLISH_AT"
           else
