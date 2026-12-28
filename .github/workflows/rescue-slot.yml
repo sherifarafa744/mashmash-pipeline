@@ -1,0 +1,35 @@
+name: rescue-slot
+# main 2026-12-28: a slot whose build died AFTER taking the durable claim had no way back - the
+# 22 Dec slot was lost to a VOICE LENGTH STOP fourteen minutes in. This fires five times inside
+# each build window and force-dispatches exactly one rescue when all five conditions hold (see
+# pipeline/rescue_slot.py). Any doubt is a skip. The marker tag force-dispatched-<slot> makes a
+# second rescue of the same slot impossible.
+on:
+  schedule:
+    - cron: '10,15,20,25 5 * * *'
+    - cron: '10,15,20,25 14 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '1 = decide and print only, never dispatch (default); 0 = rescue when all five hold'
+        default: '1'
+      slot:
+        description: 'Optional slot override for a dry run, ISO UTC like 2026-12-29T09:00:00.000Z'
+        default: ''
+permissions:
+  contents: write
+  actions: write
+jobs:
+  rescue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: decide and rescue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'schedule' && '0' || github.event.inputs.dry_run }}
+          SLOT: ${{ github.event.inputs.slot }}
+        run: python pipeline/rescue_slot.py
