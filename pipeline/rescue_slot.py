@@ -31,8 +31,8 @@ FORCE_WINDOW_S = 3 * 3600 + 30 * 60
 
 
 def marker_ref(publish_at: str) -> str:
-    return ("refs/tags/force-dispatched-"
-            + slot.parse(publish_at).astimezone(dt.timezone.utc).strftime("%Y-%m-%d-%H%MZ"))
+    """The same ref the build reads back (slot.rescue_marker_ref) - one definition, one format."""
+    return slot.rescue_marker_ref(publish_at)
 
 
 def tag_exists(ref: str):
