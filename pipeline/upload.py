@@ -288,6 +288,59 @@ def title_thing(premise=None, ep=None):
     return ar, en
 
 
+# main 2026-12-28: the English half has to say what the Arabic half says. Two days in a row the
+# script wrote an English title about a different thing - "Who clears Basbusa in Cairo Market?" for
+# «مين يكشف سر ساعة العتبة بالقاهرة؟» - and the episode published with two titles that disagreed.
+# A concept word present in the Arabic must have its equivalent in the English; when it does not,
+# the English half is dropped and the Arabic ships alone with its part marker.
+TITLE_CONCEPT_WORDS = {
+    "سر": ("secret",),
+    "ساعة": ("clock", "watch"),
+    "سوق": ("market", "souq", "souk"),
+    "مفتاح": ("key",),
+    "لغز": ("mystery", "riddle", "puzzle"),
+    "خريطة": ("map",),
+    "كنز": ("treasure",),
+    "رسالة": ("message", "letter"),
+    "مرآة": ("mirror",),
+    "باب": ("door", "gate"),
+    "قصر": ("palace",),
+    "بحر": ("sea", "beach"),
+    "مدرسة": ("school",),
+    "عجلة": ("wheel",),
+    "فرن": ("oven", "bakery"),
+    "مصباح": ("lamp",),
+    "تمساح": ("crocodile",),
+    "غراب": ("crow", "ghorab"),
+    "عصفور": ("bird", "sparrow"),
+    "سمكة": ("fish",),
+    "قطة": ("cat",),
+}
+# A place can be named by the district or by the city around it: «العتبة بالقاهرة» reads as Ataba
+# or as Cairo in English, and either one tells the viewer where they are.
+TITLE_PLACE_WORDS = {
+    "القاهرة": ("cairo", "ataba"),
+    "العتبة": ("ataba", "cairo"),
+    "الإسكندرية": ("alexandria",),
+    "المنصورة": ("mansoura",),
+    "بورسعيد": ("port said", "portsaid"),
+    "رشيد": ("rosetta", "rashid"),
+    "سيوة": ("siwa",),
+    "أسوان": ("aswan",),
+    "الأقصر": ("luxor",),
+}
+
+
+def title_pair_matches(ar: str, en: str) -> list:
+    """Concepts the Arabic half names that the English half does not (empty list = it matches)."""
+    low = (en or "").lower()
+    missing = []
+    for word, equivalents in {**TITLE_CONCEPT_WORDS, **TITLE_PLACE_WORDS}.items():
+        if word in (ar or "") and not any(e in low for e in equivalents):
+            missing.append(f"{word}->{equivalents[0]}")
+    return missing
+
+
 def complete_title_pair(base, en, part_no=None):
     """Verify the full pair before the upload path can shorten or drop a half."""
     base, en = base.strip(), en.strip()
@@ -321,6 +374,16 @@ def finalize_title(ep, base: str, en: str):
             base, en = fallback_title_pair(ep.get("setting"), part_no,
                                            ep.get("title_thing"), ep.get("title_thing_en"))
             _flag_title("using a complete bilingual fallback", "title_fallback")
+        missing = title_pair_matches(base, en)
+        if missing:
+            print(f"title: the English half does not say what the Arabic half says "
+                  f"({', '.join(missing)}) - publishing the Arabic alone", flush=True)
+            _flag_title("English half dropped, it did not match the Arabic: "
+                        + ", ".join(missing), "title_pair_dropped")
+            arabic = base.strip()
+            if part_no in (1, 2) and f"الجزء {part_no}" not in arabic:
+                arabic = f"{arabic} | الجزء {part_no}"
+            return arabic
         return f"{base.strip()} | {en.strip()}"
     title = fit_title(base, en)
     try:
@@ -366,8 +429,10 @@ def snippet(ep) -> tuple:
         desc = ("قصة كاملة في فيديو واحد من حكايات بسبوسة، قطة مصرية من شوارعنا (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nA complete Basbusa story in one Short, an Egyptian cartoon in Arabic.\n"
-                     f"In this story: {full_en.rstrip('.')}.\n"
-                     f"Music: {ep.get('music') or music_lib.DEFAULT_TITLE} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
+                     f"In this story: {full_en.rstrip('.')}.\n")
+            # main 2026-12-28: the music credit is not repeated here - music_lib.attribution()
+            # already appends it (Arabic line, licence and URL) to every description. The 28 Dec
+            # 18Z description carried the same credit twice, once per language.
     else:
         part = int(ep.get("part", 1) or 1)
         # Drop a part reference the script already wrote (finales say ".. الجزء 11 الخاتمة"),
@@ -386,8 +451,7 @@ def snippet(ep) -> tuple:
                 + f"الجزء {ep.get('part', 1)} من مسلسل حكايات بسبوسة (قصص بسبوس) كرتون مصري بالعامية\n")
         if en:
             desc += (f"\nPart {part} of Basbusa Stories (حكايات بسبوسة), an Egyptian cartoon series in Arabic.\n"
-                     f"In this episode: {full_en.rstrip('.')}.\n"
-                     f"Music: {music_title} - Kevin MacLeod (incompetech.com), CC BY 4.0\n")
+                     f"In this episode: {full_en.rstrip('.')}.\n")
     return title, desc
 
 
