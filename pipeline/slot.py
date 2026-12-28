@@ -9,7 +9,7 @@ equal to the next slot, so GitHub scheduler delays never move the publish time.
                                                 already served this target slot
 Lead: build fires start ~4h30 before a slot (4 and 16 UTC); a fire targets the first slot more than BUFFER away.
 """
-import datetime as dt, json, os, sys, urllib.request
+import datetime as dt, json, os, pathlib, sys, urllib.request
 
 # Sherif 2026-12-06: two slots a day, 11:00 and 20:00 Cairo; 12Z/15Z retired so the image
 # quota goes to the long slot.
@@ -22,6 +22,16 @@ SLOT_HOURS = (9, 18)
 SCHEDULE_SLOTS = {"15,30,45 4 * * *": 9, "15,30,45 13 * * *": 18}
 DAILY_LATE_GRACE_S = 2 * 3600
 BUFFER = 2 * 3600  # target = first slot more than 2h away; builds start ~4h ahead
+# main 2026-12-28: a schedule fire that arrives long after its own cron window is not a build for
+# the slot it nominally belonged to. On 28 Dec the morning fire (15,30,45 4) landed at 13:03Z, was
+# pinned to the already-served 09Z slot, guard-skipped in 7 seconds and the run went green with no
+# build - the 18Z slot had nothing until a hand dispatch. A fire more than an hour past the end of
+# its window now skips itself, loudly, and leaves the slot to the dispatcher.
+LATE_WINDOW_S = 3600
+
+
+class LateFire(Exception):
+    """A schedule fire that arrived long after the end of its own cron window."""
 # Runs before the build-ahead switch served slots in the old way; ignore them.
 PAUSE_UNTIL = "2026-11-28T23:00:00Z"
 SINCE = "2026-11-25T23:11:00Z"
@@ -58,8 +68,21 @@ def resolve(created_at: str, schedule: str = "", override: str = "") -> str:
         hour = SCHEDULE_SLOTS.get(schedule)
         if hour is None or created.hour < int(schedule.split()[1]):
             raise ValueError("scheduled run could not be matched to its nominal UTC slot")
+        end = window_end(schedule, created)
+        late = (created - end).total_seconds()
+        if late > LATE_WINDOW_S:
+            raise LateFire(
+                f"fire at {iso(created)} is {late / 60:.0f} min past the end of its own cron "
+                f"window ({iso(end)}); not pinning it to {hour:02d}:00Z")
         return iso(created.replace(hour=hour, minute=0, second=0, microsecond=0))
     return iso(target(created))
+
+
+def window_end(schedule: str, created: dt.datetime) -> dt.datetime:
+    """The last minute of the cron window this fire belongs to (same hour, same day)."""
+    minutes = [int(m) for m in schedule.split()[0].split(",")]
+    return created.replace(hour=int(schedule.split()[1]), minute=max(minutes),
+                           second=0, microsecond=0)
 
 
 def claim_ref(publish_at: str) -> str:
@@ -110,8 +133,40 @@ def finale_for(cfg, arc, ep):
 def main() -> None:
     cmd = sys.argv[1]
     if cmd == "resolve":
-        print(resolve(os.environ["RUN_CREATED_AT"], os.environ.get("SCHEDULE_CRON", ""),
-                      os.environ.get("REQUESTED_SLOT", "")))
+        created = os.environ["RUN_CREATED_AT"]
+        schedule = os.environ.get("SCHEDULE_CRON", "")
+        try:
+            print(resolve(created, schedule, os.environ.get("REQUESTED_SLOT", "")))
+        except LateFire as e:
+            # The pin job is the only thing that runs, so the run ends here: loud on purpose,
+            # because a green run with no build is what hid the 28 Dec miss.
+            rec = {"late_fire_skipped": {
+                "reason": str(e),
+                "fire_time": iso(parse(created)),
+                "window_end": iso(window_end(schedule, parse(created))),
+                "slot_it_would_have_used": iso(parse(created).replace(
+                    hour=SCHEDULE_SLOTS.get(schedule, 0), minute=0, second=0, microsecond=0)),
+                "schedule": schedule,
+                "late_by_seconds": int((parse(created) - window_end(schedule, parse(created)))
+                                       .total_seconds()),
+                "skipped_at": iso(dt.datetime.now(dt.timezone.utc)),
+                "saved_by": "dispatch-slot.yml at 04:50Z / 13:50Z, or the recovery wake",
+            }}
+            pathlib.Path("late_fire_skipped.json").write_text(
+                json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+            print("LATE FIRE SKIPPED:", e, flush=True)
+            print(json.dumps(rec["late_fire_skipped"], ensure_ascii=False), flush=True)
+            summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary:
+                try:
+                    with open(summary, "a", encoding="utf-8") as fh:
+                        fh.write("### late_fire_skipped\n\n```json\n"
+                                 + json.dumps(rec["late_fire_skipped"], ensure_ascii=False,
+                                              indent=2) + "\n```\n")
+                except OSError:
+                    pass
+            print(f"::error title=late_fire_skipped::{e}")
+            raise SystemExit(3)
     elif cmd == "claim":
         print("acquired" if claim(os.environ["PUBLISH_AT"], os.environ["GITHUB_SHA"]) else "exists")
     elif cmd == "target":
