@@ -1,0 +1,36 @@
+name: dispatch-slot
+# main 2026-12-28: GitHub's own cron dropped the daily-episode trigger on 26 Dec and again on
+# 28 Dec, and both slots were saved by a hand dispatch at 05:00Z - 3h58m of lead against a
+# 3h58m build. This fires 10 minutes before the hand check and dispatches ONLY when the slot has
+# no claim tag, no episode-log row and no run. It adds no build logic: the dispatch is the same
+# manual one (publish_at pinned to the slot, upload_mode=direct, no force, no gate).
+on:
+  schedule:
+    - cron: '50 4 * * *'
+    - cron: '50 13 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '1 = decide and print only, never dispatch (default); 0 = dispatch when the slot is free'
+        default: '1'
+      slot:
+        description: 'Optional slot override for a dry run, ISO UTC like 2026-12-28T09:00:00.000Z'
+        default: ''
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: decide and dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # a schedule fire is the real thing; a manual run is a dry run unless it says otherwise
+          DRY_RUN: ${{ github.event_name == 'schedule' && '0' || github.event.inputs.dry_run }}
+          SLOT: ${{ github.event.inputs.slot }}
+        run: python pipeline/dispatch_slot.py
