@@ -23,10 +23,15 @@ def ok(cond, msg):
 
 
 SLOT = "2026-12-29T09:00:00.000Z"
+NOW = dt.datetime.now(dt.timezone.utc)
 
 
-def run(status="completed", created="2026-12-28T05:00:00Z", rid=1):
-    return {"id": rid, "status": status, "created_at": created,
+def ago(**kw):
+    return (NOW - dt.timedelta(**kw)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def run(status="completed", created=None, rid=1):
+    return {"id": rid, "status": status, "created_at": created or ago(hours=8),
             "html_url": f"https://github.com/example/run/{rid}"}
 
 
@@ -61,29 +66,29 @@ def case(runs, jobs=None, claim=False, logged=(), list_error=None):
 
 
 # 1. a run created ten minutes ago that is still queued (no jobs yet) blocks the dispatch
-ok(case([run(status="queued", created="2026-12-28T09:00:00Z")], jobs=[]) == [],
+ok(case([run(status="queued", created=ago(minutes=10))], jobs=[]) == [],
    "a queued run with no jobs did not stop the dispatch")
 
 # 2. nothing at all: the dispatcher dispatches
-ok(len(case([run(status="completed", created="2026-12-27T05:00:00Z")])) == 1,
+ok(len(case([run(status="completed", created=ago(hours=20))])) == 1,
    "a free slot was not dispatched")
 
 # 3. an old finished run for another slot is not an attempt on this one
 jobs = [{"name": "episode 2026-12-28T09:00:00.000Z"}]
-ok(len(case([run(status="completed", created="2026-12-28T05:00:00Z")], jobs=jobs)) == 1,
+ok(len(case([run(status="completed", created=ago(hours=8))], jobs=jobs)) == 1,
    "a finished run for another slot blocked this slot")
 
 # 4. a run that is still building this slot blocks the dispatch (the job-name check)
 jobs = [{"name": "episode 2026-12-29T09:00:00.000Z"}]
-ok(case([run(status="in_progress", created="2026-12-29T04:45:00Z")], jobs=jobs) == [],
+ok(case([run(status="in_progress", created=ago(minutes=5))], jobs=jobs) == [],
    "a run already building this slot did not stop the dispatch")
 
 # 5. a claim tag blocks it
-ok(case([run(status="completed", created="2026-12-27T05:00:00Z")], claim=True) == [],
+ok(case([run(status="completed", created=ago(hours=20))], claim=True) == [],
    "an existing claim did not stop the dispatch")
 
 # 6. a logged slot blocks it
-ok(case([run(status="completed", created="2026-12-27T05:00:00Z")], logged=[SLOT]) == [],
+ok(case([run(status="completed", created=ago(hours=20))], logged=[SLOT]) == [],
    "an episode-log row did not stop the dispatch")
 
 # 7. an unreadable run list skips instead of dispatching blind
