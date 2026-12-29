@@ -36,8 +36,11 @@ def run(rid, status, conclusion, created="2026-12-29T05:01:00Z"):
 
 
 def decide(now=NOW, claim=True, marker=False, logged=(), release=False, active=False,
-           runs=None, list_error=None, slot_job=True):
-    """Drive decide() against a canned GitHub."""
+           runs=None, list_error=None, slot_job=True, feed=None):
+    """Drive decide() against a canned GitHub and a canned channel feed.
+
+    feed: None = nothing published at the slot, True = an entry inside the window,
+    "error" = the feed could not be read."""
     def api(path, method="GET", data=None):
         if list_error and path.startswith("/actions/workflows/"):
             raise list_error
@@ -65,6 +68,7 @@ def decide(now=NOW, claim=True, marker=False, logged=(), release=False, active=F
     d.logged_slots = lambda: set(logged)
     d.say = lambda *a, **k: None
     d.DRY = True
+    r.feed_published_near = lambda slot_: (None if feed == "error" else bool(feed))
     return r.decide(now, SLOT)
 
 
@@ -78,7 +82,7 @@ ok(verdict == "skip" and "rescue already ran" in why, f"the marker did not stop 
 
 # 3. the slot too close to build
 verdict, why = decide(now=NEAR)
-ok(verdict == "skip" and "3h30m" in why, f"a slot 3h away was rescued: {why}")
+ok(verdict == "skip" and "3h10m" in why, f"a slot 3h away was rescued: {why}")
 
 # 4. the run succeeded (published, or guard-skipped): never force
 verdict, why = decide(runs=[run(1, "completed", "success")])
@@ -131,10 +135,26 @@ ok(r.marker_ref(SLOT) == slot.rescue_marker_ref(SLOT),
 
 # 12. the rescue workflow runs inside both build windows
 rescue = open(os.path.join(ROOT, ".github", "workflows", "rescue-slot.yml"), encoding="utf-8").read()
-ok("'10,15,20,25 5 * * *'" in rescue and "'10,15,20,25 14 * * *'" in rescue,
+ok("'10,15,20,25,35,45 5 * * *'" in rescue and "'10,15,20,25,35,45 14 * * *'" in rescue,
    "the rescue does not fire inside both build windows")
 ok("actions: write" in rescue and "contents: write" in rescue,
    "the rescue workflow cannot dispatch or write its marker")
+
+# 13. main 2026-12-29: a publication shows only in the channel feed - the log and the release are
+# written after the upload, so a run that uploaded and then died would otherwise be rescued into a
+# second video for the same slot.
+verdict, why = decide(feed=True)
+ok(verdict == "skip" and "feed already has a video" in why,
+   f"a slot already published in the feed was rescued: {why}")
+verdict, why = decide(feed="error")
+ok(verdict == "skip" and "feed could not be read" in why,
+   f"an unreadable feed forced a build: {why}")
+
+# 14. the widened window: 3h10m, and fires late enough to use it
+ok(r.FORCE_WINDOW_S == 3 * 3600 + 10 * 60, f"the force window changed: {r.FORCE_WINDOW_S}")
+rescue = open(os.path.join(ROOT, ".github", "workflows", "rescue-slot.yml"), encoding="utf-8").read()
+ok("'10,15,20,25,35,45 5 * * *'" in rescue and "'10,15,20,25,35,45 14 * * *'" in rescue,
+   "the rescue does not fire late enough in the window to use the 3h10m rule")
 
 if fails:
     print(f"{len(fails)} rescue assertion(s) failed")
