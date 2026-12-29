@@ -648,8 +648,23 @@ def main() -> None:
         return
     # Long-slot thumbnail: same grounding as the Shorts path - a real frame from the finished
     # video, so the thumbnail cannot show something the viewer never sees.
-    scene1 = _frame_source(ep, idx, sorted((s for s in _style_ok_scenes(ep) if s != idx),
-                                           key=lambda s: abs(s - idx))) or scene1
+    still_idx = scene1
+    # main 2026-12-29: the new-element rule reaches the narrated long too. The scene that shows
+    # the episode's new element is tried first, and only a frame the cover check accepts may
+    # stand for it; otherwise the beat-scene pick is kept exactly as before.
+    picked = None
+    hook = _cover_order(ep, idx)[0]
+    if hook != idx:
+        _nb_h = sorted((s for s in _style_ok_scenes(ep) if s != hook), key=lambda s: abs(s - hook))
+        picked = _frame_source(ep, hook, _nb_h, only_if_cover=True)
+        if picked:
+            print(f"thumbnail: scene {hook} shows the episode's new element - it is the cover "
+                  f"(the old pick was scene {idx})", flush=True)
+        else:
+            print(f"thumbnail: scene {hook} (the new element) did not pass the cover check - "
+                  f"keeping scene {idx}", flush=True)
+    scene1 = picked or _frame_source(ep, idx, sorted((s for s in _style_ok_scenes(ep) if s != idx),
+                                                    key=lambda s: abs(s - idx))) or still_idx
     if _shows_basbusa(scene1) is False:
         alt = ROOT / "scenes" / "scene1.png"
         if alt.exists():

@@ -7,7 +7,7 @@ the thumbnail. Sherif's standing rule (2026-12-04) is that a Short's thumbnail i
 from the clip, with no text - so the frame now comes from episode_final.mp4 at a moment when no
 caption is on screen.
 """
-import os, shutil, subprocess, sys, tempfile
+import os, pathlib, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline"))
 import gen_thumbnail as gt  # noqa: E402
@@ -235,6 +235,14 @@ ok(gt._choose_cover(cands, None, True) is None, "an unjudged new-element frame w
 ok(gt._choose_cover(cands, YES, True) == cands[0], "an accepted new-element frame was not used")
 ok(gt._choose_cover(cands, NO, False) == cands[0],
    "the old lenient fallback (crispest) stopped working")
+
+# main 2026-12-29: the same new-element rule covers the narrated long, so the long's cover cannot
+# be a beat-scene face shot with the episode's hook missing from it.
+src = (pathlib.Path(__file__).resolve().parents[1] / "pipeline" / "gen_thumbnail.py").read_text()
+ok("_cover_order(ep, idx)" in src,
+   "the narrated long does not try the new-element scene before its beat scene")
+ok(src.count("only_if_cover=True") >= 2,
+   "the new-element scene is not held to the cover check in both paths")
 
 if fails:
     print(f"{len(fails)} thumbnail-frame assertion(s) failed")
