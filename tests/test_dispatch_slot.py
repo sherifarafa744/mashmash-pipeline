@@ -23,7 +23,10 @@ def ok(cond, msg):
 
 
 SLOT = "2026-12-29T09:00:00.000Z"
-NOW = dt.datetime.now(dt.timezone.utc)
+# main 2026-12-29: the clock is frozen at the dispatcher's own moment (04:55Z, 4h05m before the
+# 09Z slot) instead of read from the wall. A real clock made this file fail every evening, when
+# the slot its fixtures name is in the past.
+NOW = dt.datetime(2026, 12, 29, 4, 55, tzinfo=dt.timezone.utc)
 
 
 def ago(**kw):
@@ -56,6 +59,7 @@ def case(runs, jobs=None, claim=False, logged=(), list_error=None):
         raise AssertionError("unexpected API call " + path)
 
     d.api = api
+    d.clock = lambda: NOW
     d.logged_slots = lambda: set(logged)
     d.say = lambda *a, **k: None
     d.DRY = False

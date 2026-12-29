@@ -138,8 +138,17 @@ def run_exists(publish_at: str):
     return False
 
 
+def clock() -> dt.datetime:
+    """The dispatcher's clock, in one place so a test can freeze it (main 2026-12-29).
+
+    The suite used to read the real clock, so it went red every evening: the 09Z slot its fixtures
+    name is in the past after ~09:00Z and the guard refuses it, which looks exactly like a broken
+    dispatcher."""
+    return dt.datetime.now(dt.timezone.utc)
+
+
 def main() -> None:
-    now = dt.datetime.now(dt.timezone.utc)
+    now = clock()
     publish_at = (os.environ.get("SLOT") or "").strip() or slot.iso(slot_for(now))
     say(f"dispatcher: now {now.strftime('%Y-%m-%dT%H:%M:%SZ')} slot {publish_at} dry_run={DRY}")
 
