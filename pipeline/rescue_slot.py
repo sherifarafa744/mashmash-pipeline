@@ -1,19 +1,23 @@
-"""One forced second attempt for a slot whose build died after it took the claim (main 2026-12-28).
+"""One second attempt for a slot whose build died, with or without the claim (main 2026-12-28/29).
 
 On 22 Dec a slot was lost to a VOICE LENGTH STOP fourteen minutes into the build: the run had
 already taken the durable claim, so every later attempt was refused and the slot published nothing.
-This rescues exactly that case, and only that case. All five conditions must hold, and any
-unreadable input counts as a doubt, which means skip:
+On 29 Dec the other half showed up: the 09Z run died IN the claim step on one HTTP 403, so the slot
+had no claim tag and no build, the dispatcher would not fire again because a run already existed for
+the slot, and nothing could recover it.
 
-  1. the slot's claim tag exists and no daily-episode run is active;
-  2. the run carrying this slot's job ended failure or cancelled (not success, not still running);
-  3. the episode log has no row for the slot and no reel release exists for it;
-  4. the slot is still more than 3h30m away;
-  5. no force-dispatched marker tag exists for the slot.
+Two cases, one dispatch each, and any unreadable input is a doubt, which means skip:
 
-When they hold it dispatches once with force=1 and writes the marker tag in the same breath, so a
-second rescue of the same slot can never happen. The marker is written before the dispatch and
-removed again if the dispatch call fails.
+  (b) claim taken: the claim tag exists, the slot's last run ended failure or cancelled, nothing
+      published, the slot is more than 3h10m away, no force-dispatched marker -> dispatch force=1.
+  (a) claim never taken: NO claim tag, the slot's last run ended failure or cancelled, nothing
+      published, the slot is more than 3h10m away, no rescue-noclaim marker -> plain dispatch,
+      no force, because the claim is still free for that run to take.
+
+Both cases also require that no daily-episode run is still queued or running. The marker is written
+before the dispatch and removed again if the dispatch call fails, so a second rescue cannot happen.
+The dispatcher stays as it is - it skips a slot that has any run - so this script is the only thing
+that retries a slot, never both (main 2026-12-29).
 
   python pipeline/rescue_slot.py             # decide and act
   DRY_RUN=1 python pipeline/rescue_slot.py   # decide and print only
@@ -41,6 +45,12 @@ FEED_WINDOW_S = 30 * 60
 def marker_ref(publish_at: str) -> str:
     """The same ref the build reads back (slot.rescue_marker_ref) - one definition, one format."""
     return slot.rescue_marker_ref(publish_at)
+
+
+def noclaim_marker_ref(publish_at: str) -> str:
+    """The once-per-slot guard for case (a). The build never reads this one: nothing is forced."""
+    t = slot.parse(publish_at).astimezone(dt.timezone.utc)
+    return "refs/tags/rescue-noclaim-" + t.strftime("%Y-%m-%d-%H%MZ")
 
 
 def tag_exists(ref: str):
@@ -132,12 +142,12 @@ def decide(now: dt.datetime, publish_at: str):
     claimed = d.claim_exists(publish_at)
     if claimed is None:
         return "skip", "the claim tag could not be read"
-    if not claimed:
-        return "skip", "no claim tag - a slot that was never attempted is the dispatcher's job"
 
-    marker = tag_exists(marker_ref(publish_at))
+    # main 2026-12-29: a missing claim is no longer a skip on its own. It selects the other case,
+    # and that case has to earn its dispatch exactly as the forced one does.
+    marker = tag_exists(marker_ref(publish_at) if claimed else noclaim_marker_ref(publish_at))
     if marker is None:
-        return "skip", "the force-dispatched marker could not be read"
+        return "skip", "the rescue marker could not be read"
     if marker:
         return "skip", "a rescue already ran for this slot"
 
@@ -177,7 +187,10 @@ def decide(now: dt.datetime, publish_at: str):
     if conclusion not in ("failure", "cancelled"):
         return "skip", (f"the last run for this slot ended {conclusion or 'without a conclusion'}, "
                         f"not failure or cancelled")
-    return "dispatch", f"run {rid} ended {conclusion} after taking the claim ({url})"
+    if claimed:
+        return "dispatch", f"run {rid} ended {conclusion} after taking the claim ({url})"
+    return "dispatch-noclaim", (f"run {rid} ended {conclusion} and never took the claim - "
+                                f"a plain dispatch, no force ({url})")
 
 
 def main() -> None:
@@ -189,16 +202,17 @@ def main() -> None:
     if verdict == "skip":
         d.say("SKIP:", reason)
         return
-    d.say("RESCUE:", reason)
+    forced = verdict == "dispatch"
+    d.say("RESCUE:" if forced else "RESCUE (claim never taken):", reason)
     if d.DRY:
-        d.say("WOULD FORCE-DISPATCH", publish_at)
+        d.say("WOULD FORCE-DISPATCH" if forced else "WOULD DISPATCH", publish_at)
         return
 
     sha = (os.environ.get("GITHUB_SHA") or "").strip()
     if not sha:
         d.say("SKIP: no GITHUB_SHA to hang the marker tag on")
         return
-    ref = marker_ref(publish_at)
+    ref = marker_ref(publish_at) if forced else noclaim_marker_ref(publish_at)
     try:
         d.api("/git/refs", "POST", {"ref": ref, "sha": sha})
         d.say("marker written:", ref)
@@ -207,10 +221,12 @@ def main() -> None:
             d.say("SKIP: the marker already exists")
             return
         raise
+    inputs = {"publish_at": publish_at, "upload_mode": "direct"}
+    if forced:
+        inputs["force"] = "1"
     try:
         d.api(f"/actions/workflows/{d.WORKFLOW}/dispatches", "POST",
-              {"ref": "main", "inputs": {"publish_at": publish_at, "upload_mode": "direct",
-                                         "force": "1"}})
+              {"ref": "main", "inputs": inputs})
     except Exception:
         try:  # the marker must not outlive a dispatch that never happened
             d.api("/git/refs/" + ref.removeprefix("refs/"), "DELETE")
@@ -218,7 +234,7 @@ def main() -> None:
         except Exception as e:
             d.say("marker could not be removed:", e)
         raise
-    d.say("FORCE-DISPATCHED", publish_at)
+    d.say("FORCE-DISPATCHED" if forced else "DISPATCHED", publish_at)
 
 
 if __name__ == "__main__":
