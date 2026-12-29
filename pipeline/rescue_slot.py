@@ -18,16 +18,24 @@ removed again if the dispatch call fails.
   python pipeline/rescue_slot.py             # decide and act
   DRY_RUN=1 python pipeline/rescue_slot.py   # decide and print only
 """
-import datetime as dt, os, sys, urllib.error
+import datetime as dt, os, re, sys, urllib.error, urllib.request
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 import slot  # noqa: E402
 import dispatch_slot as d  # noqa: E402
 
-# main 2026-12-28: a build needs about 3h58m. A forced attempt is only worth starting while the
-# slot is still more than 3h30m away.
-FORCE_WINDOW_S = 3 * 3600 + 30 * 60
+# main 2026-12-28: a build needs about 3h58m, so a forced attempt only makes sense while the slot
+# is still well away. main 2026-12-29 widened it to 3h10m: a late publish inside the +2h grace is
+# better than an empty slot.
+FORCE_WINDOW_S = 3 * 3600 + 10 * 60
+
+# The channel's own feed. Everything else this script reads to decide "it did not publish" is
+# bookkeeping written AFTER the upload - the episode log, the reel release - so a run that uploaded
+# and then died before those steps looks unpublished here. The feed is the only source that shows
+# the publication itself (main 2026-12-29).
+FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCby61oMRMmqNycg5-PVAlIA"
+FEED_WINDOW_S = 30 * 60
 
 
 def marker_ref(publish_at: str) -> str:
@@ -66,6 +74,34 @@ def release_exists(publish_at: str):
         return None
 
 
+def feed_published_near(publish_at: str):
+    """True if the channel feed carries an entry published within 30 minutes of the slot.
+
+    None when the feed cannot be read or carries a timestamp we cannot parse - a doubt, never a
+    reason to force a second upload."""
+    try:
+        req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            xml = r.read().decode("utf-8", "replace")
+    except Exception as e:
+        d.say("channel feed unreadable:", e)
+        return None
+    if "<entry>" not in xml:
+        d.say("channel feed has no entries:", xml[:120])
+        return None
+    want = slot.parse(publish_at).timestamp()
+    for stamp in re.findall(r"<published>(.*?)</published>", xml):
+        try:
+            when = dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00")).timestamp()
+        except Exception:
+            d.say("channel feed carries an unreadable timestamp:", stamp)
+            return None
+        if abs(when - want) <= FEED_WINDOW_S:
+            d.say("the feed has an entry published at", stamp.strip(), "- within 30 min of", publish_at)
+            return True
+    return False
+
+
 def slot_runs(publish_at: str):
     """[(created_at, status, conclusion, id, html_url)] for runs whose job names this slot."""
     try:
@@ -91,7 +127,7 @@ def decide(now: dt.datetime, publish_at: str):
     """("dispatch", reason) or ("skip", reason). Every doubt is a skip."""
     left = (slot.parse(publish_at) - now).total_seconds()
     if left <= FORCE_WINDOW_S:
-        return "skip", f"the slot is {left / 3600:.1f}h away, inside the 3h30m a build needs"
+        return "skip", f"the slot is {left / 3600:.1f}h away, inside the 3h10m a build needs"
 
     claimed = d.claim_exists(publish_at)
     if claimed is None:
@@ -116,6 +152,12 @@ def decide(now: dt.datetime, publish_at: str):
         return "skip", "the reel release could not be read"
     if rel:
         return "skip", "the slot's reel release exists - it published"
+
+    feed = feed_published_near(publish_at)
+    if feed is None:
+        return "skip", "the channel feed could not be read, so a publication cannot be ruled out"
+    if feed:
+        return "skip", "the channel feed already has a video published at this slot"
 
     active = d.recent_active_run(now)
     if active is None:
