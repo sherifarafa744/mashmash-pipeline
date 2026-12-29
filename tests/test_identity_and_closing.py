@@ -47,15 +47,19 @@ with TemporaryDirectory() as tmp:
     first += [dict(scene=5, cats=[cat])]
     second = [dict(scene=i, cats=[cat]) for i in (1, 2, 3)]
     second += [dict(scene=4, cats=[dict(cat, fur='realistic')])]
+    # main 2026-12-29: scene 4 is still off-model after its one redraw, so the second draw runs
+    # for it (a named defect, not only a crowd) and this is what it comes back with.
+    third = [dict(scene=4, cats=[cat])]
     with patch.object(gen_images, 'ROOT', root), patch.object(gen_images, 'gen_one') as redraw, \
-         patch.object(charcheck, 'vision_rows', side_effect=[first, second]) as vision:
+         patch.object(charcheck, 'vision_rows', side_effect=[first, second, third]) as vision:
         gen_images.character_fix({'scenes': scenes}, 0)
-    assert [c.args[0] for c in redraw.call_args_list] == [1, 2, 3, 4]
+    assert [c.args[0] for c in redraw.call_args_list] == [1, 2, 3, 4, 4]
     assert [i for i, _ in vision.call_args_list[1].args[0]] == [1, 2, 3, 4]
+    assert [i for i, _ in vision.call_args_list[2].args[0]] == [4]
     state = json.loads((root / 'scenes' / 'character_state.json').read_text())
     assert state['redrawn'] == [1, 2, 3, 4]
-    assert [state['verdicts'][str(i)] for i in (1, 2, 3, 5)] == ['clean'] * 4
-    assert state['verdicts']['4'].startswith('off-model')
+    assert [state['verdicts'][str(i)] for i in (1, 2, 3, 4, 5)] == ['clean'] * 5
+    assert state['second_redraw'] == {'4': 'off-model: fur=realistic'}
     assert state['verdicts']['6'].startswith('unverified')
     assert state['verdicts']['7'] == 'detail'
 

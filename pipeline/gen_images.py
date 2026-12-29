@@ -12,7 +12,7 @@ scenes are checked with one Gemini vision call and the offending scenes are
 regenerated with a sharper instruction, up to three rounds. The final
 charcheck.py gate still runs before publish.
 """
-import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
+import base64, json, os, pathlib, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import character
 from character import (image_prompt, build_prompt, scene_description, SHOTS,
@@ -27,7 +27,69 @@ ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten,
            "duplicate of Basbusa, no other orange animal anywhere in the frame.")
 
 # main 2026-12-24: a scene that came back holding a crowd gets one extra draw for the count.
-MAX_CROWD_REDRAW = 2
+# main 2026-12-29: that extra draw now covers ANY named defect, not only a crowd.
+MAX_SECOND_REDRAW = 2
+
+
+def _verdict_defects(verdict) -> list:
+    """The named defects in a scene's verdict, or an empty list.
+
+    identity_issues writes "key=value" ("eyes=green", "legs=5") and a crowd writes
+    "expected one cat, saw 3"; a detail insert writes "a cat in an object insert".
+    """
+    v = str(verdict or "")
+    if v.startswith("off-model: "):
+        return [p.strip() for p in v[len("off-model: "):].split(",") if p.strip()]
+    if v.startswith("detail: "):
+        return [v[len("detail: "):].strip()]
+    return []
+
+
+def _second_extra(verdict) -> str:
+    """The second draw's instruction, naming the defect the check reported (main 2026-12-29).
+
+    "التعليمات تسمّي العيب نفسه": a draw that only says "try again" comes back with the same
+    eyes. Every defect the check can name gets its own sentence here.
+    """
+    v = str(verdict or "")
+    says = []
+    if "expected one cat" in v:
+        says.append("ONE CAT ONLY. The frame holds exactly one cat: Basbusa, the small orange "
+                    "kitten with the cream muzzle, amber irises and blue scarf. No second cat, "
+                    "no kitten, no extra orange animal anywhere in the frame, not even small or "
+                    "partly hidden. Any other character is the black crow Ghorab, or a seagull.")
+    m = re.search(r"eyes=(\w+)", v)
+    if m and m.group(1).lower() not in ("amber",):
+        says.append(f"The eyes were drawn {m.group(1)}; Basbusa's irises are AMBER. Draw round "
+                    "amber irises, both eyes the same colour.")
+    m = re.search(r"eyes_count=(\d+)", v)
+    if m:
+        says.append(f"The face carried {m.group(1)} eyes. A cat has exactly TWO eyes: draw "
+                    "exactly two, and nothing else that reads as an eye.")
+    m = re.search(r"legs=(\d+)", v)
+    if m:
+        says.append(f"{m.group(1)} legs were visible. A cat has four legs and paws: draw four.")
+    m = re.search(r"coat=(\w+)", v)
+    if m:
+        says.append(f"The coat was drawn {m.group(1)}; Basbusa is an orange/ginger kitten with a "
+                    "cream muzzle and a cream belly.")
+    if "scarf=False" in v:
+        says.append("Basbusa wears her BLUE scarf around her neck in this frame.")
+    m = re.search(r"muzzle=(\w+)", v)
+    if m:
+        says.append(f"The muzzle was drawn {m.group(1)}; it must be CREAM.")
+    m = re.search(r"belly=(\w+)", v)
+    if m:
+        says.append(f"The belly was drawn {m.group(1)}; it must be CREAM.")
+    m = re.search(r"fur=(\w+)", v)
+    if m:
+        says.append(f"The fur read {m.group(1)}; keep the fixed cartoon cat design, not real fur.")
+    if "cat in an object insert" in v:
+        says.append("Draw the object alone as a still life: NO character, NO cat, no Basbusa, "
+                    "nothing alive in the frame. " + INSERT_REFRAME)
+    if not says:
+        says.append("Fix this defect and keep the rest of the frame as it is: " + v)
+    return " ".join(says)
 
 
 class QuotaOut(Exception):
@@ -200,7 +262,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
 
 
 def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
-                            unverified=None, defects=None) -> None:
+                            unverified=None, defects=None, second=None) -> None:
     """Record the per-scene character verdict for the rest of the build (main 2026-12-12).
 
     A redraw that comes back with two Basbusas used to leave no trace: the log claimed the set
@@ -213,7 +275,8 @@ def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
             json.dumps({"verdicts": {str(k): v for k, v in verdicts.items()},
                         "redrawn": redrawn or [], "note": note,
                         "unverified": unverified or [],
-                        "defects": {str(k): v for k, v in (defects or {}).items()}},
+                        "defects": {str(k): v for k, v in (defects or {}).items()},
+             "second_redraw": {str(k): v for k, v in (second or {}).items()}},
                        ensure_ascii=False, indent=2),
             encoding="utf-8")
     except Exception as e:  # never fail a build over bookkeeping
@@ -289,25 +352,34 @@ def character_fix(ep: dict, style_idx: int) -> None:
     # رسمه". Tonight's long opened on THREE orange cats (two extras plus Basbusa) and published:
     # the one redraw had already been spent, or it came back with the crowd again. A crowd in a
     # scene that holds Basbusa gets one more draw, with the count said first and the extras named.
-    crowd = [i for i in redrawn if "expected one cat" in str(verdicts.get(i))]
-    crowd += [i for i in sorted(verdicts)
-              if "expected one cat" in str(verdicts.get(i)) and i not in redrawn]
-    for i in crowd[:MAX_CROWD_REDRAW]:
-        print(f"character check: scene {i} holds more than one cat ({verdicts.get(i)}); "
-              "one more draw for the count", flush=True)
-        extra = ("ONE CAT ONLY. The frame holds exactly one cat: Basbusa, the small orange kitten "
-                 "with the cream muzzle, amber irises and blue scarf. No second cat, no kitten, "
-                 "no extra orange animal anywhere in the frame, not even small or partly hidden. "
-                 "Any other character is the black crow Ghorab, or a seagull.")
+    # main 2026-12-29: "نفّذ توسيع المحاولة التانية لأي عيب مُسمّى (العيون وغيرها)، والتعليمات
+    # تسمّي العيب نفسه". Tonight's 18Z long published scene 6 with green eyes while 0.97s, 13.0s
+    # and the cover were amber: the one redraw had been spent and the second draw only ever ran
+    # for a cat count, so "eyes=green" was reported and never repaired. Any named defect now gets
+    # the second draw, its instruction names the defect, and a failed draw restores the original.
+    second = [(i, str(v)) for i, v in sorted(verdicts.items()) if _verdict_defects(v)]
+    # a crowd is the most visible defect, so it keeps the front of the queue
+    second.sort(key=lambda t: (0 if "expected one cat" in t[1] else 1, t[0]))
+    second_done = {}
+    for i, verdict in second[:MAX_SECOND_REDRAW]:
+        print(f"character check: scene {i} still off-model ({verdict}); "
+              "one more draw naming the defect", flush=True)
+        original = files[i].read_bytes() if files[i].exists() else None
         try:
-            gen_one(i, ep["scenes"][i - 1], style_idx, extra)
+            gen_one(i, ep["scenes"][i - 1], style_idx, _second_extra(verdict))
         except QuotaOut:
+            if original is not None:
+                files[i].write_bytes(original)
             print("second character redraw quota exhausted; keeping flags", flush=True)
             break
         except (SystemExit, Exception) as e:
+            if original is not None:
+                files[i].write_bytes(original)
             print(f"second character redraw {i} failed; keeping the flag: {e}", flush=True)
             continue
-        redrawn.append(i)
+        if i not in redrawn:
+            redrawn.append(i)
+        second_done[i] = verdict
         observe([i])
     # main 2026-12-25: "الفلاج لازم يعني حاجة شوفتها". "unverified" means the vision call reported
     # no trait, not that the frame is wrong: the 18Z long carried character_identity on 8 scenes
@@ -315,9 +387,13 @@ def character_fix(ep: dict, style_idx: int) -> None:
     off = {i: v for i, v in verdicts.items()
            if v not in ("clean", "detail") and not str(v).startswith("unverified")}
     unv = sorted(i for i, v in verdicts.items() if str(v).startswith("unverified"))
+    if second_done:
+        print(f"SECOND REDRAW: {len(second_done)} scene(s) drawn again for a named defect: "
+              f"{second_done}", flush=True)
     _record_character_state(verdicts, redrawn,
                             "written design; unresolved scenes flagged" if (off or unv)
-                            else "written design matches", unverified=unv, defects=off)
+                            else "written design matches", unverified=unv, defects=off,
+                            second=second_done)
     if off:
         print(f"CHARACTER IDENTITY FLAG: {off}", flush=True)
     if unv:
