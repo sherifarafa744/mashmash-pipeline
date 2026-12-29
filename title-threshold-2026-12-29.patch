@@ -1,0 +1,107 @@
+diff --git a/pipeline/upload.py b/pipeline/upload.py
+index bb3cbf4..159707f 100644
+--- a/pipeline/upload.py
++++ b/pipeline/upload.py
+@@ -396,6 +396,19 @@ def finalize_title(ep, base: str, en: str):
+                                            ep.get("title_thing"), ep.get("title_thing_en"))
+             _flag_title("using a complete bilingual fallback", "title_fallback")
+         missing = title_pair_matches(base, en)
++        # main 2026-12-29: one missing synonym is not a wrong English half. "croc" for تمساح and
++        # "kitten" for قطة are faithful translations the concept list did not know, and each cost
++        # the channel its English half. The pair is dropped only when two or more concepts are
++        # missing, or when the missing concept is a place - that is what the two real failures of
++        # 27 and 28 Dec looked like (سر and ساعة both missing). A single miss keeps the pair and
++        # says so, so the looseness is visible without losing the half.
++        hard = len(missing) >= 2 or any(m.split("->")[0] in TITLE_PLACE_WORDS for m in missing)
++        if missing and not hard:
++            print(f"title: one concept does not match ({', '.join(missing)}) - keeping the pair",
++                  flush=True)
++            _flag_title("English half kept, one concept does not match: " + ", ".join(missing),
++                        "title_pair_soft")
++            return f"{base.strip()} | {en.strip()}"
+         if missing:
+             print(f"title: the English half does not say what the Arabic half says "
+                   f"({', '.join(missing)}) - publishing the Arabic alone", flush=True)
+diff --git a/tests/test_rescue_slot.py b/tests/test_rescue_slot.py
+index a91fef8..df71c46 100644
+--- a/tests/test_rescue_slot.py
++++ b/tests/test_rescue_slot.py
+@@ -125,7 +125,9 @@ ok(r.noclaim_marker_ref(SLOT) != slot.rescue_marker_ref(SLOT),
+ 
+ # 5c. case (a) really dispatches without force, and writes its marker before the dispatch.
+ # main() reads the real clock, so this drives the evening slot, which is still far away.
+-EVE = "2026-12-29T18:00:00.000Z"
++# main() reads the real clock, so this slot is derived from it: a fixed date would put the test
++# inside the 3h10m window every evening and fail for the wrong reason.
++EVE = slot.iso(dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=12))
+ posted = []
+ 
+ 
+diff --git a/tests/test_title_pair_guard.py b/tests/test_title_pair_guard.py
+index 225d5c8..dab8f0b 100644
+--- a/tests/test_title_pair_guard.py
++++ b/tests/test_title_pair_guard.py
+@@ -79,6 +79,63 @@ ok(upload.title_pair_matches("بسبوسة والفرس النهر", "Basbusa an
+ ok(any(m.startswith("تمساح") for m in upload.title_pair_matches(CROC_AR, "Basbusa in Aswan")),
+    "an English half that names no animal still passed")
+ 
++# main 2026-12-29 (main's decision): one missing synonym keeps the pair and raises a soft flag;
++# two or more, or a missing place, still drops the English half. These four cases are the record:
++# the two real failures of 27 and 28 Dec, and the two faithful halves the old rule threw away.
++import json
++import tempfile
++
++GOOD_AR = "بسبوسة: مين يكشف سر ساعة العتبة بالقاهرة؟"
++GOOD_EN2 = "Basbusa: The Secret of Ataba's Clock"
++CROC_AR2 = "بسبوسة: الحقوا! تمساح نوبي صغير هرب في أسوان! 🐊"
++CROC_EN2 = "Help! A baby croc escaped in Aswan with Basbusa!"
++CAT_AR = "تنقذ بسبوسة قطة السيدة زينب | الجزء 1"
++CAT_EN = "Basbusa saves Sayeda kitten | Part 1"
++
++
++def finalize(ar, en, part_no=None):
++    ep = {"standalone": True, "part_no": part_no, "setting": "القاهرة"}
++    with tempfile.TemporaryDirectory() as tmp:
++        cwd = os.getcwd()
++        os.chdir(tmp)
++        try:
++            out = upload.finalize_title(ep, ar, en)
++            flags = []
++            try:
++                flags = json.loads(open("gate_flags.json", encoding="utf-8").read()).get("flags") or []
++            except OSError:
++                flags = []
++        finally:
++            os.chdir(cwd)
++    return out, flags
++
++
++# a: the 28 Dec failure - two concepts missing - still drops the English half
++out, flags = finalize(GOOD_AR, "Who clears Basbusa in Cairo Market?")
++ok(out == GOOD_AR, f"a two-concept mismatch did not drop the English half: {out}")
++ok("title_pair_dropped" in flags, f"the drop was not flagged: {flags}")
++
++# b: croc - the short form is now known to the concept list, so the pair ships clean
++out, flags = finalize(CROC_AR2, CROC_EN2)
++ok(out == CROC_AR2 + " | " + CROC_EN2, f"the croc pair was not kept: {out}")
++ok("title_pair_dropped" not in flags, f"the croc pair was dropped: {flags}")
++
++# c: kitten - same shape - the pair ships and is flagged soft
++out, flags = finalize(CAT_AR, CAT_EN, part_no=1)
++ok(out == CAT_AR + " | " + CAT_EN, f"the kitten pair was not kept: {out}")
++ok("title_pair_soft" in flags and "title_pair_dropped" not in flags,
++   f"the kitten pair was not flagged soft: {flags}")
++
++# d: a faithful pair ships with no flag at all
++out, flags = finalize(GOOD_AR, GOOD_EN2)
++ok(out == GOOD_AR + " | " + GOOD_EN2, f"a faithful pair was altered: {out}")
++ok(flags == [], f"a faithful pair raised a flag: {flags}")
++
++# e: a missing place is hard, even alone
++out, flags = finalize("بسبوسة والتمساح في أسوان", "Basbusa and the crocodile")
++ok(out == "بسبوسة والتمساح في أسوان", f"a missing place did not drop the English half: {out}")
++ok("title_pair_dropped" in flags, f"the place drop was not flagged: {flags}")
++
+ if fails:
+     print(f"{len(fails)} title-pair assertion(s) failed")
+     raise SystemExit(1)
