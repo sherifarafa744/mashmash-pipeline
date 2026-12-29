@@ -1,0 +1,225 @@
+diff --git a/pipeline/rescue_slot.py b/pipeline/rescue_slot.py
+index 4874002..bbe46af 100644
+--- a/pipeline/rescue_slot.py
++++ b/pipeline/rescue_slot.py
+@@ -1,19 +1,23 @@
+-"""One forced second attempt for a slot whose build died after it took the claim (main 2026-12-28).
++"""One second attempt for a slot whose build died, with or without the claim (main 2026-12-28/29).
+ 
+ On 22 Dec a slot was lost to a VOICE LENGTH STOP fourteen minutes into the build: the run had
+ already taken the durable claim, so every later attempt was refused and the slot published nothing.
+-This rescues exactly that case, and only that case. All five conditions must hold, and any
+-unreadable input counts as a doubt, which means skip:
++On 29 Dec the other half showed up: the 09Z run died IN the claim step on one HTTP 403, so the slot
++had no claim tag and no build, the dispatcher would not fire again because a run already existed for
++the slot, and nothing could recover it.
+ 
+-  1. the slot's claim tag exists and no daily-episode run is active;
+-  2. the run carrying this slot's job ended failure or cancelled (not success, not still running);
+-  3. the episode log has no row for the slot and no reel release exists for it;
+-  4. the slot is still more than 3h30m away;
+-  5. no force-dispatched marker tag exists for the slot.
++Two cases, one dispatch each, and any unreadable input is a doubt, which means skip:
+ 
+-When they hold it dispatches once with force=1 and writes the marker tag in the same breath, so a
+-second rescue of the same slot can never happen. The marker is written before the dispatch and
+-removed again if the dispatch call fails.
++  (b) claim taken: the claim tag exists, the slot's last run ended failure or cancelled, nothing
++      published, the slot is more than 3h10m away, no force-dispatched marker -> dispatch force=1.
++  (a) claim never taken: NO claim tag, the slot's last run ended failure or cancelled, nothing
++      published, the slot is more than 3h10m away, no rescue-noclaim marker -> plain dispatch,
++      no force, because the claim is still free for that run to take.
++
++Both cases also require that no daily-episode run is still queued or running. The marker is written
++before the dispatch and removed again if the dispatch call fails, so a second rescue cannot happen.
++The dispatcher stays as it is - it skips a slot that has any run - so this script is the only thing
++that retries a slot, never both (main 2026-12-29).
+ 
+   python pipeline/rescue_slot.py             # decide and act
+   DRY_RUN=1 python pipeline/rescue_slot.py   # decide and print only
+@@ -43,6 +47,12 @@ def marker_ref(publish_at: str) -> str:
+     return slot.rescue_marker_ref(publish_at)
+ 
+ 
++def noclaim_marker_ref(publish_at: str) -> str:
++    """The once-per-slot guard for case (a). The build never reads this one: nothing is forced."""
++    t = slot.parse(publish_at).astimezone(dt.timezone.utc)
++    return "refs/tags/rescue-noclaim-" + t.strftime("%Y-%m-%d-%H%MZ")
++
++
+ def tag_exists(ref: str):
+     """True/False for a tag ref, None when it could not be read."""
+     try:
+@@ -132,12 +142,12 @@ def decide(now: dt.datetime, publish_at: str):
+     claimed = d.claim_exists(publish_at)
+     if claimed is None:
+         return "skip", "the claim tag could not be read"
+-    if not claimed:
+-        return "skip", "no claim tag - a slot that was never attempted is the dispatcher's job"
+ 
+-    marker = tag_exists(marker_ref(publish_at))
++    # main 2026-12-29: a missing claim is no longer a skip on its own. It selects the other case,
++    # and that case has to earn its dispatch exactly as the forced one does.
++    marker = tag_exists(marker_ref(publish_at) if claimed else noclaim_marker_ref(publish_at))
+     if marker is None:
+-        return "skip", "the force-dispatched marker could not be read"
++        return "skip", "the rescue marker could not be read"
+     if marker:
+         return "skip", "a rescue already ran for this slot"
+ 
+@@ -177,7 +187,10 @@ def decide(now: dt.datetime, publish_at: str):
+     if conclusion not in ("failure", "cancelled"):
+         return "skip", (f"the last run for this slot ended {conclusion or 'without a conclusion'}, "
+                         f"not failure or cancelled")
+-    return "dispatch", f"run {rid} ended {conclusion} after taking the claim ({url})"
++    if claimed:
++        return "dispatch", f"run {rid} ended {conclusion} after taking the claim ({url})"
++    return "dispatch-noclaim", (f"run {rid} ended {conclusion} and never took the claim - "
++                                f"a plain dispatch, no force ({url})")
+ 
+ 
+ def main() -> None:
+@@ -189,16 +202,17 @@ def main() -> None:
+     if verdict == "skip":
+         d.say("SKIP:", reason)
+         return
+-    d.say("RESCUE:", reason)
++    forced = verdict == "dispatch"
++    d.say("RESCUE:" if forced else "RESCUE (claim never taken):", reason)
+     if d.DRY:
+-        d.say("WOULD FORCE-DISPATCH", publish_at)
++        d.say("WOULD FORCE-DISPATCH" if forced else "WOULD DISPATCH", publish_at)
+         return
+ 
+     sha = (os.environ.get("GITHUB_SHA") or "").strip()
+     if not sha:
+         d.say("SKIP: no GITHUB_SHA to hang the marker tag on")
+         return
+-    ref = marker_ref(publish_at)
++    ref = marker_ref(publish_at) if forced else noclaim_marker_ref(publish_at)
+     try:
+         d.api("/git/refs", "POST", {"ref": ref, "sha": sha})
+         d.say("marker written:", ref)
+@@ -207,10 +221,12 @@ def main() -> None:
+             d.say("SKIP: the marker already exists")
+             return
+         raise
++    inputs = {"publish_at": publish_at, "upload_mode": "direct"}
++    if forced:
++        inputs["force"] = "1"
+     try:
+         d.api(f"/actions/workflows/{d.WORKFLOW}/dispatches", "POST",
+-              {"ref": "main", "inputs": {"publish_at": publish_at, "upload_mode": "direct",
+-                                         "force": "1"}})
++              {"ref": "main", "inputs": inputs})
+     except Exception:
+         try:  # the marker must not outlive a dispatch that never happened
+             d.api("/git/refs/" + ref.removeprefix("refs/"), "DELETE")
+@@ -218,7 +234,7 @@ def main() -> None:
+         except Exception as e:
+             d.say("marker could not be removed:", e)
+         raise
+-    d.say("FORCE-DISPATCHED", publish_at)
++    d.say("FORCE-DISPATCHED" if forced else "DISPATCHED", publish_at)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/test_rescue_slot.py b/tests/test_rescue_slot.py
+index a38240f..a91fef8 100644
+--- a/tests/test_rescue_slot.py
++++ b/tests/test_rescue_slot.py
+@@ -35,8 +35,8 @@ def run(rid, status, conclusion, created="2026-12-29T05:01:00Z"):
+             "html_url": f"https://github.com/example/run/{rid}"}
+ 
+ 
+-def decide(now=NOW, claim=True, marker=False, logged=(), release=False, active=False,
+-           runs=None, list_error=None, slot_job=True, feed=None):
++def decide(now=NOW, claim=True, marker=False, noclaim_marker=False, logged=(), release=False,
++           active=False, runs=None, list_error=None, slot_job=True, feed=None):
+     """Drive decide() against a canned GitHub and a canned channel feed.
+ 
+     feed: None = nothing published at the slot, True = an entry inside the window,
+@@ -48,6 +48,8 @@ def decide(now=NOW, claim=True, marker=False, logged=(), release=False, active=F
+             ref = "refs/" + path[len("/git/ref/"):]
+             if marker and "force-dispatched" in ref:
+                 return {"ref": ref}
++            if noclaim_marker and "rescue-noclaim" in ref:
++                return {"ref": ref}
+             if claim and "slot-claim" in ref:
+                 return {"ref": ref}
+             raise urllib.error.HTTPError(path, 404, "not found", None, None)
+@@ -88,9 +90,72 @@ ok(verdict == "skip" and "3h10m" in why, f"a slot 3h away was rescued: {why}")
+ verdict, why = decide(runs=[run(1, "completed", "success")])
+ ok(verdict == "skip" and "not failure or cancelled" in why, f"a successful run was rescued: {why}")
+ 
+-# 5. no claim: that is the dispatcher's slot, not a rescue
++# 5. main 2026-12-29: a claim that was never taken is the other case, not a skip. The 09Z run died
++# INSIDE the claim step on one HTTP 403: no tag, no build, and the dispatcher would not fire again
++# because a run already existed for the slot. Case (a) dispatches WITHOUT force - the claim is still
++# free for that run to take - and carries its own marker.
+ verdict, why = decide(claim=False)
+-ok(verdict == "skip" and "dispatcher" in why, f"a slot with no claim was rescued: {why}")
++ok(verdict == "dispatch-noclaim" and "never took the claim" in why,
++   f"a slot whose claim step died was not rescued: {why}")
++
++# 5b. every guard holds for case (a) too, and each case has its own marker
++verdict, why = decide(claim=False, noclaim_marker=True)
++ok(verdict == "skip" and "rescue already ran" in why,
++   f"the no-claim marker did not stop a second rescue: {why}")
++verdict, why = decide(claim=False, runs=[run(1, "completed", "success")])
++ok(verdict == "skip" and "not failure or cancelled" in why,
++   f"a successful no-claim run was rescued: {why}")
++verdict, why = decide(claim=False, runs=[])
++ok(verdict == "skip" and "no run carries" in why,
++   f"a slot with no run at all was dispatched by the rescue: {why}")
++verdict, why = decide(claim=False, release=True)
++ok(verdict == "skip" and "release exists" in why, f"a published no-claim slot was rescued: {why}")
++verdict, why = decide(claim=False, feed=True)
++ok(verdict == "skip" and "feed already has a video" in why,
++   f"a no-claim slot already in the feed was rescued: {why}")
++verdict, why = decide(claim=False, now=NEAR)
++ok(verdict == "skip" and "3h10m" in why, f"a no-claim slot 3h away was rescued: {why}")
++verdict, why = decide(claim=False, marker=True)
++ok(verdict == "dispatch-noclaim",
++   f"the forced case's marker blocked a no-claim rescue, but they are separate markers: {why}")
++ok(r.noclaim_marker_ref(SLOT) == "refs/tags/rescue-noclaim-2026-12-29-0900Z",
++   f"the no-claim marker ref format changed: {r.noclaim_marker_ref(SLOT)}")
++ok(r.noclaim_marker_ref(SLOT) != slot.rescue_marker_ref(SLOT),
++   "the two rescue cases share one marker")
++
++# 5c. case (a) really dispatches without force, and writes its marker before the dispatch.
++# main() reads the real clock, so this drives the evening slot, which is still far away.
++EVE = "2026-12-29T18:00:00.000Z"
++posted = []
++
++
++def api_capture(path, method="GET", data=None):
++    if method == "POST" and path == "/git/refs":
++        posted.append(("ref", data["ref"]))
++        return {}
++    if method == "POST" and "dispatches" in path:
++        posted.append(("dispatch", data["inputs"]))
++        return {}
++    if path.startswith("/actions/workflows/daily.yml/runs"):
++        return {"workflow_runs": [run(1, "completed", "failure")]}
++    if path.startswith("/actions/runs/"):
++        return {"jobs": [{"name": f"episode {EVE}"}]}
++    raise urllib.error.HTTPError(path, 404, "not found", None, None)
++
++
++d.api = api_capture
++d.logged_slots = lambda: set()
++d.say = lambda *a, **k: None
++d.DRY = False
++r.feed_published_near = lambda slot_: False
++os.environ["GITHUB_SHA"] = "a" * 40
++os.environ["SLOT"] = EVE
++r.main()
++ok(posted and posted[0][0] == "ref" and "rescue-noclaim" in posted[0][1],
++   f"case (a) did not write its marker before dispatching: {posted}")
++ok(len(posted) > 1 and posted[1][0] == "dispatch" and "force" not in posted[1][1],
++   f"case (a) forced a build instead of a plain dispatch: {posted}")
++os.environ.pop("SLOT", None)
+ 
+ # 6. it published: an episode-log row or a reel release both stop it
+ verdict, why = decide(logged=[SLOT])
