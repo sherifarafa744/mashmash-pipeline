@@ -1,0 +1,75 @@
+diff --git a/pipeline/slot.py b/pipeline/slot.py
+index 916d23d..3e83db9 100644
+--- a/pipeline/slot.py
++++ b/pipeline/slot.py
+@@ -9,7 +9,7 @@ equal to the next slot, so GitHub scheduler delays never move the publish time.
+                                                 already served this target slot
+ Lead: build fires start ~4h30 before a slot (4 and 16 UTC); a fire targets the first slot more than BUFFER away.
+ """
+-import datetime as dt, json, os, pathlib, sys, urllib.request
++import datetime as dt, json, os, pathlib, sys, time, urllib.request
+ 
+ # Sherif 2026-12-06: two slots a day, 11:00 and 20:00 Cairo; 12Z/15Z retired so the image
+ # quota goes to the long slot.
+@@ -114,6 +114,9 @@ def marker_exists(ref: str) -> bool:
+         return False
+ 
+ 
++CLAIM_RETRY_S = 30
++
++
+ def claim(publish_at: str, sha: str) -> bool:
+     # Create, don't update. GitHub atomically refuses an existing ref even if a run
+     # outside the normal concurrency path is racing. Leave the ref after failure.
+@@ -123,24 +126,43 @@ def claim(publish_at: str, sha: str) -> bool:
+     url = f"{base}/repos/{os.environ['GITHUB_REPOSITORY']}/git"
+     headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
+-    try:
++
++    def post():
+         req = urllib.request.Request(url + "/refs", data=json.dumps({"ref": ref, "sha": sha}).encode(),
+                                      headers=headers, method="POST")
+         with urllib.request.urlopen(req, timeout=30) as res:
+             if res.status == 201:
+                 return True
+             raise RuntimeError(f"unexpected ref creation status {res.status}")
++
++    def retryable(err) -> bool:
++        # 422 means the ref already exists: a definite answer, checked below, never retried.
++        if isinstance(err, HTTPError):
++            return err.code in (403, 429) or err.code >= 500
++        return True  # a transport error or a timeout: the write may or may not have landed
++
++    try:
++        return post()
+     except (HTTPError, URLError, TimeoutError) as err:
+-        # An uncertain write is not retried. A confirmed existing ref always skips,
+-        # even if it was created by this request before a network failure.
+-        req = urllib.request.Request(url + "/ref/" + ref.removeprefix("refs/"), headers=headers)
++        first = err
++    # main 2026-12-29: one retry, 30s later, before the claim counts as failed. The 09Z
++    # attempt died on a single HTTP 403 from this endpoint at 05:34Z and cost the slot its
++    # whole build. If the first request did land, the retry gets a 422 and the verification
++    # below reads the ref and skips - still exactly one attempt.
++    if retryable(first):
++        time.sleep(CLAIM_RETRY_S)
+         try:
+-            with urllib.request.urlopen(req, timeout=30) as res:
+-                if json.load(res).get("ref") == ref:
+-                    return False
++            return post()
+         except (HTTPError, URLError, TimeoutError):
+             pass
+-        raise RuntimeError(f"slot claim unverified; not starting a build: {err}") from err
++    req = urllib.request.Request(url + "/ref/" + ref.removeprefix("refs/"), headers=headers)
++    try:
++        with urllib.request.urlopen(req, timeout=30) as res:
++            if json.load(res).get("ref") == ref:
++                return False
++    except (HTTPError, URLError, TimeoutError):
++        pass
++    raise RuntimeError(f"slot claim unverified; not starting a build: {first}") from first
+ 
+ 
+ def finale_for(cfg, arc, ep):
