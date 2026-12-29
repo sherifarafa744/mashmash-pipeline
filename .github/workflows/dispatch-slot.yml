@@ -6,8 +6,14 @@ name: dispatch-slot
 # manual one (publish_at pinned to the slot, upload_mode=direct, no force, no gate).
 on:
   schedule:
-    - cron: '50 4 * * *'
-    - cron: '50 13 * * *'
+    # main 2026-12-29: GitHub delivered the 13:50Z cron at 23:32Z (9h42m late), so one fire is not
+    # enough. These keep firing across the useful window for each slot - a dispatch is only useful
+    # while the slot is still ~4h away, so 04:50-05:59Z for 09Z and 13:50-14:59Z for 18Z. Every
+    # fire re-reads the claim, the log and the run list, so a late one simply skips.
+    - cron: '50,55,59 4 * * *'
+    - cron: '*/10 5 * * *'
+    - cron: '50,55,59 13 * * *'
+    - cron: '*/10 14 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
