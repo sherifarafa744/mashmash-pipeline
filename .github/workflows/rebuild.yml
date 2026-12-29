@@ -28,6 +28,11 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      # main 2026-12-29: a hand tool must not publish into a slot that already published.
+      - name: refuse a slot that already published
+        env:
+          PUBLISH_AT: 2026-11-27T18:00:00.000Z
+        run: python3 pipeline/published_guard.py
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
       - name: restore arc2 state to part 3 and set flags
         run: |
