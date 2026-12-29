@@ -1,0 +1,332 @@
+diff --git a/pipeline/gen_images.py b/pipeline/gen_images.py
+index 068b442..2c5c032 100644
+--- a/pipeline/gen_images.py
++++ b/pipeline/gen_images.py
+@@ -12,7 +12,7 @@ scenes are checked with one Gemini vision call and the offending scenes are
+ regenerated with a sharper instruction, up to three rounds. The final
+ charcheck.py gate still runs before publish.
+ """
+-import base64, json, os, pathlib, sys, time, urllib.error, urllib.request
++import base64, json, os, pathlib, re, sys, time, urllib.error, urllib.request
+ sys.path.insert(0, str(pathlib.Path(__file__).parent))
+ import character
+ from character import (image_prompt, build_prompt, scene_description, SHOTS,
+@@ -27,7 +27,69 @@ ONE_CAT = ("IMPORTANT: exactly ONE cat in this image - no second cat, no kitten,
+            "duplicate of Basbusa, no other orange animal anywhere in the frame.")
+ 
+ # main 2026-12-24: a scene that came back holding a crowd gets one extra draw for the count.
+-MAX_CROWD_REDRAW = 2
++# main 2026-12-29: that extra draw now covers ANY named defect, not only a crowd.
++MAX_SECOND_REDRAW = 2
++
++
++def _verdict_defects(verdict) -> list:
++    """The named defects in a scene's verdict, or an empty list.
++
++    identity_issues writes "key=value" ("eyes=green", "legs=5") and a crowd writes
++    "expected one cat, saw 3"; a detail insert writes "a cat in an object insert".
++    """
++    v = str(verdict or "")
++    if v.startswith("off-model: "):
++        return [p.strip() for p in v[len("off-model: "):].split(",") if p.strip()]
++    if v.startswith("detail: "):
++        return [v[len("detail: "):].strip()]
++    return []
++
++
++def _second_extra(verdict) -> str:
++    """The second draw's instruction, naming the defect the check reported (main 2026-12-29).
++
++    "التعليمات تسمّي العيب نفسه": a draw that only says "try again" comes back with the same
++    eyes. Every defect the check can name gets its own sentence here.
++    """
++    v = str(verdict or "")
++    says = []
++    if "expected one cat" in v:
++        says.append("ONE CAT ONLY. The frame holds exactly one cat: Basbusa, the small orange "
++                    "kitten with the cream muzzle, amber irises and blue scarf. No second cat, "
++                    "no kitten, no extra orange animal anywhere in the frame, not even small or "
++                    "partly hidden. Any other character is the black crow Ghorab, or a seagull.")
++    m = re.search(r"eyes=(\w+)", v)
++    if m and m.group(1).lower() not in ("amber",):
++        says.append(f"The eyes were drawn {m.group(1)}; Basbusa's irises are AMBER. Draw round "
++                    "amber irises, both eyes the same colour.")
++    m = re.search(r"eyes_count=(\d+)", v)
++    if m:
++        says.append(f"The face carried {m.group(1)} eyes. A cat has exactly TWO eyes: draw "
++                    "exactly two, and nothing else that reads as an eye.")
++    m = re.search(r"legs=(\d+)", v)
++    if m:
++        says.append(f"{m.group(1)} legs were visible. A cat has four legs and paws: draw four.")
++    m = re.search(r"coat=(\w+)", v)
++    if m:
++        says.append(f"The coat was drawn {m.group(1)}; Basbusa is an orange/ginger kitten with a "
++                    "cream muzzle and a cream belly.")
++    if "scarf=False" in v:
++        says.append("Basbusa wears her BLUE scarf around her neck in this frame.")
++    m = re.search(r"muzzle=(\w+)", v)
++    if m:
++        says.append(f"The muzzle was drawn {m.group(1)}; it must be CREAM.")
++    m = re.search(r"belly=(\w+)", v)
++    if m:
++        says.append(f"The belly was drawn {m.group(1)}; it must be CREAM.")
++    m = re.search(r"fur=(\w+)", v)
++    if m:
++        says.append(f"The fur read {m.group(1)}; keep the fixed cartoon cat design, not real fur.")
++    if "cat in an object insert" in v:
++        says.append("Draw the object alone as a still life: NO character, NO cat, no Basbusa, "
++                    "nothing alive in the frame. " + INSERT_REFRAME)
++    if not says:
++        says.append("Fix this defect and keep the rest of the frame as it is: " + v)
++    return " ".join(says)
+ 
+ 
+ class QuotaOut(Exception):
+@@ -200,7 +262,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
+ 
+ 
+ def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
+-                            unverified=None, defects=None) -> None:
++                            unverified=None, defects=None, second=None) -> None:
+     """Record the per-scene character verdict for the rest of the build (main 2026-12-12).
+ 
+     A redraw that comes back with two Basbusas used to leave no trace: the log claimed the set
+@@ -213,7 +275,8 @@ def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
+             json.dumps({"verdicts": {str(k): v for k, v in verdicts.items()},
+                         "redrawn": redrawn or [], "note": note,
+                         "unverified": unverified or [],
+-                        "defects": {str(k): v for k, v in (defects or {}).items()}},
++                        "defects": {str(k): v for k, v in (defects or {}).items()},
++             "second_redraw": {str(k): v for k, v in (second or {}).items()}},
+                        ensure_ascii=False, indent=2),
+             encoding="utf-8")
+     except Exception as e:  # never fail a build over bookkeeping
+@@ -289,25 +352,34 @@ def character_fix(ep: dict, style_idx: int) -> None:
+     # رسمه". Tonight's long opened on THREE orange cats (two extras plus Basbusa) and published:
+     # the one redraw had already been spent, or it came back with the crowd again. A crowd in a
+     # scene that holds Basbusa gets one more draw, with the count said first and the extras named.
+-    crowd = [i for i in redrawn if "expected one cat" in str(verdicts.get(i))]
+-    crowd += [i for i in sorted(verdicts)
+-              if "expected one cat" in str(verdicts.get(i)) and i not in redrawn]
+-    for i in crowd[:MAX_CROWD_REDRAW]:
+-        print(f"character check: scene {i} holds more than one cat ({verdicts.get(i)}); "
+-              "one more draw for the count", flush=True)
+-        extra = ("ONE CAT ONLY. The frame holds exactly one cat: Basbusa, the small orange kitten "
+-                 "with the cream muzzle, amber irises and blue scarf. No second cat, no kitten, "
+-                 "no extra orange animal anywhere in the frame, not even small or partly hidden. "
+-                 "Any other character is the black crow Ghorab, or a seagull.")
++    # main 2026-12-29: "نفّذ توسيع المحاولة التانية لأي عيب مُسمّى (العيون وغيرها)، والتعليمات
++    # تسمّي العيب نفسه". Tonight's 18Z long published scene 6 with green eyes while 0.97s, 13.0s
++    # and the cover were amber: the one redraw had been spent and the second draw only ever ran
++    # for a cat count, so "eyes=green" was reported and never repaired. Any named defect now gets
++    # the second draw, its instruction names the defect, and a failed draw restores the original.
++    second = [(i, str(v)) for i, v in sorted(verdicts.items()) if _verdict_defects(v)]
++    # a crowd is the most visible defect, so it keeps the front of the queue
++    second.sort(key=lambda t: (0 if "expected one cat" in t[1] else 1, t[0]))
++    second_done = {}
++    for i, verdict in second[:MAX_SECOND_REDRAW]:
++        print(f"character check: scene {i} still off-model ({verdict}); "
++              "one more draw naming the defect", flush=True)
++        original = files[i].read_bytes() if files[i].exists() else None
+         try:
+-            gen_one(i, ep["scenes"][i - 1], style_idx, extra)
++            gen_one(i, ep["scenes"][i - 1], style_idx, _second_extra(verdict))
+         except QuotaOut:
++            if original is not None:
++                files[i].write_bytes(original)
+             print("second character redraw quota exhausted; keeping flags", flush=True)
+             break
+         except (SystemExit, Exception) as e:
++            if original is not None:
++                files[i].write_bytes(original)
+             print(f"second character redraw {i} failed; keeping the flag: {e}", flush=True)
+             continue
+-        redrawn.append(i)
++        if i not in redrawn:
++            redrawn.append(i)
++        second_done[i] = verdict
+         observe([i])
+     # main 2026-12-25: "الفلاج لازم يعني حاجة شوفتها". "unverified" means the vision call reported
+     # no trait, not that the frame is wrong: the 18Z long carried character_identity on 8 scenes
+@@ -315,9 +387,13 @@ def character_fix(ep: dict, style_idx: int) -> None:
+     off = {i: v for i, v in verdicts.items()
+            if v not in ("clean", "detail") and not str(v).startswith("unverified")}
+     unv = sorted(i for i, v in verdicts.items() if str(v).startswith("unverified"))
++    if second_done:
++        print(f"SECOND REDRAW: {len(second_done)} scene(s) drawn again for a named defect: "
++              f"{second_done}", flush=True)
+     _record_character_state(verdicts, redrawn,
+                             "written design; unresolved scenes flagged" if (off or unv)
+-                            else "written design matches", unverified=unv, defects=off)
++                            else "written design matches", unverified=unv, defects=off,
++                            second=second_done)
+     if off:
+         print(f"CHARACTER IDENTITY FLAG: {off}", flush=True)
+     if unv:
+diff --git a/tests/test_character_second_redraw.py b/tests/test_character_second_redraw.py
+new file mode 100644
+index 0000000..863832b
+--- /dev/null
++++ b/tests/test_character_second_redraw.py
+@@ -0,0 +1,133 @@
++"""The second character draw covers any named defect, and names it (main 2026-12-29).
++
++"نفّذ توسيع المحاولة التانية لأي عيب مُسمّى (العيون وغيرها)، والتعليمات تسمّي العيب نفسه."
++Tonight's 18Z long published scene 6 with green eyes while 0.97s, 13.0s and the cover were amber:
++the one redraw had been spent and the second draw only ever ran for a cat count, so the defect was
++reported and never repaired. The controls are unchanged: a failed draw restores the original, the
++second draws are recorded for the report, and the slot is never delayed.
++"""
++import json
++import os
++import pathlib
++import shutil
++import sys
++import types
++
++os.environ.setdefault("CF_ACCOUNT_ID", "test")
++os.environ.setdefault("CF_API_TOKEN", "test")
++sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline"))
++import charcheck  # noqa: E402
++import gen_images as gi  # noqa: E402
++
++fails = []
++
++
++def ok(cond, msg):
++    if not cond:
++        fails.append(msg)
++        print("FAIL:", msg)
++
++
++TMP = pathlib.Path("/tmp/character_second_redraw_test")
++shutil.rmtree(TMP, ignore_errors=True)
++(TMP / "scenes").mkdir(parents=True)
++for i in range(1, 4):
++    (TMP / "scenes" / f"scene{i}.png").write_bytes(b"x")
++gi.ROOT = TMP
++
++ONE = [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": True,
++        "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]
++GREEN = [dict(ONE[0], eyes="green")]
++THREE_EYES = [dict(ONE[0], eyes_count=3)]
++
++state = {"gen": [], "fail_second": False}
++counts = {}
++
++
++class QuotaOut(Exception):
++    pass
++
++
++def gen_one(sn, sc, style_idx, extra):
++    counts[sn] = counts.get(sn, 0) + 1
++    state["gen"].append((sn, extra))
++    if state["fail_second"] and counts[sn] >= 2:
++        (TMP / "scenes" / f"scene{sn}.png").write_bytes(b"half-drawn")
++        raise RuntimeError("model died mid-draw")
++
++
++def install(seq):
++    """seq[scene] = the cat list each successive look at that scene returns."""
++    q = {sn: list(v) for sn, v in seq.items()}
++
++    def vision_rows(imgs, surprise=""):
++        out = []
++        for sn, _ in imgs:
++            cats = q[sn].pop(0) if q.get(sn) else ONE
++            out.append({"scene": sn, "cats": cats, "orange_cats": len(cats)})
++        return out
++
++    charcheck.vision_rows = vision_rows
++
++
++EP = {"silent": True,
++      "scenes": [{"caption": "c", "shot": "wide", "image_prompt": "p"} for _ in range(3)]}
++sys.modules["gen_images"] = types.SimpleNamespace(QuotaOut=QuotaOut, gen_one=gen_one)
++gi.QuotaOut = QuotaOut
++gi.gen_one = gen_one
++
++
++def run(seq, fail_second=False):
++    state["gen"] = []
++    state["fail_second"] = fail_second
++    counts.clear()
++    for i in range(1, 4):
++        (TMP / "scenes" / f"scene{i}.png").write_bytes(b"x")
++    install(seq)
++    gi.character_fix(EP, 0)
++    saved = json.loads((TMP / "scenes" / "character_state.json").read_text(encoding="utf-8"))
++    return [sn for sn, _ in state["gen"]], saved
++
++
++# 1. green eyes come back green on the one redraw, so the second draw runs and names the eyes
++draws, saved = run({1: [GREEN, GREEN, ONE]})
++ok(draws.count(1) == 2, f"the green-eyed scene was not drawn twice: {draws}")
++second = [e for sn, e in state["gen"] if sn == 1][-1]
++ok("AMBER" in second, f"the second draw does not name the eyes: {second!r}")
++ok("green" in second.lower(), f"the second draw does not name what it saw: {second!r}")
++ok(saved.get("verdicts", {}).get("1") == "clean",
++   f"the repaired scene did not end up clean: {saved.get('verdicts')}")
++
++# 2. the second draw is recorded for the report
++ok(saved.get("second_redraw", {}).get("1") == "off-model: eyes=green",
++   f"the second draw is not in the state file: {saved.get('second_redraw')}")
++ok(1 in saved.get("redrawn", []), f"the redrawn scene is missing from redrawn: {saved.get('redrawn')}")
++
++# 3. a failed second draw restores the original image and keeps the flag
++draws, saved = run({1: [GREEN, GREEN, GREEN]}, fail_second=True)
++ok((TMP / "scenes" / "scene1.png").read_bytes() == b"x",
++   "a failed second draw did not restore the original image")
++ok("eyes=green" in str(saved.get("verdicts", {}).get("1")),
++   f"a failed second draw lost the flag: {saved.get('verdicts')}")
++
++# 4. any named defect counts, not only a crowd: a three-eyed cat is drawn again too
++draws, saved = run({2: [THREE_EYES, THREE_EYES, ONE]})
++ok(draws.count(2) == 2, f"the three-eyed scene was not drawn twice: {draws}")
++second = [e for sn, e in state["gen"] if sn == 2][-1]
++ok("TWO eyes" in second, f"the second draw does not name the eye count: {second!r}")
++
++# 5. the second draws stay capped, so a bad night cannot run the image quota dry
++draws, saved = run({1: [GREEN, GREEN, GREEN], 2: [GREEN, GREEN, GREEN], 3: [GREEN, GREEN, GREEN]})
++twice = sorted(sn for sn in (1, 2, 3) if draws.count(sn) >= 2)
++ok(len(twice) == 2, f"the second draws are not capped at two scenes: {draws}")
++ok(sorted(saved.get("second_redraw", {})) == ["1", "2"],
++   f"the wrong scenes got the second draw: {saved.get('second_redraw')}")
++
++# 6. a clean set is never drawn again
++draws, saved = run({})
++ok(draws == [], f"a clean set was redrawn: {draws}")
++
++print("character second redraw: 9 checks")
++if fails:
++    raise SystemExit(f"{len(fails)} FAILED")
++print("OK")
+diff --git a/tests/test_identity_and_closing.py b/tests/test_identity_and_closing.py
+index 12e9b30..eebf71c 100644
+--- a/tests/test_identity_and_closing.py
++++ b/tests/test_identity_and_closing.py
+@@ -47,15 +47,19 @@ with TemporaryDirectory() as tmp:
+     first += [dict(scene=5, cats=[cat])]
+     second = [dict(scene=i, cats=[cat]) for i in (1, 2, 3)]
+     second += [dict(scene=4, cats=[dict(cat, fur='realistic')])]
++    # main 2026-12-29: scene 4 is still off-model after its one redraw, so the second draw runs
++    # for it (a named defect, not only a crowd) and this is what it comes back with.
++    third = [dict(scene=4, cats=[cat])]
+     with patch.object(gen_images, 'ROOT', root), patch.object(gen_images, 'gen_one') as redraw, \
+-         patch.object(charcheck, 'vision_rows', side_effect=[first, second]) as vision:
++         patch.object(charcheck, 'vision_rows', side_effect=[first, second, third]) as vision:
+         gen_images.character_fix({'scenes': scenes}, 0)
+-    assert [c.args[0] for c in redraw.call_args_list] == [1, 2, 3, 4]
++    assert [c.args[0] for c in redraw.call_args_list] == [1, 2, 3, 4, 4]
+     assert [i for i, _ in vision.call_args_list[1].args[0]] == [1, 2, 3, 4]
++    assert [i for i, _ in vision.call_args_list[2].args[0]] == [4]
+     state = json.loads((root / 'scenes' / 'character_state.json').read_text())
+     assert state['redrawn'] == [1, 2, 3, 4]
+-    assert [state['verdicts'][str(i)] for i in (1, 2, 3, 5)] == ['clean'] * 4
+-    assert state['verdicts']['4'].startswith('off-model')
++    assert [state['verdicts'][str(i)] for i in (1, 2, 3, 4, 5)] == ['clean'] * 5
++    assert state['second_redraw'] == {'4': 'off-model: fur=realistic'}
+     assert state['verdicts']['6'].startswith('unverified')
+     assert state['verdicts']['7'] == 'detail'
+ 
