@@ -2,12 +2,13 @@ name: rescue-slot
 # main 2026-12-28: a slot whose build died AFTER taking the durable claim had no way back - the
 # 22 Dec slot was lost to a VOICE LENGTH STOP fourteen minutes in. This fires five times inside
 # each build window and force-dispatches exactly one rescue when all five conditions hold (see
-# pipeline/rescue_slot.py). Any doubt is a skip. The marker tag force-dispatched-<slot> makes a
+# pipeline/rescue_slot.py), including that the channel feed shows nothing published at the
+# slot. Any doubt is a skip. The marker tag force-dispatched-<slot> makes a
 # second rescue of the same slot impossible.
 on:
   schedule:
-    - cron: '10,15,20,25 5 * * *'
-    - cron: '10,15,20,25 14 * * *'
+    - cron: '10,15,20,25,35,45 5 * * *'
+    - cron: '10,15,20,25,35,45 14 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
