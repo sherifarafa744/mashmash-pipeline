@@ -125,7 +125,9 @@ ok(r.noclaim_marker_ref(SLOT) != slot.rescue_marker_ref(SLOT),
 
 # 5c. case (a) really dispatches without force, and writes its marker before the dispatch.
 # main() reads the real clock, so this drives the evening slot, which is still far away.
-EVE = "2026-12-29T18:00:00.000Z"
+# main() reads the real clock, so this slot is derived from it: a fixed date would put the test
+# inside the 3h10m window every evening and fail for the wrong reason.
+EVE = slot.iso(dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=12))
 posted = []
 
 

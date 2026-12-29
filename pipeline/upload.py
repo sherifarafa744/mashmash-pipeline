@@ -396,6 +396,19 @@ def finalize_title(ep, base: str, en: str):
                                            ep.get("title_thing"), ep.get("title_thing_en"))
             _flag_title("using a complete bilingual fallback", "title_fallback")
         missing = title_pair_matches(base, en)
+        # main 2026-12-29: one missing synonym is not a wrong English half. "croc" for تمساح and
+        # "kitten" for قطة are faithful translations the concept list did not know, and each cost
+        # the channel its English half. The pair is dropped only when two or more concepts are
+        # missing, or when the missing concept is a place - that is what the two real failures of
+        # 27 and 28 Dec looked like (سر and ساعة both missing). A single miss keeps the pair and
+        # says so, so the looseness is visible without losing the half.
+        hard = len(missing) >= 2 or any(m.split("->")[0] in TITLE_PLACE_WORDS for m in missing)
+        if missing and not hard:
+            print(f"title: one concept does not match ({', '.join(missing)}) - keeping the pair",
+                  flush=True)
+            _flag_title("English half kept, one concept does not match: " + ", ".join(missing),
+                        "title_pair_soft")
+            return f"{base.strip()} | {en.strip()}"
         if missing:
             print(f"title: the English half does not say what the Arabic half says "
                   f"({', '.join(missing)}) - publishing the Arabic alone", flush=True)
