@@ -310,7 +310,7 @@ TITLE_CONCEPT_WORDS = {
     "عجلة": ("wheel",),
     "فرن": ("oven", "bakery"),
     "مصباح": ("lamp",),
-    "تمساح": ("crocodile",),
+    "تمساح": ("crocodile", "crocodiles", "croc"),
     "غراب": ("crow", "ghorab"),
     "عصفور": ("bird", "sparrow"),
     "سمكة": ("fish",),
@@ -331,12 +331,33 @@ TITLE_PLACE_WORDS = {
 }
 
 
+def _says_word(low: str, equivalents) -> bool:
+    """True when the English half names this concept, allowing a short form of the same word.
+
+    main 2026-12-29: "croc" for "crocodile" dropped a correct English half on the 09Z Short
+    (Og-xMB--7Hk published Arabic-only). An English word that starts with the first four letters
+    of the equivalent now counts - croc/crocodile, dino/dinosaur, hippo/hippopotamus - and the
+    rule only applies when the equivalent is itself at least four letters, so "cat" and "key"
+    keep their exact match and "catalog" cannot stand in for "cat".
+    """
+    if any(e in low for e in equivalents):
+        return True
+    words = re.findall(r"[a-z']+", low)
+    for e in equivalents:
+        if len(e) < 4:
+            continue
+        stem = e[:4]
+        if any(len(w) >= 4 and w[:4] == stem for w in words):
+            return True
+    return False
+
+
 def title_pair_matches(ar: str, en: str) -> list:
     """Concepts the Arabic half names that the English half does not (empty list = it matches)."""
     low = (en or "").lower()
     missing = []
     for word, equivalents in {**TITLE_CONCEPT_WORDS, **TITLE_PLACE_WORDS}.items():
-        if word in (ar or "") and not any(e in low for e in equivalents):
+        if word in (ar or "") and not _says_word(low, equivalents):
             missing.append(f"{word}->{equivalents[0]}")
     return missing
 

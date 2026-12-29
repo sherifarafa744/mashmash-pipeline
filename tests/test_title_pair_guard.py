@@ -65,6 +65,20 @@ title, desc = upload.snippet(ep)
 ok(desc.lower().count("kevin macleod") == 0,
    f"the description repeats the music credit: {desc!r}")
 
+# 5. main 2026-12-29: the 09Z Short published Arabic-only because its correct English half said
+# "croc" where the concept list only knew "crocodile". A short form of the same word now matches,
+# on the first four letters, so dino/dinosaur and hippo/hippopotamus cannot fall the same way.
+CROC_AR = "بسبوسة: الحقوا! تمساح نوبي صغير هرب في أسوان! 🐊"
+CROC_EN = "Help! A baby croc escaped in Aswan with Basbusa!"
+ok(upload.title_pair_matches(CROC_AR, CROC_EN) == [],
+   f"the croc Short's own pair is still rejected: {upload.title_pair_matches(CROC_AR, CROC_EN)}")
+ok(upload.title_pair_matches("بسبوسة ودينو صغير", "Basbusa and a baby dino") == [],
+   "a short form of dinosaur was rejected")
+ok(upload.title_pair_matches("بسبوسة والفرس النهر", "Basbusa and the hippo") == [],
+   "a short form of hippopotamus was rejected")
+ok(any(m.startswith("تمساح") for m in upload.title_pair_matches(CROC_AR, "Basbusa in Aswan")),
+   "an English half that names no animal still passed")
+
 if fails:
     print(f"{len(fails)} title-pair assertion(s) failed")
     raise SystemExit(1)

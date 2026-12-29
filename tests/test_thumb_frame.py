@@ -192,6 +192,50 @@ if shutil.which("ffmpeg"):
 else:
     print("thumbnail matching crop: ffmpeg absent, end-to-end check skipped")
 
+# main 2026-12-29: the cover must show the episode's new element when the cover check accepts it.
+# The 09Z Short's cover was Basbusa's shocked face at a basket with no crocodile in it.
+EP_HOOK = {
+    "surprise": "تمساح نوبي صغير يركب قلة فخارية في حارة أسوان",
+    "scenes": [
+        {"caption": "تمساح نوبي صغير على رأس القطة", "shot": "wide",
+         "image_prompt": "Visual surprise: a tiny baby crocodile sits on the cat's head"},
+        {"caption": "التمساح النوبي الصغير بيمشي جنب السلال", "shot": "detail",
+         "image_prompt": "the croc by baskets"},
+        {"caption": "بسبوسة وجدت الخرزة", "shot": "over-shoulder", "image_prompt": "Basbusa finds a bead"},
+        {"caption": "بسبوسة اكتشفت الغراب", "shot": "reaction", "image_prompt": "Basbusa's shocked face"},
+        {"caption": "التمساح يلعب بالخاتم", "shot": "low-angle", "image_prompt": "the croc plays with a ring"},
+    ],
+}
+gt._character_verdicts = lambda: {"1": "unverified: muzzle", "4": "unverified: muzzle"}
+ok(gt._hook_scene(EP_HOOK) == 1, f"the marked surprise scene was not the hook: {gt._hook_scene(EP_HOOK)}")
+ok(gt._cover_order(EP_HOOK, 4) == [1, 4], f"the new element does not go first: {gt._cover_order(EP_HOOK, 4)}")
+ok(gt._cover_order(EP_HOOK, 1) == [1], "the order changed when the old pick was already the hook")
+
+# an off-model scene is never the hook, and the caption overlap takes over
+gt._character_verdicts = lambda: {"1": "off-model: eyes=green"}
+ok(gt._hook_scene(EP_HOOK) == 2,
+   f"an off-model surprise scene was still the hook: {gt._hook_scene(EP_HOOK)}")
+ok(gt._cover_order(EP_HOOK, 4) == [2, 4], "the fallback hook scene was not tried first")
+
+# nothing names the new element: no hook, no reordering
+gt._character_verdicts = lambda: {}
+EP_PLAIN = {"surprise": "بيضة ذهبية لامعة في السوق", "scenes": [
+    {"caption": "بسبوسة تمشي في السوق", "shot": "wide", "image_prompt": "Basbusa walks"},
+    {"caption": "بسبوسة تنظر", "shot": "reaction", "image_prompt": "Basbusa looks"},
+]}
+ok(gt._hook_scene(EP_PLAIN) is None, f"a scene with no new element was called the hook: {gt._hook_scene(EP_PLAIN)}")
+ok(gt._cover_order(EP_PLAIN, 2) == [2], "the order changed with no new element")
+
+# the veto: the new-element scene is used only when the cover check accepts it
+cands = [(__import__("pathlib").Path("/tmp/one.jpg"), 1.0, 9.0)]
+NO = [{"frame": 1, "subject": "wide", "face": False, "cover": False}]
+YES = [{"frame": 1, "subject": "large", "face": True, "cover": True}]
+ok(gt._choose_cover(cands, NO, True) is None, "a rejected new-element frame was used anyway")
+ok(gt._choose_cover(cands, None, True) is None, "an unjudged new-element frame was used anyway")
+ok(gt._choose_cover(cands, YES, True) == cands[0], "an accepted new-element frame was not used")
+ok(gt._choose_cover(cands, NO, False) == cands[0],
+   "the old lenient fallback (crispest) stopped working")
+
 if fails:
     print(f"{len(fails)} thumbnail-frame assertion(s) failed")
     raise SystemExit(1)

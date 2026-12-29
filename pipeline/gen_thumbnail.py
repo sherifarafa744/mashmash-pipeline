@@ -3,7 +3,7 @@
 drawtext does not shape Arabic; burning a one-line ASS does. Requires the
 channel to be phone-verified for thumbnails.set to succeed (upload.py).
 """
-import json, os, pathlib, subprocess, sys, textwrap
+import json, os, pathlib, re, subprocess, sys, textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTDIR = "/usr/share/fonts/truetype/noto"
@@ -59,6 +59,65 @@ def choose_scene(preferred: int, n: int, clean, labels: dict, want):
         if on_style:
             return preferred if preferred in on_style else on_style[0]
     return preferred if preferred in cands else cands[0]
+
+
+def _off_model_scenes(ep) -> set:
+    """Scenes the character check called off-model: they never become the cover."""
+    out = set()
+    for s, v in (_character_verdicts() or {}).items():
+        if not str(v or "").strip().lower().startswith("off-model"):
+            continue
+        try:
+            out.add(int(s))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _hook_scene(ep):
+    """The scene that shows the episode's new element, or None (main 2026-12-29).
+
+    The 09Z Short's cover was Basbusa's shocked face at a basket with no crocodile in it, while
+    the crocodile was the whole hook. The script marks the scene it writes as the visual surprise
+    ("Visual surprise: ... THE FRAME MUST CLEARLY SHOW"), and when it does not, the scene whose
+    caption shares the most words with the surprise sentence wins. Two shared words are the floor,
+    and a scene the character check called off-model is never the hook.
+    """
+    scenes = ep.get("scenes") or []
+    if not scenes:
+        return None
+    off = _off_model_scenes(ep)
+    marked = [i for i, sc in enumerate(scenes, 1)
+              if "visual surprise" in str((sc or {}).get("image_prompt") or "").lower()]
+    marked = [i for i in marked if i not in off]
+    if marked:
+        return marked[0]
+    words = {w for w in re.findall(r"[\w\u0600-\u06FF]{3,}", str(ep.get("surprise") or ""))}
+    if not words:
+        return None
+    best, best_score = None, 0
+    for i, sc in enumerate(scenes, 1):
+        if i in off:
+            continue
+        text = (str((sc or {}).get("caption") or "") + " "
+                + str((sc or {}).get("image_prompt") or ""))
+        score = sum(1 for w in words if w in text)
+        if score > best_score:
+            best, best_score = i, score
+    return best if best_score >= 2 else None
+
+
+def _cover_order(ep, preferred: int) -> list:
+    """Scenes to try for the cover, in order: the new element first, then the old pick.
+
+    main 2026-12-29 (main's decision, case a): a scene that shows the episode's new element beats
+    a face shot that does not - but the vision cover check keeps its veto, so if the hook scene
+    reads "small" or not-a-cover, main() falls back to the old pick.
+    """
+    hook = _hook_scene(ep)
+    if hook and hook != preferred:
+        return [hook, preferred]
+    return [preferred]
 
 
 def _thumbnail_scene(ep: dict, preferred: int) -> int:
@@ -236,14 +295,19 @@ def _cover_scores(paths):
     return None
 
 
-def _choose_cover(cands, rows):
+def _choose_cover(cands, rows, only_if_cover: bool = False):
     """(path, time, score) of the frame to use as the cover.
 
     cands: [(path, time, sharpness)] crispest first. rows: the vision verdicts, or None. A frame
     the model calls small, faceless or not-a-cover is used only when nothing better exists, and
-    then the crispest one wins, which is the old behaviour.
+    then the crispest one wins, which is the old behaviour. only_if_cover=True is the strict mode
+    the new-element scene is held to (main 2026-12-29): no verdict, or no frame the model accepts,
+    means None, so the caller keeps its old pick.
     """
     if not cands:
+        return None
+    if only_if_cover and not rows:
+        print("thumbnail: no cover verdict for the new-element scene, so it is not used", flush=True)
         return None
     if rows:
         by_index = {}
@@ -259,11 +323,14 @@ def _choose_cover(cands, rows):
                 print(f"thumbnail: cover check picked candidate {k} of {len(cands)} "
                       f"({str(r.get('subject'))})", flush=True)
                 return c
+        if only_if_cover:
+            return None
         print("thumbnail: no candidate reads as a phone cover; taking the crispest", flush=True)
     return cands[0]
 
 
-def _best_frame(video: pathlib.Path, window, events, tag: str = "thumb"):
+def _best_frame(video: pathlib.Path, window, events, tag: str = "thumb",
+                only_if_cover: bool = False):
     """(path, time, score) of the frame to use: crisp, well exposed, and readable as a cover."""
     times = _candidates(_gaps(window, events))
     if not times:
@@ -285,7 +352,7 @@ def _best_frame(video: pathlib.Path, window, events, tag: str = "thumb"):
     rows = None
     if os.environ.get("THUMB_COVER_CHECK", "1") != "0" and len(cands) > 1:
         rows = _cover_scores([c[0] for c in cands[:4]])
-    return _choose_cover(cands[:4] if rows else cands, rows)
+    return _choose_cover(cands[:4] if rows else cands, rows, only_if_cover)
 
 
 def _scene_window(ep: dict, pick: int, dur: float):
@@ -315,7 +382,7 @@ def _video_duration(video: pathlib.Path) -> float:
         return 0.0
 
 
-def _frame_source(ep: dict, pick: int, neighbours=None):
+def _frame_source(ep: dict, pick: int, neighbours=None, only_if_cover: bool = False):
     """The finished video's frame for scene `pick`, or None when it cannot be had.
 
     main 2026-12-18: when the chosen scene has no caption-free moment, try its neighbours before
@@ -331,7 +398,7 @@ def _frame_source(ep: dict, pick: int, neighbours=None):
         win = _scene_window(ep, sn, dur)
         if not win:
             continue
-        got = _best_frame(VIDEO, win, events, tag=f"thumb{sn}")
+        got = _best_frame(VIDEO, win, events, tag=f"thumb{sn}", only_if_cover=only_if_cover)
         if got:
             path, t, sc = got
             print(f"thumbnail frame: scene {sn} at {t:.2f}s of the finished video "
@@ -534,9 +601,28 @@ def main() -> None:
         if not still.exists():
             still = ROOT / "scenes" / "scene1.png"
         _nb = sorted((s for s in _style_ok_scenes(ep) if s != pick), key=lambda s: abs(s - pick))
+        # main 2026-12-29: the scene showing the episode's new element goes first, and only a
+        # frame the cover check accepts may stand for it - otherwise the old pick is kept.
+        hook = _cover_order(ep, pick)[0]
+        src = None
+        if hook != pick:
+            _nb_h = sorted((s for s in _style_ok_scenes(ep) if s != hook),
+                           key=lambda s: abs(s - hook))
+            got = _frame_source(ep, hook, _nb_h, only_if_cover=True)
+            if got:
+                print(f"thumbnail: scene {hook} shows the episode's new element - it is the cover "
+                      f"(the old pick was scene {pick})", flush=True)
+                pick, src = hook, got
+                still = ROOT / "scenes" / f"scene{pick}.png"
+                if not still.exists():
+                    still = ROOT / "scenes" / "scene1.png"
+            else:
+                print(f"thumbnail: scene {hook} (the new element) did not pass the cover check - "
+                      f"keeping scene {pick}", flush=True)
         # A real frame first; when the video has none that is text-free and unblended, the same
         # scene at the video's own crop and zoom; and the plain still only if that check fails.
-        src = _frame_source(ep, pick, _nb) or _clean_match(ep, pick, still) or still
+        if src is None:
+            src = _frame_source(ep, pick, _nb) or _clean_match(ep, pick, still) or still
         out = ROOT / "thumb.jpg"
         # Warm, saturated, slightly darker background; keep the vertical frame whole.
         _tall_from(src, out)
