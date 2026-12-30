@@ -6,6 +6,9 @@ the end card while the middle read flat, and the style pass had already run its 
 """
 import json
 import os
+# main 2026-12-30: this test pins the flat design's own rules; v3 is the
+# default now, so ask for flat explicitly instead of asserting it by accident.
+os.environ.setdefault("DESIGN", "flat")
 import pathlib
 import shutil
 import sys

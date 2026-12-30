@@ -5,6 +5,9 @@ cartoon, and scene 1 is the frame the thumbnail is cut from. Scene 1 is drawn af
 the set now, with the episode's look spelled out in its prompt. No extra image, no extra call.
 """
 import os, sys
+# main 2026-12-30: this test pins the flat design's own rules; v3 is the
+# default now, so ask for flat explicitly instead of asserting it by accident.
+os.environ.setdefault("DESIGN", "flat")
 
 # the module reads its provider credentials at import time; the test only needs the pure helpers
 os.environ.setdefault("CF_ACCOUNT_ID", "test")

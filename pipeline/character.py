@@ -1,4 +1,13 @@
-"""Shared character + style constants so every episode's art stays on-model."""
+"""Shared character + style constants so every episode's art stays on-model.
+
+Two designs live here (main 2026-12-30). v3 is Sherif's own direction from 2026-12-27 - "قطة بجسم
+انسان مثلا معضل", "عاوز بسبوسه بعضلات بطن واضحه", "اللي فوق بدون لبس احلي" - and it is the
+default. The flat children's-book design the channel ran before it stays renderable behind
+DESIGN=flat, so a look between the two does not have to be rebuilt from nothing.
+"""
+import os
+
+DESIGN = (os.environ.get("DESIGN") or "v3").strip().lower()
 
 CHARACTER = (
     "Basbusa: a chubby ginger-orange female cartoon cat with a cream-colored "
@@ -24,6 +33,30 @@ STYLES = [
     ("bold vector cartoon illustration, thick playful outlines, vibrant flat "
      "colors with simple gradient backgrounds, vertical composition, no text, no watermark"),
 ]
+# v3 (main 2026-12-30). The spec is the pass-4 flux draw that held the face AND the scene:
+# v3test4/v33_*.png on main. Three passes before it each broke one thing - pass 1 drifted the
+# face, pass 2 lost the muscles, pass 3 lost the scene because the character block drowned the
+# scene sentence. Keep this wording tight and keep the scene sentence first in build_prompt.
+V3_CHARACTER = (
+    "Basbusa: an anthropomorphic ginger-orange cat with a muscular human torso (bare chest with "
+    "two pecs and a defined six-pack, broad shoulders, thick arms, human hands), beige trousers "
+    "with a dark leather belt, a long blue scarf around the neck, standing upright on two legs. "
+    "Cat head: cream muzzle, large amber eyes, small pink nose, short triangular ears, about one "
+    "fifth of his height. Smooth chest, no nipples. Warm painted cartoon illustration, not a "
+    "realistic cat, not a chibi kitten, not a human face."
+)
+V3_STYLE = (
+    "painted digital illustration for a story video: soft warm shading, gentle gradients, a "
+    "painted background, cinematic warm light, confident clean linework, vertical composition, "
+    "no legible text in the scene, no letters, no words, no signature, no watermark, no logo"
+)
+V3_STYLES = [V3_STYLE]
+
+if DESIGN != "flat":
+    CHARACTER = V3_CHARACTER
+    STYLE = V3_STYLE
+    STYLES = V3_STYLES
+
 ZAEER = "a big drooling gray bulldog with a spiked collar, comedic not scary"
 
 

@@ -1,6 +1,9 @@
 """Written character identity, bounded redraw, and the long ending's timeline."""
 import json
 import os
+# main 2026-12-30: this test pins the flat design's own rules; v3 is the
+# default now, so ask for flat explicitly instead of asserting it by accident.
+os.environ.setdefault("DESIGN", "flat")
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory

@@ -262,7 +262,7 @@ def insert_fix(ep: dict, style_idx: int) -> None:
 
 
 def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
-                            unverified=None, defects=None, second=None) -> None:
+                            unverified=None, defects=None, second=None, overlay=None) -> None:
     """Record the per-scene character verdict for the rest of the build (main 2026-12-12).
 
     A redraw that comes back with two Basbusas used to leave no trace: the log claimed the set
@@ -276,7 +276,8 @@ def _record_character_state(verdicts: dict, redrawn=None, note: str = "",
                         "redrawn": redrawn or [], "note": note,
                         "unverified": unverified or [],
                         "defects": {str(k): v for k, v in (defects or {}).items()},
-             "second_redraw": {str(k): v for k, v in (second or {}).items()}},
+             "second_redraw": {str(k): v for k, v in (second or {}).items()},
+             "text_overlay": sorted(overlay or [])},
                        ensure_ascii=False, indent=2),
             encoding="utf-8")
     except Exception as e:  # never fail a build over bookkeeping
@@ -293,6 +294,10 @@ def character_fix(ep: dict, style_idx: int) -> None:
     # object still must hold no character at all.
     files = {i: ROOT / "scenes" / f"scene{i}.png" for i in shots}
     verdicts = {i: ("detail" if shot == "detail" else "unknown") for i, shot in shots.items()}
+    # main 2026-12-30: a signature or watermark inside the frame is a failed frame (main
+    # 2026-12-29). The vision call already answers has_text_overlay, so collecting it costs
+    # nothing; the re-roll below happens once and never drops a scene.
+    overlays = set()
 
     def observe(ids):
         imgs = [(i, files[i]) for i in ids if files[i].exists()]
@@ -310,7 +315,10 @@ def character_fix(ep: dict, style_idx: int) -> None:
                 else:
                     verdicts[i] = "detail"
                 continue
-            bad, unseen = charcheck.identity_issues(indexed.get(str(i)))
+            row = indexed.get(str(i))
+            if isinstance(row, dict) and row.get("has_text_overlay") is True:
+                overlays.add(i)
+            bad, unseen = charcheck.identity_issues(row)
             if bad:
                 defects[i] = bad
                 verdicts[i] = "off-model: " + ", ".join(bad)
@@ -381,6 +389,39 @@ def character_fix(ep: dict, style_idx: int) -> None:
             redrawn.append(i)
         second_done[i] = verdict
         observe([i])
+    # main 2026-12-30: re-roll a frame that carries a written mark, once. If the mark survives,
+    # keep the frame and flag it: a build never stalls and never loses a scene over a signature.
+    marked = sorted(overlays)
+    rerolled = []
+    for i in marked:
+        if i in second_done or i in redrawn:
+            continue
+        print(f"character check: scene {i} carries a written mark; one re-roll without text",
+              flush=True)
+        original = files[i].read_bytes() if files[i].exists() else None
+        try:
+            gen_one(i, ep["scenes"][i - 1], style_idx,
+                    "No text, no letters, no words, no signature, no watermark, no logo anywhere "
+                    "in this image. Keep the same scene, the same character and the same style.")
+        except QuotaOut:
+            if original is not None:
+                files[i].write_bytes(original)
+            print("text-overlay re-roll quota exhausted; keeping the frame with a flag", flush=True)
+            break
+        except (SystemExit, Exception) as e:
+            if original is not None:
+                files[i].write_bytes(original)
+            print(f"text-overlay re-roll {i} failed; keeping the frame: {e}", flush=True)
+            continue
+        overlays.discard(i)
+        rerolled.append(i)
+        observe([i])
+    if rerolled:
+        print(f"TEXT OVERLAY: re-rolled scene(s) {rerolled} for a written mark", flush=True)
+    if overlays:
+        print(f"TEXT OVERLAY FLAG: scene(s) {sorted(overlays)} still carry a mark - kept, review "
+              "after", flush=True)
+
     # main 2026-12-25: "الفلاج لازم يعني حاجة شوفتها". "unverified" means the vision call reported
     # no trait, not that the frame is wrong: the 18Z long carried character_identity on 8 scenes
     # for that reason alone. Only a defect raises character_identity now.
@@ -393,7 +434,7 @@ def character_fix(ep: dict, style_idx: int) -> None:
     _record_character_state(verdicts, redrawn,
                             "written design; unresolved scenes flagged" if (off or unv)
                             else "written design matches", unverified=unv, defects=off,
-                            second=second_done)
+                            second=second_done, overlay=sorted(overlays))
     if off:
         print(f"CHARACTER IDENTITY FLAG: {off}", flush=True)
     if unv:

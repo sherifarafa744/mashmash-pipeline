@@ -15,6 +15,8 @@ Runs standalone too: python pipeline/charcheck.py
 """
 import base64, json, os, pathlib, sys, time, urllib.request
 
+import character
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 MODELS = [os.environ["GEMINI_SCRIPT_MODEL"]] if os.environ.get("GEMINI_SCRIPT_MODEL") else [
@@ -47,11 +49,36 @@ Reply STRICT JSON only, one entry per image in the order given:
 [{"scene": 1, "orange_cats": 1, "basbusa_has_blue_scarf": true,
   "shows_surprise": true, "other_cat_with_blue_scarf": false,
   "people_or_hands": 0,
+  "has_text_overlay": false,
   "cats": [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": true, "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]}, ...]"""
+
+# main 2026-12-30: the check judges against the design the build actually draws. Under v3 the
+# character is a muscular upright cat in trousers, not a small kitten, so the old sentence told
+# the model to look for the wrong animal. The question about written marks is new: a signature or
+# watermark inside the frame is a failed frame (main 2026-12-29), and it is asked here so the
+# build pays nothing extra for it.
+if character.DESIGN != "flat":
+    PROMPT = PROMPT.replace(
+        "The main character is Basbusa: a SMALL orange/ginger kitten who wears a\n"
+        "BLUE scarf.",
+        "The main character is Basbusa: an anthropomorphic ginger-orange cat with a muscular "
+        "human torso, a bare chest with a six-pack, beige trousers with a dark belt, and a long "
+        "blue scarf. He stands upright on two legs.")
+PROMPT = PROMPT.replace(
+    "\n\nReply STRICT JSON only",
+    "\n7. has_text_overlay: true if the image contains any signature, watermark, logo, stamp or "
+    "written word anywhere, including a name in a corner or letters on a sign or a board. A blank "
+    "or blurred sign is false.\n\nReply STRICT JSON only", 1)
 
 # Basbusa's established description (Sherif's character sheet, character.py). The cast check
 # compares against THIS, not against whatever scene 1 happened to draw.
 BASBUSA = {"coats": ("orange", "ginger"), "eyes": ("amber",)}
+# main 2026-12-30: under v3 the torso is bare fur, so a cream belly is no longer expected, and the
+# render is painted rather than flat cartoon. DESIGN=flat keeps the old expectations exactly.
+TRAITS = ({"scarf": (True,), "muzzle": ("cream",), "belly": ("cream",), "fur": ("cartoon",)}
+          if character.DESIGN == "flat" else
+          {"scarf": (True,), "muzzle": ("cream",),
+           "fur": ("cartoon", "painted", "painterly", "illustrated")})
 
 
 def identity_issues(row):
@@ -71,9 +98,10 @@ def identity_issues(row):
     # number now: a face carries two eyes and a cat does not grow a fifth leg, and a scene that
     # does is off-model with the number in the flag.
     expected = {"coat": BASBUSA["coats"], "eyes": BASBUSA["eyes"], "eyes_count": (2,),
-                "legs": (0, 1, 2, 3, 4),
-                "scarf": (True,), "muzzle": ("cream",), "belly": ("cream",),
-                "fur": ("cartoon",)}
+                "legs": (0, 1, 2, 3, 4), "scarf": TRAITS["scarf"],
+                "muzzle": TRAITS["muzzle"], "fur": TRAITS["fur"]}
+    if "belly" in TRAITS:
+        expected["belly"] = TRAITS["belly"]
     defects, unseen = [], []
     for key, allowed in expected.items():
         value = cat.get(key)

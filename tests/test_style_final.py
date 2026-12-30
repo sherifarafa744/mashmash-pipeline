@@ -6,6 +6,9 @@ back a 3D render and published. The style pass had already run, so nothing looke
 """
 import json, os, pathlib, shutil, sys, types
 
+# main 2026-12-30: this test pins the flat design's own rules; v3 is the default
+# now, so ask for flat explicitly instead of asserting it by accident.
+os.environ.setdefault("DESIGN", "flat")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline"))
 import stylecheck  # noqa: E402
 

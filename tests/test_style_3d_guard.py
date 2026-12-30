@@ -5,6 +5,9 @@ style rule labelled every one of them cel_3d - then the unanimous-majority claus
 reference, so nothing was redrawn and no style flag was raised.
 """
 import os
+# main 2026-12-30: this test pins the flat design's own rules; v3 is the
+# default now, so ask for flat explicitly instead of asserting it by accident.
+os.environ.setdefault("DESIGN", "flat")
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline"))
