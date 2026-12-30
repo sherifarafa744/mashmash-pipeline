@@ -62,7 +62,7 @@ ZAEER = "a big drooling gray bulldog with a spiked collar, comedic not scary"
 
 DISTINCT = (
     "EXACTLY ONE CAT appears in this image: Basbusa, the ginger-orange cat with the blue scarf. "
-    "No second cat, no kitten, no duplicate of her, no other orange animal anywhere in the frame. "
+    "No second cat, no kitten, no duplicate of Basbusa, no other orange animal anywhere in the frame. "
     "If another animal appears at all it is a different species or a clearly non-orange colour, and it never wears a blue scarf."
 )
 
@@ -75,8 +75,11 @@ STILL = (
     "This frame is a strict object still life: the clue object ALONE, close up, large and sharp, "
     "resting on the surface it belongs to, filling most of the picture. NOTHING ELSE IN THE FRAME. "
     "No cat, no kitten, no animal, no character, no person, no face, no eyes, no paws, no hands, "
-    "no silhouette, no blue scarf. It is DRAWN, in the same cartoon style as the rest of the "
-    "episode: thick clean outlines, flat colour, simple shapes, no photograph, no photorealism, "
+    "no silhouette, no blue scarf. It is DRAWN in the same style as the rest of the episode: "
+    + ("thick clean outlines, flat colour, simple shapes"
+       if DESIGN == "flat" else
+       "painted illustration, soft warm shading, the same warm palette")
+    + ", no photograph, no photorealism, "
     "no real material texture, no camera lens, no studio lighting, no depth of field."
 )
 

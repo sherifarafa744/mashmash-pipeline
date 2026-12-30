@@ -52,7 +52,21 @@ ok(lines and "chubby" in lines[0], f"DESIGN=flat lost the flat character: {lines
 ok(lines and lines[1] == "3", f"DESIGN=flat lost the three-style rotation: {lines[1:2]}")
 ok(len(lines) > 2 and "flat children's-book" in lines[2], f"DESIGN=flat style: {lines[2:3]}")
 
-print("design v3: 12 checks")
+# 4. an object insert is drawn in the SAME style as the scenes: under v3 the still-life block used
+# to say "thick clean outlines, flat colour", which fought the painted style in the same prompt
+ins = character.build_prompt(character.scene_description(
+    {"caption": "x", "shot": "detail", "image_prompt": "a tin tray on snow"}, still=True), 0, still=True)
+ok("flat colour" not in ins, "the v3 insert prompt still asks for flat colour")
+ok("painted illustration" in ins, "the v3 insert prompt is not painted")
+out2 = subprocess.run([sys.executable, "-c",
+                       "import sys; sys.path.insert(0, 'pipeline'); import character as c; "
+                       "sc={'caption':'x','shot':'detail','image_prompt':'a tin tray on snow'}; "
+                       "print(c.build_prompt(c.scene_description(sc, still=True), 0, still=True))"],
+                      cwd=os.path.join(os.path.dirname(__file__), ".."),
+                      env=dict(os.environ, DESIGN="flat"), capture_output=True, text=True)
+ok("flat colour" in out2.stdout, "DESIGN=flat lost the flat insert wording")
+
+print("design v3: 15 checks")
 if fails:
     raise SystemExit(f"{len(fails)} FAILED")
 print("OK")
