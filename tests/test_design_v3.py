@@ -66,7 +66,20 @@ out2 = subprocess.run([sys.executable, "-c",
                       env=dict(os.environ, DESIGN="flat"), capture_output=True, text=True)
 ok("flat colour" in out2.stdout, "DESIGN=flat lost the flat insert wording")
 
-print("design v3: 15 checks")
+# 5. flux rejects a prompt over 2048 characters with HTTP 400 and the build dies on scene 1:
+# the v3 gated build failed exactly that way on 2026-12-30. The ceiling holds, and it is the scene
+# text that gives way, never the character or the style.
+long_scene = "Basbusa slides down a snowy staircase on a big tin tray at night, " * 20
+p_long = character.build_prompt(character.scene_description(
+    {"caption": "x", "shot": "wide", "image_prompt": long_scene}), 0)
+ok(len(p_long) <= 2048, f"a long scene produced a {len(p_long)}-char prompt; flux caps at 2048")
+ok("muscular human torso" in p_long, "the character block was cut instead of the scene")
+ok("painted digital illustration" in p_long, "the style block was cut instead of the scene")
+ins_long = character.build_prompt(character.scene_description(
+    {"caption": "x", "shot": "detail", "image_prompt": long_scene}, still=True), 0, still=True)
+ok(len(ins_long) <= 2048, f"a long insert produced a {len(ins_long)}-char prompt")
+
+print("design v3: 19 checks")
 if fails:
     raise SystemExit(f"{len(fails)} FAILED")
 print("OK")
