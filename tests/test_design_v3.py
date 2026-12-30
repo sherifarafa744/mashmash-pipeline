@@ -14,6 +14,12 @@ os.environ.setdefault("GEMINI_API_KEY", "test")
 import character  # noqa: E402
 import charcheck  # noqa: E402
 
+# every prompt/check assertion below is about v3, so ask for it explicitly
+os.environ["DESIGN"] = "v3"
+import importlib  # noqa: E402
+importlib.reload(character)
+importlib.reload(charcheck)
+
 fails = []
 
 
@@ -23,13 +29,33 @@ def ok(cond, msg):
         print("FAIL:", msg)
 
 
-# 1. v3 is what a build gets when nobody asks for anything else
-ok(character.DESIGN == "v3", f"the default design is {character.DESIGN!r}, not v3")
-ok("muscular human torso" in character.CHARACTER, "the default character is not the v3 body")
-ok("beige trousers" in character.CHARACTER, "v3 lost the trousers that keep the frame publishable")
-ok("painted digital illustration" in character.style_text(0), "v3 style is not the painted one")
-ok("no legible text in the scene" in character.style_text(0), "v3 style does not ask for no text")
-ok(len(character.STYLES) == 1, f"v3 still rotates {len(character.STYLES)} styles")
+# 1. flat is still what a build gets when nobody asks for anything else: the v3 switch is staged
+# until a gated build shows v3 frames (main 2026-12-30)
+_env = {k: v for k, v in os.environ.items() if k != "DESIGN"}
+_d = subprocess.run([sys.executable, "-c",
+                     "import sys; sys.path.insert(0, 'pipeline'); import character as c; "
+                     "print(c.DESIGN); print(c.CHARACTER)"],
+                    cwd=os.path.join(os.path.dirname(__file__), ".."),
+                    env=_env, capture_output=True, text=True).stdout.splitlines()
+ok(_d and _d[0] == "flat", f"the default design is {_d[:1]!r}, not flat")
+ok(len(_d) > 1 and "chubby" in _d[1], f"the default character is not the flat one: {_d[1:2]}")
+_v3 = subprocess.run([sys.executable, "-c",
+                      "import sys; sys.path.insert(0, 'pipeline'); import character as c; "
+                      "print(c.DESIGN); print(c.CHARACTER); print(len(c.STYLES))"],
+                     cwd=os.path.join(os.path.dirname(__file__), ".."),
+                     env=dict(os.environ, DESIGN="v3"), capture_output=True, text=True)
+_v = _v3.stdout.strip().splitlines()
+ok(_v and _v[0] == "v3", f"DESIGN=v3 did not take: {_v3.stderr[-200:]}")
+ok(len(_v) > 1 and "muscular human torso" in _v[1], f"DESIGN=v3 character: {_v[1:2]}")
+_c = subprocess.run([sys.executable, "-c",
+                     "import sys; sys.path.insert(0, 'pipeline'); import character as c; "
+                     "print(c.CHARACTER); print(c.style_text(0))"],
+                    cwd=os.path.join(os.path.dirname(__file__), ".."),
+                    env=dict(os.environ, DESIGN="v3"), capture_output=True, text=True).stdout.splitlines()
+ok("muscular human torso" in _c[0], "the v3 character is not the muscular body")
+ok("beige trousers" in _c[0], "v3 lost the trousers that keep the frame publishable")
+ok("painted digital illustration" in _c[1], "v3 style is not the painted one")
+ok("no legible text in the scene" in _c[1], "v3 style does not ask for no text")
 
 # 2. the check judges against the same design the build draws
 ok("muscular human torso" in charcheck.PROMPT, "the vision prompt still describes the flat kitten")

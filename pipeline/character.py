@@ -7,7 +7,11 @@ DESIGN=flat, so a look between the two does not have to be rebuilt from nothing.
 """
 import os
 
-DESIGN = (os.environ.get("DESIGN") or "v3").strip().lower()
+# main 2026-12-30: v3 is built and tested but not yet seen in a real build - the two gated
+# builds failed on a prompt limit (fixed) and then on a missing pillow in the test workflow,
+# so the switch is staged: flat stays the default until a gated build shows v3 frames, then
+# this one line flips to "v3". DESIGN=v3 renders v3 today.
+DESIGN = (os.environ.get("DESIGN") or "flat").strip().lower()
 # flux-1-schnell rejects any /prompt longer than 2048 characters (HTTP 400, build dead).
 MAX_PROMPT = 2000
 

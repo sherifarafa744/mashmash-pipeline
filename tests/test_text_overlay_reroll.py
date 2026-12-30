@@ -33,8 +33,9 @@ for i in (1, 2):
     (TMP / "scenes" / f"scene{i}.png").write_bytes(b"x")
 gi.ROOT = TMP
 
+# every trait either design asks for, so this test is about the overlay and not about DESIGN
 CLEAN = [{"coat": "orange", "eyes": "amber", "eyes_count": 2, "legs": 4, "scarf": True,
-          "muzzle": "cream", "fur": "painted"}]
+          "muzzle": "cream", "belly": "cream", "fur": "cartoon"}]
 
 state = {"gen": []}
 
