@@ -10,6 +10,12 @@ never touches the build's logic: the dispatch is the same one a person makes by 
 Uncertainty always skips. An unreadable run list, a claim tag that cannot be read, or any run
 already carrying this slot's job is a reason not to dispatch, never a reason to dispatch twice.
 
+main 2026-12-30: the same 5h rule the guard applies, applied here before spending a run. GitHub
+delivered the 13:50Z cron fires at 12:20:51Z and 12:34:12Z, so the dispatcher aimed at 18:00Z with
+5h39m of lead and started a run the guard could only skip - green in 37 seconds with every step
+skipped, which looks like a healthy attempt from outside. A fire that early now skips and lets a
+later fire in the same window dispatch.
+
   python pipeline/dispatch_slot.py            # decide and dispatch (schedule path)
   DRY_RUN=1 python pipeline/dispatch_slot.py  # decide and print only
   SLOT=2026-12-28T09:00:00.000Z ...           # force the slot (dry-run testing)
@@ -155,6 +161,14 @@ def main() -> None:
     late = now - slot.parse(publish_at)
     if late > dt.timedelta(seconds=slot.DAILY_LATE_GRACE_S):
         say("SKIP: the slot is past its +2h grace; a build now could not publish it")
+        return
+
+    # main 2026-12-30: a run this early sleeps inside upload.py until the slot and is killed by
+    # the job's time limit first, so slot.py's guard skips it - correctly, but invisibly. Refuse
+    # to spend the run at all; the window's later fires will dispatch once the lead is usable.
+    if -late > dt.timedelta(hours=5):
+        say(f"SKIP: slot {publish_at} is {-late.total_seconds() / 3600:.1f}h away, more than the "
+            f"5h build lead; a run now could only skip itself")
         return
 
     claimed = claim_exists(publish_at)

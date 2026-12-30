@@ -38,7 +38,7 @@ def run(status="completed", created=None, rid=1):
             "html_url": f"https://github.com/example/run/{rid}"}
 
 
-def case(runs, jobs=None, claim=False, logged=(), list_error=None):
+def case(runs, jobs=None, claim=False, logged=(), list_error=None, now=None):
     """Run main() against a canned GitHub and report whether it dispatched."""
     calls = []
 
@@ -59,7 +59,7 @@ def case(runs, jobs=None, claim=False, logged=(), list_error=None):
         raise AssertionError("unexpected API call " + path)
 
     d.api = api
-    d.clock = lambda: NOW
+    d.clock = lambda: (now or NOW)
     d.logged_slots = lambda: set(logged)
     d.say = lambda *a, **k: None
     d.DRY = False
@@ -98,6 +98,16 @@ ok(case([run(status="completed", created=ago(hours=20))], logged=[SLOT]) == [],
 # 7. an unreadable run list skips instead of dispatching blind
 ok(case([], list_error=urllib.error.URLError("boom")) == [],
    "an unreadable run list still dispatched")
+
+# 8. a fire that arrives more than 5h before its slot must not dispatch: the guard would skip
+# the run it starts, and a green run with every step skipped looks like a real attempt.
+EARLY = dt.datetime(2026, 12, 29, 3, 20, tzinfo=dt.timezone.utc)  # 5h40m before the 09Z slot
+ok(case([run(status="completed", created=ago(hours=20))], now=EARLY) == [],
+   "a fire 5h40m before its slot still dispatched a run the guard could only skip")
+
+# 9. the same slot at 4h05m of lead still dispatches (the window's normal fire)
+ok(len(case([run(status="completed", created=ago(hours=20))])) == 1,
+   "a 4h05m lead no longer dispatches")
 
 if fails:
     print(f"{len(fails)} dispatcher assertion(s) failed")
