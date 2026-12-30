@@ -1,0 +1,71 @@
+diff --git a/pipeline/dispatch_slot.py b/pipeline/dispatch_slot.py
+index b72caf8..f7dc156 100644
+--- a/pipeline/dispatch_slot.py
++++ b/pipeline/dispatch_slot.py
+@@ -10,6 +10,12 @@ never touches the build's logic: the dispatch is the same one a person makes by
+ Uncertainty always skips. An unreadable run list, a claim tag that cannot be read, or any run
+ already carrying this slot's job is a reason not to dispatch, never a reason to dispatch twice.
+ 
++main 2026-12-30: the same 5h rule the guard applies, applied here before spending a run. GitHub
++delivered the 13:50Z cron fires at 12:20:51Z and 12:34:12Z, so the dispatcher aimed at 18:00Z with
++5h39m of lead and started a run the guard could only skip - green in 37 seconds with every step
++skipped, which looks like a healthy attempt from outside. A fire that early now skips and lets a
++later fire in the same window dispatch.
++
+   python pipeline/dispatch_slot.py            # decide and dispatch (schedule path)
+   DRY_RUN=1 python pipeline/dispatch_slot.py  # decide and print only
+   SLOT=2026-12-28T09:00:00.000Z ...           # force the slot (dry-run testing)
+@@ -157,6 +163,14 @@ def main() -> None:
+         say("SKIP: the slot is past its +2h grace; a build now could not publish it")
+         return
+ 
++    # main 2026-12-30: a run this early sleeps inside upload.py until the slot and is killed by
++    # the job's time limit first, so slot.py's guard skips it - correctly, but invisibly. Refuse
++    # to spend the run at all; the window's later fires will dispatch once the lead is usable.
++    if -late > dt.timedelta(hours=5):
++        say(f"SKIP: slot {publish_at} is {-late.total_seconds() / 3600:.1f}h away, more than the "
++            f"5h build lead; a run now could only skip itself")
++        return
++
+     claimed = claim_exists(publish_at)
+     if claimed is None:
+         say("SKIP: the claim tag could not be read, so an attempt may exist")
+diff --git a/tests/test_dispatch_slot.py b/tests/test_dispatch_slot.py
+index 0b18f0c..77d52bc 100644
+--- a/tests/test_dispatch_slot.py
++++ b/tests/test_dispatch_slot.py
+@@ -38,7 +38,7 @@ def run(status="completed", created=None, rid=1):
+             "html_url": f"https://github.com/example/run/{rid}"}
+ 
+ 
+-def case(runs, jobs=None, claim=False, logged=(), list_error=None):
++def case(runs, jobs=None, claim=False, logged=(), list_error=None, now=None):
+     """Run main() against a canned GitHub and report whether it dispatched."""
+     calls = []
+ 
+@@ -59,7 +59,7 @@ def case(runs, jobs=None, claim=False, logged=(), list_error=None):
+         raise AssertionError("unexpected API call " + path)
+ 
+     d.api = api
+-    d.clock = lambda: NOW
++    d.clock = lambda: (now or NOW)
+     d.logged_slots = lambda: set(logged)
+     d.say = lambda *a, **k: None
+     d.DRY = False
+@@ -99,6 +99,16 @@ ok(case([run(status="completed", created=ago(hours=20))], logged=[SLOT]) == [],
+ ok(case([], list_error=urllib.error.URLError("boom")) == [],
+    "an unreadable run list still dispatched")
+ 
++# 8. a fire that arrives more than 5h before its slot must not dispatch: the guard would skip
++# the run it starts, and a green run with every step skipped looks like a real attempt.
++EARLY = dt.datetime(2026, 12, 29, 3, 20, tzinfo=dt.timezone.utc)  # 5h40m before the 09Z slot
++ok(case([run(status="completed", created=ago(hours=20))], now=EARLY) == [],
++   "a fire 5h40m before its slot still dispatched a run the guard could only skip")
++
++# 9. the same slot at 4h05m of lead still dispatches (the window's normal fire)
++ok(len(case([run(status="completed", created=ago(hours=20))])) == 1,
++   "a 4h05m lead no longer dispatches")
++
+ if fails:
+     print(f"{len(fails)} dispatcher assertion(s) failed")
+     raise SystemExit(1)
