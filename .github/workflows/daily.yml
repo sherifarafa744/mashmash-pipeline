@@ -41,6 +41,9 @@ on:
       force:
         description: 'Legacy input. An attempted slot cannot be rebuilt here.'
         default: ''
+      design:
+        description: 'Character design: empty = the pipeline default, flat = the old design, v3 = the muscular upright cat (main 2026-12-30)'
+        default: ''
 permissions:
   contents: write
   actions: write
@@ -227,6 +230,7 @@ jobs:
           PUBLISH_AT: ${{ steps.arc.outputs.publish_at }}
           UPLOAD_MODE: ${{ github.event.inputs.upload_mode || 'direct' }}
           GATE: ${{ github.event.inputs.gate }}
+          DESIGN: ${{ github.event.inputs.design }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
