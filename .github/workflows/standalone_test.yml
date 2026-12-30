@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      # main 2026-12-30: the gated build died at gen_thumbnail with ModuleNotFoundError: PIL.
+      # The daily workflow installs pillow; this one never did, so the only build that lets
+      # the frames be looked at before publish could not finish.
+      - run: pip install --quiet pillow
       - name: build one silent standalone, gated
         env:
           STORY_STATE: story_state_standalone.json
