@@ -1,0 +1,40 @@
+{
+  "episode_title": "بسبوسة: ١٠ دقائق قبل إغلاق قصر البارون بمصر الجديدة!",
+  "part": 0,
+  "stop": false,
+  "matched_axes": [],
+  "warnings": [
+    "title structure",
+    "art style"
+  ],
+  "detail": {
+    "title structure": "same shape as 'بسبوسة: الحقوا! تمساح نوبي صغير هرب في أسوان! 🐊' (part 0)",
+    "art style": "style 0 seen at part 0"
+  },
+  "caption_layout": {
+    "checked": 5,
+    "problems": []
+  },
+  "compared_against": [
+    {
+      "part": 0,
+      "title": "بسبوسة والانزلاق في الإسكندرية"
+    },
+    {
+      "part": 0,
+      "title": "بسبوسة: مين يكشف سر ساعة العتبة بالقاهرة؟ | الجزء 2"
+    },
+    {
+      "part": 0,
+      "title": "بسبوسة: الحقوا! تمساح نوبي صغير هرب في أسوان! 🐊"
+    },
+    {
+      "part": 0,
+      "title": "تنقذ بسبوسة قطة السيدة زينب | الجزء 1"
+    },
+    {
+      "part": 0,
+      "title": "بسبوسة والانزلاق في مصر"
+    }
+  ]
+}
