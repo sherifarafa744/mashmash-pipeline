@@ -1,0 +1,72 @@
+diff --git a/pipeline/dispatch_slot.py b/pipeline/dispatch_slot.py
+index f7dc156..ef4275e 100644
+--- a/pipeline/dispatch_slot.py
++++ b/pipeline/dispatch_slot.py
+@@ -125,7 +125,13 @@ def recent_active_run(now: dt.datetime):
+ 
+ 
+ def run_exists(publish_at: str):
+-    """True if any recent daily-episode run already carries this slot's job, None if unreadable."""
++    """True if a recent daily-episode run for this slot is live or finished successfully.
++
++    main 2027-01-01: a FAILED attempt used to count as "the slot already has a run". The two 18Z
++    attempts that day died inside main.py (a Gemini 503 wave), and the T-2h net still read their
++    job name as an attempt on the slot and skipped - so the slot was left with no run at all. A
++    failed attempt is not an attempt: only a queued/running run, or one that finished successfully,
++    blocks a dispatch. Returns None when the state cannot be read."""
+     try:
+         runs = api(f"/actions/workflows/{WORKFLOW}/runs?per_page=6").get("workflow_runs") or []
+     except Exception as e:
+@@ -138,9 +144,16 @@ def run_exists(publish_at: str):
+         except Exception as e:
+             say("jobs unreadable for run", r.get("id"), e)
+             return None
+-        if any(j.get("name") == name for j in jobs):
+-            say("run", r.get("id"), "already works this slot:", r.get("status"), r.get("html_url"))
+-            return True
++        if not any(j.get("name") == name for j in jobs):
++            continue
++        state = (r.get("status") or "").strip().lower()
++        conclusion = (r.get("conclusion") or "").strip().lower()
++        if state == "completed" and conclusion not in ("", "success"):
++            say("run", r.get("id"), "carries this slot but ended", conclusion or "unreadable",
++                "- not counting it as an attempt:", r.get("html_url"))
++            continue
++        say("run", r.get("id"), "already works this slot:", state, conclusion, r.get("html_url"))
++        return True
+     return False
+ 
+ 
+diff --git a/tests/test_dispatch_slot.py b/tests/test_dispatch_slot.py
+index 77d52bc..3340efd 100644
+--- a/tests/test_dispatch_slot.py
++++ b/tests/test_dispatch_slot.py
+@@ -33,8 +33,9 @@ def ago(**kw):
+     return (NOW - dt.timedelta(**kw)).strftime("%Y-%m-%dT%H:%M:%SZ")
+ 
+ 
+-def run(status="completed", created=None, rid=1):
+-    return {"id": rid, "status": status, "created_at": created or ago(hours=8),
++def run(status="completed", created=None, rid=1, conclusion="success"):
++    return {"id": rid, "status": status, "conclusion": conclusion,
++            "created_at": created or ago(hours=8),
+             "html_url": f"https://github.com/example/run/{rid}"}
+ 
+ 
+@@ -109,6 +110,16 @@ ok(case([run(status="completed", created=ago(hours=20))], now=EARLY) == [],
+ ok(len(case([run(status="completed", created=ago(hours=20))])) == 1,
+    "a 4h05m lead no longer dispatches")
+ 
++# 10. a FAILED run that carries this slot's job is not an attempt: the slot still needs one.
++# main 2027-01-01: two failed 18Z attempts blocked the T-2h net and the slot was left with no run.
++jobs = [{"name": "episode 2026-12-29T09:00:00.000Z"}]
++ok(len(case([run(status="completed", conclusion="failure", created=ago(hours=2))], jobs=jobs)) == 1,
++   "a failed run carrying this slot blocked the dispatch")
++
++# 11. a run that finished successfully for this slot still blocks it
++ok(case([run(status="completed", conclusion="success", created=ago(hours=2))], jobs=jobs) == [],
++   "a successful run for this slot did not block the dispatch")
++
+ if fails:
+     print(f"{len(fails)} dispatcher assertion(s) failed")
+     raise SystemExit(1)
