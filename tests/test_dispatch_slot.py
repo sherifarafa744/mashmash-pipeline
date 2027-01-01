@@ -33,8 +33,9 @@ def ago(**kw):
     return (NOW - dt.timedelta(**kw)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def run(status="completed", created=None, rid=1):
-    return {"id": rid, "status": status, "created_at": created or ago(hours=8),
+def run(status="completed", created=None, rid=1, conclusion="success"):
+    return {"id": rid, "status": status, "conclusion": conclusion,
+            "created_at": created or ago(hours=8),
             "html_url": f"https://github.com/example/run/{rid}"}
 
 
@@ -108,6 +109,16 @@ ok(case([run(status="completed", created=ago(hours=20))], now=EARLY) == [],
 # 9. the same slot at 4h05m of lead still dispatches (the window's normal fire)
 ok(len(case([run(status="completed", created=ago(hours=20))])) == 1,
    "a 4h05m lead no longer dispatches")
+
+# 10. a FAILED run that carries this slot's job is not an attempt: the slot still needs one.
+# main 2027-01-01: two failed 18Z attempts blocked the T-2h net and the slot was left with no run.
+jobs = [{"name": "episode 2026-12-29T09:00:00.000Z"}]
+ok(len(case([run(status="completed", conclusion="failure", created=ago(hours=2))], jobs=jobs)) == 1,
+   "a failed run carrying this slot blocked the dispatch")
+
+# 11. a run that finished successfully for this slot still blocks it
+ok(case([run(status="completed", conclusion="success", created=ago(hours=2))], jobs=jobs) == [],
+   "a successful run for this slot did not block the dispatch")
 
 if fails:
     print(f"{len(fails)} dispatcher assertion(s) failed")

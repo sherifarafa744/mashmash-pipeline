@@ -125,7 +125,13 @@ def recent_active_run(now: dt.datetime):
 
 
 def run_exists(publish_at: str):
-    """True if any recent daily-episode run already carries this slot's job, None if unreadable."""
+    """True if a recent daily-episode run for this slot is live or finished successfully.
+
+    main 2027-01-01: a FAILED attempt used to count as "the slot already has a run". The two 18Z
+    attempts that day died inside main.py (a Gemini 503 wave), and the T-2h net still read their
+    job name as an attempt on the slot and skipped - so the slot was left with no run at all. A
+    failed attempt is not an attempt: only a queued/running run, or one that finished successfully,
+    blocks a dispatch. Returns None when the state cannot be read."""
     try:
         runs = api(f"/actions/workflows/{WORKFLOW}/runs?per_page=6").get("workflow_runs") or []
     except Exception as e:
@@ -138,9 +144,16 @@ def run_exists(publish_at: str):
         except Exception as e:
             say("jobs unreadable for run", r.get("id"), e)
             return None
-        if any(j.get("name") == name for j in jobs):
-            say("run", r.get("id"), "already works this slot:", r.get("status"), r.get("html_url"))
-            return True
+        if not any(j.get("name") == name for j in jobs):
+            continue
+        state = (r.get("status") or "").strip().lower()
+        conclusion = (r.get("conclusion") or "").strip().lower()
+        if state == "completed" and conclusion not in ("", "success"):
+            say("run", r.get("id"), "carries this slot but ended", conclusion or "unreadable",
+                "- not counting it as an attempt:", r.get("html_url"))
+            continue
+        say("run", r.get("id"), "already works this slot:", state, conclusion, r.get("html_url"))
+        return True
     return False
 
 
