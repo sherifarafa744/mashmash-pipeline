@@ -14,6 +14,13 @@ on:
     - cron: '*/10 5 * * *'
     - cron: '50,55,59 13 * * *'
     - cron: '*/10 14 * * *'
+    # main 2027-01-01: the last-resort net. GitHub has now delivered or dropped the daily-episode
+    # fires wrong four times in three days (12-31 12:17Z, 12-31 20:13Z, 12-31 20:30Z, and the
+    # 26/28 Dec drops), so a slot that still has no claim and no run at T-2h dispatches itself
+    # instead of waiting for a person. Two hours of lead still fills the slot late, inside the
+    # +2h grace, rather than leaving it empty.
+    - cron: '0 7 * * *'
+    - cron: '0 16 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
