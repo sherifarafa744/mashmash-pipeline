@@ -44,6 +44,13 @@ Gripping AND understandable, not visual surprises. Every episode has a WANT, an 
 
 - A clip scoring 7/10 or above ships. The caption is rewritten to match what is on screen.
 - Regenerate only if the clip is unusable: no action, wrong character, empty shot. Never for a missed detail.
+- **The speaking mouth comes from Flow, never from a pass afterwards** (Sherif 2027-01-01, iMessage:
+  "مفيش ليب سينك يدوي تاني في أي فيديو. حركة الكلام تطلع من فلو نفسها"). A manual lip-sync pass looked
+  wrong and is retired: do not add one to any video, Flow episodes included. Every prompt that shows a
+  face speaking must ask for the mouth to move in the generation ("her mouth open, lips moving as she
+  speaks", said plainly and once). If a close-up speaking clip comes back with a still mouth, re-request
+  that clip with a clearer prompt; never fix the mouth after the fact. Wide shots, detail inserts and
+  reaction beats where nobody is speaking are unaffected.
 - Capacity: about two generations per account, then the "unusual activity" flag and roughly seven hours of cooldown. Plan one to two clips per account per day. A refused account cools; the next one is used.
 - Browser: human-like cursor paths, hover before click, no fast pacing.
 
