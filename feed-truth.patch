@@ -1,0 +1,196 @@
+diff --git a/pipeline/published_guard.py b/pipeline/published_guard.py
+index eb8e0f8..e3ff312 100644
+--- a/pipeline/published_guard.py
++++ b/pipeline/published_guard.py
+@@ -59,6 +59,31 @@ def feed_entries():
+     return out
+ 
+ 
++def oembed_live(video_id: str):
++    """True when YouTube's oEmbed answers for this id (it is public), False when it answers that
++    it is not (401/403/404), None when the answer could not be read.
++
++    main 2027-01-02: the ids check leaned on the channel feed, and this channel's feed is stale -
++    a short, old list that says "not in the feed" about videos that are already live. A hand tool
++    could publish a second time over a video that was already public. oEmbed answers per video
++    and it answers now."""
++    url = ("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="
++           + video_id)
++    try:
++        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
++        with urllib.request.urlopen(req, timeout=30) as r:
++            data = json.load(r)
++        return bool(data.get("title") or data.get("html"))
++    except urllib.error.HTTPError as e:
++        if e.code in (401, 403, 404):
++            return False
++        print(f"guard: oEmbed unreadable for {video_id}: HTTP {e.code}", flush=True)
++        return None
++    except Exception as e:
++        print(f"guard: oEmbed unreadable for {video_id}: {e}", flush=True)
++        return None
++
++
+ def logged_slots():
+     try:
+         text = (ROOT / "episode_log.jsonl").read_text(encoding="utf-8")
+@@ -110,7 +135,15 @@ def main() -> None:
+         if already:
+             raise SystemExit("guard: REFUSING - already public in the channel feed: "
+                              + ", ".join(already))
+-        print("guard: none of the requested ids is public yet: " + ", ".join(ids))
++        for vid in ids:
++            state = oembed_live(vid)
++            if state is None:
++                raise SystemExit(f"guard: REFUSING - could not read whether {vid} is already "
++                                 f"public")
++            if state:
++                raise SystemExit(f"guard: REFUSING - {vid} is already public on YouTube")
++        print("guard: none of the requested ids is public yet (oEmbed, and not in the feed): "
++              + ", ".join(ids))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/pipeline/rescue_slot.py b/pipeline/rescue_slot.py
+index bbe46af..cf3a20a 100644
+--- a/pipeline/rescue_slot.py
++++ b/pipeline/rescue_slot.py
+@@ -40,6 +40,7 @@ FORCE_WINDOW_S = 3 * 3600 + 10 * 60
+ # the publication itself (main 2026-12-29).
+ FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCby61oMRMmqNycg5-PVAlIA"
+ FEED_WINDOW_S = 30 * 60
++FEED_STALE_S = 24 * 3600  # a feed whose newest entry is older than this cannot vouch for a slot
+ 
+ 
+ def marker_ref(publish_at: str) -> str:
+@@ -100,15 +101,28 @@ def feed_published_near(publish_at: str):
+         d.say("channel feed has no entries:", xml[:120])
+         return None
+     want = slot.parse(publish_at).timestamp()
++    stamps = []
+     for stamp in re.findall(r"<published>(.*?)</published>", xml):
+         try:
+-            when = dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00")).timestamp()
++            stamps.append(dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00")).timestamp())
+         except Exception:
+             d.say("channel feed carries an unreadable timestamp:", stamp)
+             return None
+-        if abs(when - want) <= FEED_WINDOW_S:
++        if abs(stamps[-1] - want) <= FEED_WINDOW_S:
+             d.say("the feed has an entry published at", stamp.strip(), "- within 30 min of", publish_at)
+             return True
++    if not stamps:
++        d.say("the channel feed has no readable entry at all")
++        return None
++    # main 2027-01-02: this channel's feed stopped updating (its newest entry was weeks old), so an
++    # entry-free feed is not evidence that a slot did not publish. It can still say "yes"; it can
++    # never say "no". Saying so here keeps a stale feed from passing as a clean answer.
++    newest = max(stamps)
++    if dt.datetime.now(dt.timezone.utc).timestamp() - newest > FEED_STALE_S:
++        d.say("channel feed is stale: newest entry",
++              dt.datetime.fromtimestamp(newest, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
++              "- it cannot vouch for this slot either way")
++        return None
+     return False
+ 
+ 
+@@ -163,10 +177,10 @@ def decide(now: dt.datetime, publish_at: str):
+     if rel:
+         return "skip", "the slot's reel release exists - it published"
+ 
+-    feed = feed_published_near(publish_at)
+-    if feed is None:
+-        return "skip", "the channel feed could not be read, so a publication cannot be ruled out"
+-    if feed:
++    # main 2027-01-02: the feed only counts when it answers "yes". Its silence is not an answer
++    # on this channel (the feed is stale), and the episode log, the reel release and the slot's
++    # runs - all tri-state - carry the "did it publish" question.
++    if feed_published_near(publish_at):
+         return "skip", "the channel feed already has a video published at this slot"
+ 
+     active = d.recent_active_run(now)
+diff --git a/tests/test_feed_truth.py b/tests/test_feed_truth.py
+new file mode 100644
+index 0000000..bc8da06
+--- /dev/null
++++ b/tests/test_feed_truth.py
+@@ -0,0 +1,79 @@
++"""A feed that cannot vouch is not evidence that nothing published (main 2027-01-02).
++
++This channel's feed stopped updating: its newest entry was weeks old while videos kept going out.
++Two checks leaned on it as if its silence meant "not published" - the rescue's publication check
++and the hand tools' ids check. The rescue now only takes a "yes" from the feed, and the ids check
++asks YouTube about each video directly.
++"""
++import datetime as dt, io, json, os, sys, urllib.error
++from unittest.mock import patch
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.path.join(HERE, "..", "pipeline"))
++import published_guard as guard  # noqa: E402
++import rescue_slot as rescue  # noqa: E402
++
++fails = []
++
++
++def ok(cond, msg):
++    if not cond:
++        fails.append(msg)
++        print("FAIL:", msg)
++
++
++class Resp(io.BytesIO):
++    status = 200
++
++    def __enter__(self):
++        return self
++
++    def __exit__(self, *a):
++        return False
++
++
++def http_error(code):
++    return urllib.error.HTTPError("u", code, "x", {}, None)
++
++
++SLOT = "2027-01-02T18:00:00.000Z"
++
++# --- the rescue's feed check: only a "yes" counts, staleness is a doubt
++def feed_xml(hours_old):
++    when = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours_old)).strftime(
++        "%Y-%m-%dT%H:%M:%S+00:00")
++    return f"<feed><entry><published>{when}</published></entry></feed>".encode()
++
++
++with patch.object(rescue.urllib.request, "urlopen", lambda *a, **k: Resp(feed_xml(30 * 24))):
++    ok(rescue.feed_published_near(SLOT) is None, "a 30-day-stale feed answered instead of doubting")
++with patch.object(rescue.urllib.request, "urlopen", lambda *a, **k: Resp(feed_xml(2))):
++    ok(rescue.feed_published_near(SLOT) is False, "a fresh feed did not answer 'not near this slot'")
++near = f"<feed><entry><published>{SLOT.replace('.000Z', '+00:00')}</published></entry></feed>".encode()
++with patch.object(rescue.urllib.request, "urlopen", lambda *a, **k: Resp(near)):
++    ok(rescue.feed_published_near(SLOT) is True, "an entry at the slot did not read as published")
++with patch.object(rescue.urllib.request, "urlopen",
++                  lambda *a, **k: (_ for _ in ()).throw(urllib.error.URLError("down"))):
++    ok(rescue.feed_published_near(SLOT) is None, "an unreadable feed answered instead of doubting")
++
++# --- the hand tool's ids check: ask YouTube about the video itself
++with patch.object(guard.urllib.request, "urlopen",
++                  lambda *a, **k: Resp(json.dumps({"title": "x"}).encode())):
++    ok(guard.oembed_live("abc123") is True, "a public video did not read as public")
++with patch.object(guard.urllib.request, "urlopen",
++                  lambda *a, **k: (_ for _ in ()).throw(http_error(401))):
++    ok(guard.oembed_live("abc123") is False, "a private video did not read as not public")
++with patch.object(guard.urllib.request, "urlopen",
++                  lambda *a, **k: (_ for _ in ()).throw(http_error(404))):
++    ok(guard.oembed_live("abc123") is False, "a missing video did not read as not public")
++with patch.object(guard.urllib.request, "urlopen",
++                  lambda *a, **k: (_ for _ in ()).throw(http_error(500))):
++    ok(guard.oembed_live("abc123") is None, "an oEmbed 500 answered instead of doubting")
++with patch.object(guard.urllib.request, "urlopen",
++                  lambda *a, **k: (_ for _ in ()).throw(urllib.error.URLError("down"))):
++    ok(guard.oembed_live("abc123") is None, "an unreadable oEmbed answered instead of doubting")
++
++if fails:
++    print(f"{len(fails)} feed-truth assertion(s) failed")
++    raise SystemExit(1)
++print("feed truth: a stale or unreadable feed doubts, and a hand tool asks about the video itself")
