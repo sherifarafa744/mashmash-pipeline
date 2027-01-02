@@ -250,7 +250,8 @@
       "id": "khan-el-khalili-carpelt",
       "setting": "يحاول بسبوسة الهروب من سجادة معلقة تطير به بفعل الهواء فوق أزقة خان الخليلي بالقاهرة.",
       "danger_kind": "فقدان التوازن (طبيعة)",
-      "villain": false
+      "villain": false,
+      "used_at": "2027-01-02T09:00:00.000Z"
     },
     {
       "id": "luxor-temple-scarab",
