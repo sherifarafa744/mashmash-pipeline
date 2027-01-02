@@ -40,6 +40,7 @@ FORCE_WINDOW_S = 3 * 3600 + 10 * 60
 # the publication itself (main 2026-12-29).
 FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCby61oMRMmqNycg5-PVAlIA"
 FEED_WINDOW_S = 30 * 60
+FEED_STALE_S = 24 * 3600  # a feed whose newest entry is older than this cannot vouch for a slot
 
 
 def marker_ref(publish_at: str) -> str:
@@ -100,15 +101,28 @@ def feed_published_near(publish_at: str):
         d.say("channel feed has no entries:", xml[:120])
         return None
     want = slot.parse(publish_at).timestamp()
+    stamps = []
     for stamp in re.findall(r"<published>(.*?)</published>", xml):
         try:
-            when = dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00")).timestamp()
+            stamps.append(dt.datetime.fromisoformat(stamp.strip().replace("Z", "+00:00")).timestamp())
         except Exception:
             d.say("channel feed carries an unreadable timestamp:", stamp)
             return None
-        if abs(when - want) <= FEED_WINDOW_S:
+        if abs(stamps[-1] - want) <= FEED_WINDOW_S:
             d.say("the feed has an entry published at", stamp.strip(), "- within 30 min of", publish_at)
             return True
+    if not stamps:
+        d.say("the channel feed has no readable entry at all")
+        return None
+    # main 2027-01-02: this channel's feed stopped updating (its newest entry was weeks old), so an
+    # entry-free feed is not evidence that a slot did not publish. It can still say "yes"; it can
+    # never say "no". Saying so here keeps a stale feed from passing as a clean answer.
+    newest = max(stamps)
+    if dt.datetime.now(dt.timezone.utc).timestamp() - newest > FEED_STALE_S:
+        d.say("channel feed is stale: newest entry",
+              dt.datetime.fromtimestamp(newest, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "- it cannot vouch for this slot either way")
+        return None
     return False
 
 
@@ -163,10 +177,10 @@ def decide(now: dt.datetime, publish_at: str):
     if rel:
         return "skip", "the slot's reel release exists - it published"
 
-    feed = feed_published_near(publish_at)
-    if feed is None:
-        return "skip", "the channel feed could not be read, so a publication cannot be ruled out"
-    if feed:
+    # main 2027-01-02: the feed only counts when it answers "yes". Its silence is not an answer
+    # on this channel (the feed is stale), and the episode log, the reel release and the slot's
+    # runs - all tri-state - carry the "did it publish" question.
+    if feed_published_near(publish_at):
         return "skip", "the channel feed already has a video published at this slot"
 
     active = d.recent_active_run(now)

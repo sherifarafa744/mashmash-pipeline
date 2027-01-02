@@ -59,6 +59,31 @@ def feed_entries():
     return out
 
 
+def oembed_live(video_id: str):
+    """True when YouTube's oEmbed answers for this id (it is public), False when it answers that
+    it is not (401/403/404), None when the answer could not be read.
+
+    main 2027-01-02: the ids check leaned on the channel feed, and this channel's feed is stale -
+    a short, old list that says "not in the feed" about videos that are already live. A hand tool
+    could publish a second time over a video that was already public. oEmbed answers per video
+    and it answers now."""
+    url = ("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="
+           + video_id)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.load(r)
+        return bool(data.get("title") or data.get("html"))
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 404):
+            return False
+        print(f"guard: oEmbed unreadable for {video_id}: HTTP {e.code}", flush=True)
+        return None
+    except Exception as e:
+        print(f"guard: oEmbed unreadable for {video_id}: {e}", flush=True)
+        return None
+
+
 def logged_slots():
     try:
         text = (ROOT / "episode_log.jsonl").read_text(encoding="utf-8")
@@ -110,7 +135,15 @@ def main() -> None:
         if already:
             raise SystemExit("guard: REFUSING - already public in the channel feed: "
                              + ", ".join(already))
-        print("guard: none of the requested ids is public yet: " + ", ".join(ids))
+        for vid in ids:
+            state = oembed_live(vid)
+            if state is None:
+                raise SystemExit(f"guard: REFUSING - could not read whether {vid} is already "
+                                 f"public")
+            if state:
+                raise SystemExit(f"guard: REFUSING - {vid} is already public on YouTube")
+        print("guard: none of the requested ids is public yet (oEmbed, and not in the feed): "
+              + ", ".join(ids))
 
 
 if __name__ == "__main__":
