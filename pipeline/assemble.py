@@ -96,14 +96,31 @@ def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
     return max(2, int(math.ceil(d / piece)))
 
 
+CARD_S = 1.8  # the question card always gets this much screen time at the end
+
+
 def closing_card_windows(total, voice_dur, part_one, long_slot):
-    """Question, then Part 2 teaser where applicable; total closing overlay <=3s."""
-    g0 = max(0.0, total - (1.45 if long_slot else 1.9)) if part_one else total
-    end = max(0.0, g0 - (0.05 if long_slot else 0.1)) if part_one else total
+    """Question, then Part 2 teaser where applicable; total closing overlay <=3s.
+
+    main 2027-01-02: this returned None whenever the card would start at or after its own end,
+    and the caller then silently built no card at all - five episodes published without the
+    question card while the build still reserved the tail for it. The silent slot is the case
+    that bites: its voice track is generated at the episode's own length, so voice_dur + 0.25
+    lands past the end of the card window. The card now always keeps at least CARD_S seconds at
+    the end; a late voice can only push its start earlier, never cancel it.
+    """
+    if part_one:
+        g0 = max(0.0, total - (1.45 if long_slot else 1.9))
+        end = max(0.0, g0 - (0.05 if long_slot else 0.1))
+        teaser = (g0, total) if total > g0 else None
+    else:
+        end, teaser = total, None
     start = max(0.0, voice_dur + 0.25)
     if long_slot:
         start = max(start, total - (LONG_CARD_S if part_one else 2.0))
-    return ((start, end) if end > start else None), ((g0, total) if part_one else None)
+    if end > 0.0:
+        start = min(start, max(0.0, end - CARD_S))
+    return ((start, end) if end > start else None), teaser
 
 
 def slot_target(ep: dict) -> float:
@@ -383,6 +400,24 @@ def main() -> None:
                                               *question_window)
         except Exception as e:
             print("end card skipped:", e)
+    if endq:
+        # main 2027-01-02: the card went missing for five episodes while every build looked
+        # fine. It is checked here, before the video is assembled, and a build that would
+        # publish without it stops instead of shipping quietly.
+        if not end_events:
+            print(f"::error title=end card missing::no question card was built for this episode "
+                  f"(window {question_window}, question {endq!r})")
+            raise SystemExit("end card missing: refusing to assemble a video without it")
+        print(f"end card: {len(end_events)} events over {question_window}", flush=True)
+    if endq:
+        # main 2027-01-02: the card went missing for four episodes while every build looked fine.
+        # It is checked here, before the video is assembled, and a build that would publish
+        # without it stops instead of shipping quietly.
+        if not end_events:
+            print(f"::error title=end card missing::no question card was built for this episode "
+                  f"(window {question_window}, question {endq!r})")
+            raise SystemExit("end card missing: refusing to assemble a video without it")
+        print(f"end card: {len(end_events)} events over {question_window}", flush=True)
     if endq and teaser_window:
         # Gold PART 2 end card (reel analysis, Sherif 2026-12-05): dim the frame, gold "PART 2".
         g0, g1 = map(ts, teaser_window)

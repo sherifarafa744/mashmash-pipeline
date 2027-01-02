@@ -70,11 +70,12 @@ with TemporaryDirectory() as tmp:
 q, teaser = assemble.closing_card_windows(41.0, 32.0, False, True)
 assert q == (39.0, 41.0) and teaser is None
 q, teaser = assemble.closing_card_windows(41.0, 32.0, True, True)
-assert q[0] == 38.0 and q[1] < teaser[0] and teaser[1] == 41.0
+assert q[0] == 37.7 and q[1] < teaser[0] and teaser[1] == 41.0
 q, _ = assemble.closing_card_windows(41.0, 39.0, False, True)
-assert q[0] == 39.25
+assert q[0] == 39.2 and q[1] - q[0] >= assemble.CARD_S - 1e-9
+# main 2027-01-02: a voice that runs to the end of the episode no longer cancels the card.
 q, _ = assemble.closing_card_windows(41.0, 41.0, False, True)
-assert q is None
+assert q is not None and q[1] - q[0] >= assemble.CARD_S - 1e-9
 with patch.dict(os.environ, {'STATIC_RETRY': '1'}):
     d = [3.6, 2.3, 8.4]
     assert max(x / k for x, k in zip(d, assemble.piece_counts(d, [True] * 3, True))) <= 1.4 + 1e-8
