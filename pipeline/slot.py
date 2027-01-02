@@ -100,18 +100,32 @@ def rescue_marker_ref(publish_at: str) -> str:
             + parse(publish_at).astimezone(dt.timezone.utc).strftime("%Y-%m-%d-%H%MZ"))
 
 
-def marker_exists(ref: str) -> bool:
+def marker_exists(ref: str):
+    """True (present), False (definitely absent) or None (could not read).
+
+    main 2027-01-01: this used to answer False on ANY exception, so a failed read looked exactly
+    like "the tag does not exist". That is how a check that could not read anything was trusted
+    as an answer all day: every claim-tag read came back "not found", including tags that had
+    certainly built and published. A read that cannot answer now says so, and the caller decides;
+    nothing folds an unreadable result into an absence."""
     base = os.environ.get("GITHUB_API_URL", "https://api.github.com")
     headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
                "Accept": "application/vnd.github+json"}
     req = urllib.request.Request(
         f"{base}/repos/{os.environ['GITHUB_REPOSITORY']}/git/ref/" + ref.removeprefix("refs/"),
         headers=headers)
+    from urllib.error import HTTPError
     try:
         with urllib.request.urlopen(req, timeout=30) as res:
             return json.load(res).get("ref") == ref
-    except Exception:
-        return False
+    except HTTPError as e:
+        if e.code == 404:
+            return False  # the API answered: the ref is not there
+        print(f"marker read failed for {ref}: HTTP {e.code}", file=sys.stderr)
+        return None
+    except Exception as e:  # transport, timeout, unparseable body
+        print(f"marker read failed for {ref}: {e}", file=sys.stderr)
+        return None
 
 
 CLAIM_RETRY_S = 30
@@ -163,6 +177,33 @@ def claim(publish_at: str, sha: str) -> bool:
     except (HTTPError, URLError, TimeoutError):
         pass
     raise RuntimeError(f"slot claim unverified; not starting a build: {first}") from first
+
+
+def release_claim(publish_at: str) -> bool:
+    """Delete this slot's claim tag. True when it is gone afterwards, False when it stayed.
+
+    Only the run that holds the claim calls this, on failure, so a slot whose attempt died can be
+    attempted again. A read that cannot answer leaves the claim in place: better a stuck slot than
+    two builds racing for one slot."""
+    from urllib.error import HTTPError
+    ref = claim_ref(publish_at)
+    base = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+               "Accept": "application/vnd.github+json"}
+    req = urllib.request.Request(
+        f"{base}/repos/{os.environ['GITHUB_REPOSITORY']}/git/refs/" + ref.removeprefix("refs/"),
+        headers=headers, method="DELETE")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            return res.status in (204, 200)
+    except HTTPError as e:
+        if e.code == 404:
+            return True  # already gone
+        print(f"claim release failed for {ref}: HTTP {e.code}", file=sys.stderr)
+        return False
+    except Exception as e:
+        print(f"claim release failed for {ref}: {e}", file=sys.stderr)
+        return False
 
 
 def finale_for(cfg, arc, ep):
@@ -217,7 +258,18 @@ def main() -> None:
         # main 2026-12-28: force counts only when the rescue's marker tag exists for this slot.
         # An unreadable answer is 0, so every other path builds with the claim as usual.
         ref = rescue_marker_ref(os.environ["PUBLISH_AT"])
-        print("1" if marker_exists(ref) else "0")
+        state = marker_exists(ref)
+        if state is None:
+            # An unreadable answer still builds with the claim as usual (no accidental force),
+            # but it says so on the run instead of passing as a clean "no marker".
+            print(f"::warning title=rescue marker unreadable::{ref} could not be read; "
+                  f"force is off for this slot")
+        print("1" if state is True else "0")
+    elif cmd == "release-claim":
+        # main 2027-01-02: a claim left by a dead attempt blocked every later attempt for that
+        # slot (2027-01-01: attempt 2 claimed, died in main.py, attempt 3 skipped with a green
+        # run). The run that claimed now releases its own claim when it fails.
+        print("released" if release_claim(os.environ["PUBLISH_AT"]) else "kept")
     elif cmd == "claim":
         print("acquired" if claim(os.environ["PUBLISH_AT"], os.environ["GITHUB_SHA"]) else "exists")
     elif cmd == "target":
