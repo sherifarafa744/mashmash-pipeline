@@ -319,7 +319,19 @@ def character_fix(ep: dict, style_idx: int) -> None:
                 n_cats = len(cats) if isinstance(cats, list) else row.get("orange_cats")
                 if isinstance(n_cats, int) and n_cats > 0:
                     defects[i] = [f"{n_cats} cat(s) in a detail insert"]
-                    verdicts[i] = "detail: a cat in an object insert"
+                    # main 2027-01-02: the insert prompt carries no character block, so a cat the
+                    # model draws anyway has no eye colour to hold it and came back green three
+                    # nights running at the same clue insert. Name the eyes in the verdict so the
+                    # redraw's instruction can name them too.
+                    eyes = []
+                    if isinstance(cats, list):
+                        for c in cats:
+                            e = str((c or {}).get("eyes") or "").lower().strip()
+                            if e and e not in ("amber", "hidden", "unknown", "other"):
+                                eyes.append(e)
+                    verdicts[i] = ("detail: a cat in an object insert, eyes="
+                                   + "/".join(sorted(set(eyes))) if eyes
+                                   else "detail: a cat in an object insert")
                 else:
                     verdicts[i] = "detail"
                 continue
@@ -343,7 +355,8 @@ def character_fix(ep: dict, style_idx: int) -> None:
         original = files[i].read_bytes() if files[i].exists() else None
         if shots.get(i) == "detail":
             extra = ("Draw the object alone as a still life: NO character, NO cat, no Basbusa, "
-                     "nothing alive in the frame. " + INSERT_REFRAME)
+                     "nothing alive in the frame. If a cat is drawn anyway its eyes are AMBER, "
+                     "never green. " + INSERT_REFRAME)
         else:
             extra = (ONE_CAT + " Show the cream muzzle, amber irises and blue scarf as clearly as "
                      "the shot allows. Use the exact cartoon cat design fixed in the prompt, not "

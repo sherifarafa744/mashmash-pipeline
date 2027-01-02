@@ -80,7 +80,8 @@ STILL = (
     "This frame is a strict object still life: the clue object ALONE, close up, large and sharp, "
     "resting on the surface it belongs to, filling most of the picture. NOTHING ELSE IN THE FRAME. "
     "No cat, no kitten, no animal, no character, no person, no face, no eyes, no paws, no hands, "
-    "no silhouette, no blue scarf. It is DRAWN in the same style as the rest of the episode: "
+    "no silhouette, no blue scarf. If a cat is drawn in this frame anyway, its eyes are AMBER - "
+    "never green, blue or black. It is DRAWN in the same style as the rest of the episode: "
     + ("thick clean outlines, flat colour, simple shapes"
        if DESIGN == "flat" else
        "painted illustration, soft warm shading, the same warm palette")
