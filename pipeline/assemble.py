@@ -409,15 +409,6 @@ def main() -> None:
                   f"(window {question_window}, question {endq!r})")
             raise SystemExit("end card missing: refusing to assemble a video without it")
         print(f"end card: {len(end_events)} events over {question_window}", flush=True)
-    if endq:
-        # main 2027-01-02: the card went missing for four episodes while every build looked fine.
-        # It is checked here, before the video is assembled, and a build that would publish
-        # without it stops instead of shipping quietly.
-        if not end_events:
-            print(f"::error title=end card missing::no question card was built for this episode "
-                  f"(window {question_window}, question {endq!r})")
-            raise SystemExit("end card missing: refusing to assemble a video without it")
-        print(f"end card: {len(end_events)} events over {question_window}", flush=True)
     if endq and teaser_window:
         # Gold PART 2 end card (reel analysis, Sherif 2026-12-05): dim the frame, gold "PART 2".
         g0, g1 = map(ts, teaser_window)
