@@ -131,7 +131,7 @@ def marker_exists(ref: str):
 CLAIM_RETRY_S = 30
 
 
-def claim(publish_at: str, sha: str) -> bool:
+def claim(publish_at: str, sha: str, heal: bool = True) -> bool:
     # Create, don't update. GitHub atomically refuses an existing ref even if a run
     # outside the normal concurrency path is racing. Leave the ref after failure.
     from urllib.error import HTTPError, URLError
@@ -173,10 +173,75 @@ def claim(publish_at: str, sha: str) -> bool:
     try:
         with urllib.request.urlopen(req, timeout=30) as res:
             if json.load(res).get("ref") == ref:
+                # The ref is definitely there. If the attempt that left it is gone, the claim is
+                # not an answer: release it and claim again (once, never in a loop).
+                if heal and heal_stale_claim(publish_at):
+                    return claim(publish_at, sha, heal=False)
                 return False
     except (HTTPError, URLError, TimeoutError):
         pass
     raise RuntimeError(f"slot claim unverified; not starting a build: {first}") from first
+
+
+def slot_published(publish_at: str) -> bool:
+    """Whether this slot already has its video in the episode log."""
+    try:
+        for line in open("episode_log.jsonl", encoding="utf-8").read().splitlines():
+            try:
+                if json.loads(line).get("publish_at") == iso(parse(publish_at)):
+                    return True
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return False
+
+
+def other_run_in_flight():
+    """True when another workflow run for this repo is queued or running, False when none is,
+    None when the answer could not be read. None is never folded into "none" (main 2027-01-01:
+    a read that cannot answer is not an answer)."""
+    base = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+               "Accept": "application/vnd.github+json"}
+    me = os.environ.get("GITHUB_RUN_ID", "")
+    for status in ("in_progress", "queued"):
+        req = urllib.request.Request(
+            f"{base}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs"
+            f"?status={status}&per_page=50", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as res:
+                for run in json.load(res).get("workflow_runs", []):
+                    if str(run.get("id")) != me:
+                        return True
+        except Exception as e:
+            print(f"in-flight read failed ({status}): {e}", file=sys.stderr)
+            return None
+    return False
+
+
+def heal_stale_claim(publish_at: str) -> bool:
+    """Release a claim left behind by an attempt that is no longer running (main 2027-01-02).
+
+    2027-01-01: attempt 2 claimed the 18Z slot and died inside main.py; attempt 3 read that claim
+    as "already claimed" and skipped with a green run, so the slot published nothing. A claim
+    whose attempt is gone is not an answer. It is released only when the slot has no video and no
+    other run is queued or running, so a live attempt is never raced, and an unreadable answer
+    leaves it alone."""
+    if slot_published(publish_at):
+        print(f"claim for {publish_at} kept: the slot already has its video")
+        return False
+    inflight = other_run_in_flight()
+    if inflight is not False:
+        print("claim for " + publish_at + " kept: "
+              + ("another run is in flight" if inflight else "could not read the run list"),
+              file=sys.stderr)
+        return False
+    print(f"claim for {publish_at} is stale: nothing is running and the slot has no video; "
+          f"releasing it", flush=True)
+    print(f"::warning title=stale claim released::{publish_at} was claimed by an attempt that is "
+          f"no longer running and published nothing; the claim is released for this attempt")
+    return release_claim(publish_at)
 
 
 def release_claim(publish_at: str) -> bool:
