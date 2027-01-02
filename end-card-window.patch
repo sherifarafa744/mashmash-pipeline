@@ -1,0 +1,105 @@
+diff --git a/pipeline/assemble.py b/pipeline/assemble.py
+index e7649c8..0366836 100644
+--- a/pipeline/assemble.py
++++ b/pipeline/assemble.py
+@@ -96,14 +96,28 @@ def shot_count(d: float, hold: bool = False, first: bool = False) -> int:
+     return max(2, int(math.ceil(d / piece)))
+ 
+ 
++CARD_S = 1.8  # the question card always gets this much screen time at the end
++
++
+ def closing_card_windows(total, voice_dur, part_one, long_slot):
+-    """Question, then Part 2 teaser where applicable; total closing overlay <=3s."""
+-    g0 = max(0.0, total - (1.45 if long_slot else 1.9)) if part_one else total
+-    end = max(0.0, g0 - (0.05 if long_slot else 0.1)) if part_one else total
+-    start = max(0.0, voice_dur + 0.25)
+-    if long_slot:
+-        start = max(start, total - (LONG_CARD_S if part_one else 2.0))
+-    return ((start, end) if end > start else None), ((g0, total) if part_one else None)
++    """Question, then Part 2 teaser where applicable; total closing overlay <=3s.
++
++    main 2027-01-02: this returned None whenever the card would start at or after its own end,
++    and the caller then silently built no card at all - two Shorts published without the question
++    card while the build still reserved the tail for it. The silent slot is the case that bites:
++    its voice track is generated at the episode's own length, so voice_dur + 0.25 lands past the
++    end of the card window and the card was dropped. The card now always gets CARD_S seconds at
++    the end; the voice end can only push its start later, never cancel it.
++    """
++    if part_one:
++        g0 = max(0.0, total - (1.45 if long_slot else 1.9))
++        end = max(0.0, g0 - (0.05 if long_slot else 0.1))
++        start = min(max(0.0, voice_dur + 0.25), max(0.0, end - CARD_S))
++        if long_slot:
++            start = min(start, max(0.0, total - LONG_CARD_S))
++        return ((start, end) if end > start else None), ((g0, total) if total > g0 else None)
++    start = min(max(0.0, voice_dur + 0.25), max(0.0, total - CARD_S))
++    return ((start, total) if total > start else None), None
+ 
+ 
+ def slot_target(ep: dict) -> float:
+@@ -383,6 +397,15 @@ def main() -> None:
+                                               *question_window)
+         except Exception as e:
+             print("end card skipped:", e)
++    if endq:
++        # main 2027-01-02: the card went missing for four episodes while every build looked fine.
++        # It is checked here, before the video is assembled, and a build that would publish
++        # without it stops instead of shipping quietly.
++        if not end_events:
++            print(f"::error title=end card missing::no question card was built for this episode "
++                  f"(window {question_window}, question {endq!r})")
++            raise SystemExit("end card missing: refusing to assemble a video without it")
++        print(f"end card: {len(end_events)} events over {question_window}", flush=True)
+     if endq and teaser_window:
+         # Gold PART 2 end card (reel analysis, Sherif 2026-12-05): dim the frame, gold "PART 2".
+         g0, g1 = map(ts, teaser_window)
+diff --git a/tests/test_end_card_window.py b/tests/test_end_card_window.py
+new file mode 100644
+index 0000000..a50a1cb
+--- /dev/null
++++ b/tests/test_end_card_window.py
+@@ -0,0 +1,43 @@
++"""The question card must always have room (main 2027-01-02).
++
++Two Shorts published with no end card while the build still reserved the tail for it: the card
++window came out empty whenever the voice track ran to the end of the episode, and the caller built
++no card at all. closing_card_windows now always leaves CARD_S seconds for it.
++"""
++import os, sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.path.join(HERE, "..", "pipeline"))
++import assemble  # noqa: E402
++
++fails = []
++
++
++def ok(cond, msg):
++    if not cond:
++        fails.append(msg)
++        print("FAIL:", msg)
++
++
++# the silent short that lost its card: voice generated at the episode's own length
++q, t = assemble.closing_card_windows(17.8, 15.8, False, False)
++ok(q is not None, "the silent short got no question window")
++ok(q and q[1] - q[0] >= assemble.CARD_S - 0.01, f"card window too short: {q}")
++
++# the same episode with the voice track running all the way to the end
++q, t = assemble.closing_card_windows(17.8, 17.8, False, False)
++ok(q is not None and q[1] - q[0] >= assemble.CARD_S - 0.01, f"a full-length voice killed the card: {q}")
++
++# the long slot, not part one
++q, t = assemble.closing_card_windows(43.0, 39.5, False, True)
++ok(q is not None and q[1] - q[0] >= 1.5, f"long slot card window: {q}")
++
++# part one: question card, then the gold PART 2 card
++q, t = assemble.closing_card_windows(43.0, 39.5, True, True)
++ok(q is not None and t is not None, f"part one windows: {q} {t}")
++ok(q and t and q[1] <= t[0] + 0.01, f"question card overlaps the part 2 card: {q} {t}")
++
++if fails:
++    print(f"{len(fails)} end-card assertion(s) failed")
++    raise SystemExit(1)
++print("end card: a question always gets room, even when the voice runs to the end")
